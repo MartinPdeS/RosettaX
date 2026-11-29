@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Utilities API &#8212; RosettaX 0.15.0 documentation</title>
+    <title>Utilities API &#8212; RosettaX 0.16.0 documentation</title>
   
   
   
@@ -45,7 +45,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=52d5597a"></script>
+    <script src="../_static/documentation_options.js?v=ff8529b6"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/sg-tags.js?v=d80f6fa4"></script>
@@ -54,7 +54,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.24.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/RosettaX/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.15.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.16.0';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -67,7 +67,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.15.0" />
+  <meta name="docsearch:version" content="0.16.0" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -137,8 +137,8 @@
     
     
     
-    <img src="../_static/logo.svg" class="logo__image only-dark" alt="RosettaX 0.15.0 documentation - Home"/>
-    <img src="../_static/logo.svg" class="logo__image only-light pst-js-only" alt="RosettaX 0.15.0 documentation - Home"/>
+    <img src="../_static/logo.svg" class="logo__image only-dark" alt="RosettaX 0.16.0 documentation - Home"/>
+    <img src="../_static/logo.svg" class="logo__image only-light pst-js-only" alt="RosettaX 0.16.0 documentation - Home"/>
   
   
 </a></div>
@@ -1075,12 +1075,12 @@ method is useful in tests and before saving user-created profiles.</p>
 <dt class="sig sig-object py" id="RosettaX.utils.reader.FCSFile">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">FCSFile</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">file_path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">writable</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/RosettaX/utils/reader.html#FCSFile"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#RosettaX.utils.reader.FCSFile" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
-<p>Safe FCS reader.</p>
+<p>Expose FCSBridge recordings with RosettaX metadata and owned data slices.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>file_path</strong> (<em>str</em><em> | </em><em>Path</em>)</p></li>
-<li><p><strong>writable</strong> (<em>bool</em>)</p></li>
+<li><p><strong>file_path</strong> (<em>str</em><em> or </em><em>pathlib.Path</em>) – Path to the instrument recording.</p></li>
+<li><p><strong>writable</strong> (<em>bool</em><em>, </em><em>optional</em>) – Retained for compatibility. Public column and table accessors return copies.</p></li>
 </ul>
 </dd>
 </dl>
@@ -1104,8 +1104,7 @@ method is useful in tests and before saving user-created profiles.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="RosettaX.utils.reader.FCSFile.close">
 <span class="sig-name descname"><span class="pre">close</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/RosettaX/utils/reader.html#FCSFile.close"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#RosettaX.utils.reader.FCSFile.close" title="Link to this definition">#</a></dt>
-<dd><p>Close mmap and file handle.</p>
-<p>Always safe because we never export mmap backed views.</p>
+<dd><p>Release the FCSBridge reader and its mapped event records.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p>None</p>
@@ -1409,9 +1408,8 @@ fallback of the form <code class="docutils literal notranslate"><span class="pre
 <dt class="sig sig-object py" id="RosettaX.utils.io.load_signal">
 <span class="sig-name descname"><span class="pre">load_signal</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">fcs_file_path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">detector_column</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_events_for_analysis</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">require_positive_values</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/RosettaX/utils/io.html#load_signal"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#RosettaX.utils.io.load_signal" title="Link to this definition">#</a></dt>
 <dd><p>Load a detector signal from an FCS file.</p>
-<p>Reads all events for the requested detector column, strips non-finite
-values, and optionally filters out non-positive values and truncates to a
-maximum event count.</p>
+<p>Return finite values in event order, optionally filtering out non-positive
+values before applying the event limit.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -2542,7 +2540,7 @@ same file do not trigger additional disk reads.</p>
 
   
   <div class="tocsection editthispage">
-    <a href="https://github.com/MartinPdeS/RosettaX/edit/v0.15.0/docs/source/api/utilities.rst">
+    <a href="https://github.com/MartinPdeS/RosettaX/edit/v0.16.0/docs/source/api/utilities.rst">
       <i class="fa-solid fa-pencil"></i>
       
       

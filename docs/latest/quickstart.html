@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Quick start &#8212; RosettaX 0.15.0 documentation</title>
+    <title>Quick start &#8212; RosettaX 0.16.0 documentation</title>
   
   
   
@@ -45,7 +45,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="_static/documentation_options.js?v=52d5597a"></script>
+    <script src="_static/documentation_options.js?v=ff8529b6"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/sg-tags.js?v=d80f6fa4"></script>
@@ -54,7 +54,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.24.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/RosettaX/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.15.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.16.0';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -67,7 +67,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.15.0" />
+  <meta name="docsearch:version" content="0.16.0" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -137,8 +137,8 @@
     
     
     
-    <img src="_static/logo.svg" class="logo__image only-dark" alt="RosettaX 0.15.0 documentation - Home"/>
-    <img src="_static/logo.svg" class="logo__image only-light pst-js-only" alt="RosettaX 0.15.0 documentation - Home"/>
+    <img src="_static/logo.svg" class="logo__image only-dark" alt="RosettaX 0.16.0 documentation - Home"/>
+    <img src="_static/logo.svg" class="logo__image only-light pst-js-only" alt="RosettaX 0.16.0 documentation - Home"/>
   
   
 </a></div>
@@ -621,6 +621,56 @@ easy to trace and reproduce.</p></li>
 release checksums and provenance from the release page before distributing.</p></li>
 </ul>
 </section>
+<section id="deployment">
+<h2>Deployment<a class="headerlink" href="#deployment" title="Link to this heading">#</a></h2>
+<section id="docker">
+<h3>Docker<a class="headerlink" href="#docker" title="Link to this heading">#</a></h3>
+<p>With Docker and Docker Compose installed, run from the repository checkout:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>docker<span class="w"> </span>compose<span class="w"> </span>up<span class="w"> </span>--build
+</pre></div>
+</div>
+<p>Open <a class="reference external" href="http://localhost:8050">http://localhost:8050</a> in your browser. The container uses Python 3.13 and
+Gunicorn, runs as a non-root user, and publishes the application on the local
+machine only. Compose targets <code class="docutils literal notranslate"><span class="pre">linux/amd64</span></code> because PyMieSim 6.0.4 provides
+x86-64 Linux wheels; Docker uses emulation on Apple Silicon.</p>
+<p>Uploads, server-side calibration files, and usage records are stored in the
+<code class="docutils literal notranslate"><span class="pre">rosettax-data</span></code> named volume and survive container recreation. User-created
+profiles remain in browser storage; downloaded FCS files, calibration JSON,
+and PDF reports are saved by your browser.</p>
+<p>To use a different port or maximum upload size:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nv">ROSETTAX_PORT</span><span class="o">=</span><span class="m">8051</span><span class="w"> </span><span class="nv">ROSETTAX_MAX_UPLOAD_SIZE</span><span class="o">=</span>512MB<span class="w"> </span>docker<span class="w"> </span>compose<span class="w"> </span>up<span class="w"> </span>--build
+</pre></div>
+</div>
+<p>Stop the application with Ctrl+C, or run <code class="docutils literal notranslate"><span class="pre">docker</span> <span class="pre">compose</span> <span class="pre">down</span></code> after starting
+it with <code class="docutils literal notranslate"><span class="pre">docker</span> <span class="pre">compose</span> <span class="pre">up</span> <span class="pre">--build</span> <span class="pre">--detach</span></code>. <code class="docutils literal notranslate"><span class="pre">docker</span> <span class="pre">compose</span> <span class="pre">down</span></code> retains
+the data volume; adding <code class="docutils literal notranslate"><span class="pre">--volumes</span></code> deletes the stored application data.</p>
+<p>For a native deployment, <code class="docutils literal notranslate"><span class="pre">ROSETTAX_CALIBRATION_DIRECTORY</span></code> can select a writable
+directory for server-side calibration files. Without that setting, RosettaX
+keeps its existing calibration directory beside the package.</p>
+<p><code class="docutils literal notranslate"><span class="pre">ROSETTAX_UPLOAD_DIRECTORY</span></code> selects a writable directory for uploaded FCS
+and calibration files. It defaults to <code class="docutils literal notranslate"><span class="pre">~/.rosettax/uploads</span></code>.</p>
+<p>The native CLI and the bundled loopback-only Compose setup allow local Settings
+editing. The Gunicorn WSGI entry point defaults to hosted mode. For an HTTPS
+deployment, keep <code class="docutils literal notranslate"><span class="pre">ROSETTAX_HOSTED=true</span></code> and set a strong
+<code class="docutils literal notranslate"><span class="pre">ROSETTAX_ADMIN_TOKEN</span></code> in the server environment. Sign in at
+<code class="docutils literal notranslate"><span class="pre">/admin/login</span></code> to access both <code class="docutils literal notranslate"><span class="pre">/admin</span></code> and <code class="docutils literal notranslate"><span class="pre">/settings</span></code> for 30 minutes.
+Settings edits are saved to the administrator’s browser. To change the presets
+offered to public users, update the packaged profiles and redeploy.</p>
+</section>
+<section id="render">
+<h3>Render<a class="headerlink" href="#render" title="Link to this heading">#</a></h3>
+<p>For a native Python web service on Render, set the Build Command to:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>bash<span class="w"> </span>tools/render_build.sh
+</pre></div>
+</div>
+<p>The script installs the package using its explicit project version and checks
+that the installed version matches the project metadata. Git history is not
+needed for installation.
+Keep your existing Start Command and redeploy after changing the Build Command.
+The home page displays the installed software version, with a checked-in version
+fallback for source checkouts and standalone bundles.</p>
+</section>
+</section>
 </section>
 
 
@@ -677,6 +727,11 @@ release checksums and provenance from the release page before distributing.</p><
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#what-to-inspect-before-applying">What to inspect before applying</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#next-pages">Next pages</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#install-locally-from-github-releases">Install locally from GitHub Releases</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#deployment">Deployment</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#docker">Docker</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#render">Render</a></li>
+</ul>
+</li>
 </ul>
   </nav></div>
 
@@ -684,7 +739,7 @@ release checksums and provenance from the release page before distributing.</p><
 
   
   <div class="tocsection editthispage">
-    <a href="https://github.com/MartinPdeS/RosettaX/edit/v0.15.0/docs/source/quickstart.rst">
+    <a href="https://github.com/MartinPdeS/RosettaX/edit/v0.16.0/docs/source/quickstart.rst">
       <i class="fa-solid fa-pencil"></i>
       
       

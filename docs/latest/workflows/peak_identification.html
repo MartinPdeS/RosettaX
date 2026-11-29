@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Peak identification scripts &#8212; RosettaX 0.15.0 documentation</title>
+    <title>Peak identification scripts &#8212; RosettaX 0.16.0 documentation</title>
   
   
   
@@ -45,7 +45,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=52d5597a"></script>
+    <script src="../_static/documentation_options.js?v=ff8529b6"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/sg-tags.js?v=d80f6fa4"></script>
@@ -54,7 +54,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.24.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/RosettaX/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.15.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.16.0';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -62,12 +62,12 @@
     <link rel="icon" href="../_static/favicon.svg"/>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
-    <link rel="next" title="Flow-cytometer systems" href="systems.html" />
+    <link rel="next" title="Supported cytometers" href="systems.html" />
     <link rel="prev" title="Scattering workflow" href="scattering.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.15.0" />
+  <meta name="docsearch:version" content="0.16.0" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -137,8 +137,8 @@
     
     
     
-    <img src="../_static/logo.svg" class="logo__image only-dark" alt="RosettaX 0.15.0 documentation - Home"/>
-    <img src="../_static/logo.svg" class="logo__image only-light pst-js-only" alt="RosettaX 0.15.0 documentation - Home"/>
+    <img src="../_static/logo.svg" class="logo__image only-dark" alt="RosettaX 0.16.0 documentation - Home"/>
+    <img src="../_static/logo.svg" class="logo__image only-light pst-js-only" alt="RosettaX 0.16.0 documentation - Home"/>
   
   
 </a></div>
@@ -476,7 +476,7 @@
 <li class="toctree-l2"><a class="reference internal" href="fluorescence.html">Fluorescence workflow</a></li>
 <li class="toctree-l2"><a class="reference internal" href="scattering.html">Scattering workflow</a></li>
 <li class="toctree-l2 current active"><a aria-current="page" class="current reference internal" href="#">Peak identification scripts</a></li>
-<li class="toctree-l2"><a class="reference internal" href="systems.html">Flow-cytometer systems</a></li>
+<li class="toctree-l2"><a class="reference internal" href="systems.html">Supported cytometers</a></li>
 <li class="toctree-l2"><a class="reference internal" href="apply.html">Apply-calibration workflow</a></li>
 </ul>
 </details></li>
@@ -660,22 +660,20 @@ distribution of those gated events is fitted to find the marker scatter
 position. If fluorescence clips above the dim marker gate, Rosetta can use
 a dominant, validated scatter population at the fluorescence ceiling to
 recover the bright anchor.</p></li>
-<li><p><strong>Non-fluorescent gate.</strong> Events with fluorescence below the baseline mean
-plus <em>baseline gate width</em> × σ are selected. This gate removes all
-fluorescent marker beads from the scatter analysis.</p></li>
+<li><p><strong>Non-fluorescent gate.</strong> Rosetta uses the fitted baseline and the
+<em>baseline gate width</em> setting to select non-fluorescent events. The
+requirement for a stable valley before the first marker is disabled.</p></li>
 <li><p><strong>Non-fluorescent scatter peaks.</strong> Rosetta fits the gated scatter distribution
 with a mixture model in log intensity. When both markers provide usable
 scatter positions, Rosetta fits three regions independently: below the
 140 nm marker, between the markers, and above the 380 nm marker. Each fit
 includes a small margin at the marker boundaries to account for nearby peak
-tails. The middle fit must resolve three observed populations before Rosetta
-assigns 147, 203 and 296 nm. If the middle region cannot be sized, Rosetta
-still proposes sizes for usable peaks in the outer regions and reports the
-partial result. Incomplete outer regions are sized outward from the nearest
-marker, assuming the missing beads are at the extremes. With fewer than two usable scatter anchors,
-Rosetta fits the full gated distribution. The lowest detected non-fluorescent
-peak stays visible on the graph and is excluded from the calibration table
-because acquisition limits and overlapping populations can distort it.</p></li>
+tails. With one usable scatter anchor, Rosetta fits the full gated
+distribution. <strong>Detect peaks</strong> updates the
+calibration table after the detection checks pass. Candidates near
+the acquisition floor must pass the same truncation, prominence, and
+separation checks as other peaks. An accepted peak can be sized when its
+marker-bounded region supports an assignment.</p></li>
 </ol>
 <p>The script stops with an informative status message if:</p>
 <ul class="simple">
@@ -709,41 +707,42 @@ because acquisition limits and overlapping populations can distort it.</p></li>
 At 0.5 they are R² ≥ 0.70 and CV ≤ 0.60. At 1 they are R² ≥ 0.95
 and CV ≤ 0.30. Scatter and calibration checks are independent of this setting.</p></td>
 </tr>
-<tr class="row-even"><td><p>Baseline gate width (σ)</p></td>
-<td><p>3.0</p></td>
-<td><p>Non-fluorescent events are those with fluorescence ≤ baseline mean +
-this multiplier × baseline σ. Increasing this value widens the
-non-fluorescent gate and may include dim marker events; decreasing it
-tightens the gate at the risk of excluding small beads near the baseline.</p></td>
-</tr>
 </tbody>
 </table>
 </div>
 <p>Changing Marker fit strictness previews the peak graph. Select <strong>Detect peaks</strong>
 to apply the current settings to the calibration table. The Rosetta result
 above the graph shows the sized rows, excluded peaks, and event count. Open
-<strong>Fit details</strong> to inspect the accepted fits and the reasons candidates were
-rejected.</p>
+<strong>Fit details</strong> to compare <strong>Peak fit</strong> with <strong>Assigned size</strong>. A detected
+population can have an unassigned diameter. The reason appears in its row.
+Select a scatter candidate to highlight its position briefly on the plot.
+A completed run reports how many sizes were assigned, even when other
+candidates remain unsized.</p>
 <p>When you replace the FCS file or change the Rosetta detector channels, run
 <strong>Detect peaks</strong> again to measure peak positions for the new selection.</p>
-<p>With both scatter anchors, Rosetta assigns diameters in scatter order. A
-fluorescent marker isolated at the scatter floor or ceiling can supply an
-ordering boundary for the three intermediate populations. The clipped value
-is excluded from calibration. With one measurable marker and all ten
-non-fluorescent populations, Rosetta can also assign diameters if the marker
-rank identifies it uniquely. If a separate bright fluorescence gate confirms
-the dim marker but has no usable scatter position, Rosetta assigns 147, 203,
-and 296 nm to the nearest resolved peaks above the 140 nm marker, and 125,
-100, and 70 nm to the nearest resolved peaks below it. This assumes that no
-intermediate populations were missed. Around a confirmed bright marker, the
-same rule assigns 296, 203, and 147 nm toward lower scatter and 400, 600, 799,
-and 994 nm toward higher scatter. If only one fluorescent marker is detected
-and the full scatter ladder cannot identify it, Rosetta assumes it is the
-380 nm marker and applies the same rank rule provisionally. Other unresolved
-peaks remain in the graph
-and table without diameters. Hover over a sized peak to see whether its
-diameter was estimated from one marker or assigned with more evidence. Detector
-geometry is configured after peak detection and is used for coupling.</p>
+<p>With two usable scatter anchors, Rosetta assigns diameters in scatter order
+within each region. Each region must contain exactly the expected number of
+validated peaks:</p>
+<ul class="simple">
+<li><p>Below 140 nm: 70, 100, and 125 nm.</p></li>
+<li><p>Between the markers: 147, 203, and 296 nm.</p></li>
+<li><p>Above 380 nm: 400, 600, 799, and 994 nm.</p></li>
+</ul>
+<p>If a region has missing or extra peaks, its diameters are left blank and
+Rosetta reports a warning. Other regions can still supply sizes. A fluorescent
+marker isolated at the scatter floor or ceiling can supply an ordering
+boundary. Its clipped scatter value is excluded from calibration.</p>
+<p>If the dim marker is unresolved, Rosetta can assign 400, 600, 799, and
+994 nm when the bright anchor is usable and exactly four validated scatter
+peaks lie above it. If only one fluorescent band is found, Rosetta treats its usable scatter
+anchor as the 380 nm marker. Rosetta warns that the dim marker was unresolved
+and omits the smaller sizes from calibration. If the fallback conditions are
+unmet, diameters stay blank. A complete peak count supports the assignment
+but cannot identify a missing standard replaced by an unrelated peak.</p>
+<p>The <strong>Upload bead FCS</strong> card identifies the cytometer from the file metadata.
+Confirm or change the model there before using detector auto-selection.
+After <strong>Detect peaks</strong>, <strong>Compute coupling</strong> shows the scatter channel and its
+matching optical preset alongside the detector geometry controls.</p>
 <p>Overlapping or reversed fluorescent candidates are shown with their measured
 scatter positions. A gate is retained as a sizing candidate only if it has
 substantially stronger scatter support and is separated from the other gate.
@@ -751,10 +750,6 @@ The peak table can keep the measured positions while marker identity is
 unresolved.</p>
 <p>Select <strong>Compute model</strong> to calculate the expected coupling for the diameters
 in the table. <strong>Create calibration</strong> uses the diameters currently in the table.</p>
-<p>Rosetta Script V1 assigns Rosetta Mix sizes using both the 140 nm and 380 nm
-fluorescent marker anchors. If either anchor is unavailable or unreliable, or
-not all detected peaks can be assigned, it shows a warning and leaves the
-existing graph and calibration table unchanged.</p>
 <p>Purple dotted guides identify fluorescent markers. Teal dashed guides identify
 non-fluorescent peaks. The angled size labels sit above their guides. The legend
 below the axes identifies the fluorescence baseline gate and saturation cutoff.</p>
@@ -791,7 +786,7 @@ Any valid existing selection for that role is retained.</p>
        title="next page">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">next</p>
-        <p class="prev-next-title">Flow-cytometer systems</p>
+        <p class="prev-next-title">Supported cytometers</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>
@@ -829,7 +824,7 @@ Any valid existing selection for that role is retained.</p>
 
   
   <div class="tocsection editthispage">
-    <a href="https://github.com/MartinPdeS/RosettaX/edit/v0.15.0/docs/source/workflows/peak_identification.rst">
+    <a href="https://github.com/MartinPdeS/RosettaX/edit/v0.16.0/docs/source/workflows/peak_identification.rst">
       <i class="fa-solid fa-pencil"></i>
       
       

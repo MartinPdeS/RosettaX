@@ -6,7 +6,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>RosettaX.utils.io &#8212; RosettaX 0.15.0 documentation</title>
+    <title>RosettaX.utils.io &#8212; RosettaX 0.16.0 documentation</title>
   
   
   
@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=52d5597a"></script>
+    <script src="../../../_static/documentation_options.js?v=ff8529b6"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/sg-tags.js?v=d80f6fa4"></script>
@@ -53,7 +53,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.24.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/RosettaX/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.15.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.16.0';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -64,7 +64,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.15.0" />
+  <meta name="docsearch:version" content="0.16.0" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -134,8 +134,8 @@
     
     
     
-    <img src="../../../_static/logo.svg" class="logo__image only-dark" alt="RosettaX 0.15.0 documentation - Home"/>
-    <img src="../../../_static/logo.svg" class="logo__image only-light pst-js-only" alt="RosettaX 0.15.0 documentation - Home"/>
+    <img src="../../../_static/logo.svg" class="logo__image only-dark" alt="RosettaX 0.16.0 documentation - Home"/>
+    <img src="../../../_static/logo.svg" class="logo__image only-light pst-js-only" alt="RosettaX 0.16.0 documentation - Home"/>
   
   
 </a></div>
@@ -546,6 +546,32 @@
     <span class="p">)</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">_read_filtered_signal</span><span class="p">(</span>
+    <span class="o">*</span><span class="p">,</span> <span class="n">reader</span><span class="p">:</span> <span class="n">FCSFile</span><span class="p">,</span> <span class="n">detector_column</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">limit</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">positive_only</span><span class="p">:</span> <span class="nb">bool</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Read enough events to satisfy a limit applied after signal filtering."""</span>
+    <span class="c1"># Negative limits retain the legacy Python slice semantics.</span>
+    <span class="n">block_size</span> <span class="o">=</span> <span class="n">limit</span> <span class="k">if</span> <span class="n">limit</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">limit</span> <span class="o">&gt;=</span> <span class="mi">0</span> <span class="k">else</span> <span class="kc">None</span>
+    <span class="n">start</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">accepted_count</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">blocks</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+        <span class="n">raw</span> <span class="o">=</span> <span class="n">reader</span><span class="o">.</span><span class="n">column_copy</span><span class="p">(</span><span class="n">detector_column</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="n">start</span><span class="p">,</span> <span class="n">n</span><span class="o">=</span><span class="n">block_size</span><span class="p">)</span>
+        <span class="n">valid</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">raw</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">positive_only</span><span class="p">:</span>
+            <span class="n">valid</span> <span class="o">&amp;=</span> <span class="n">raw</span> <span class="o">&gt;</span> <span class="mi">0</span>
+        <span class="n">block</span> <span class="o">=</span> <span class="n">raw</span> <span class="k">if</span> <span class="n">valid</span><span class="o">.</span><span class="n">all</span><span class="p">()</span> <span class="k">else</span> <span class="n">raw</span><span class="p">[</span><span class="n">valid</span><span class="p">]</span>
+        <span class="n">blocks</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">block</span><span class="p">)</span>
+        <span class="n">accepted_count</span> <span class="o">+=</span> <span class="n">block</span><span class="o">.</span><span class="n">size</span>
+        <span class="k">if</span> <span class="n">block_size</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">accepted_count</span> <span class="o">&gt;=</span> <span class="n">limit</span> <span class="ow">or</span> <span class="n">raw</span><span class="o">.</span><span class="n">size</span> <span class="o">&lt;</span> <span class="n">block_size</span><span class="p">:</span>
+            <span class="k">break</span>
+        <span class="n">start</span> <span class="o">+=</span> <span class="n">raw</span><span class="o">.</span><span class="n">size</span>
+        <span class="n">block_size</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="mi">4096</span><span class="p">,</span> <span class="n">limit</span> <span class="o">-</span> <span class="n">accepted_count</span><span class="p">)</span>
+
+    <span class="n">signal</span> <span class="o">=</span> <span class="n">blocks</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">blocks</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">(</span><span class="n">blocks</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">signal</span><span class="p">[:</span><span class="n">limit</span><span class="p">]</span>
+
+
 <div class="viewcode-block" id="load_signal">
 <a class="viewcode-back" href="../../../api/utilities.html#RosettaX.utils.io.load_signal">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">load_signal</span><span class="p">(</span>
@@ -557,9 +583,8 @@
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Load a detector signal from an FCS file.</span>
 
-<span class="sd">    Reads all events for the requested detector column, strips non-finite</span>
-<span class="sd">    values, and optionally filters out non-positive values and truncates to a</span>
-<span class="sd">    maximum event count.</span>
+<span class="sd">    Return finite values in event order, optionally filtering out non-positive</span>
+<span class="sd">    values before applying the event limit.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -596,10 +621,11 @@
     <span class="p">)</span>
 
     <span class="n">file_path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">fcs_file_path</span><span class="p">)</span><span class="o">.</span><span class="n">resolve</span><span class="p">()</span>
+    <span class="n">limit</span> <span class="o">=</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">max_events_for_analysis</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="nb">int</span><span class="p">(</span><span class="n">max_events_for_analysis</span><span class="p">)</span>
     <span class="n">cache_key</span> <span class="o">=</span> <span class="n">_signal_cache_key</span><span class="p">(</span>
         <span class="n">file_path</span><span class="p">,</span>
         <span class="n">resolved_detector_column</span><span class="p">,</span>
-        <span class="kc">None</span> <span class="k">if</span> <span class="n">max_events_for_analysis</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="nb">int</span><span class="p">(</span><span class="n">max_events_for_analysis</span><span class="p">),</span>
+        <span class="n">limit</span><span class="p">,</span>
         <span class="n">require_positive_values</span><span class="p">,</span>
     <span class="p">)</span>
     <span class="k">with</span> <span class="n">_signal_cache_lock</span><span class="p">:</span>
@@ -609,23 +635,17 @@
             <span class="k">return</span> <span class="n">cached_signal</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
 
     <span class="k">with</span> <span class="n">FCSFile</span><span class="p">(</span><span class="n">file_path</span><span class="p">,</span> <span class="n">writable</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span> <span class="k">as</span> <span class="n">fcs_file</span><span class="p">:</span>
-        <span class="n">signal</span> <span class="o">=</span> <span class="n">fcs_file</span><span class="o">.</span><span class="n">column_copy</span><span class="p">(</span><span class="n">resolved_detector_column</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
-
-    <span class="n">signal</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">signal</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span>
-    <span class="n">signal</span> <span class="o">=</span> <span class="n">signal</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">signal</span><span class="p">)]</span>
-
-    <span class="k">if</span> <span class="n">require_positive_values</span><span class="p">:</span>
-        <span class="n">signal</span> <span class="o">=</span> <span class="n">signal</span><span class="p">[</span><span class="n">signal</span> <span class="o">&gt;</span> <span class="mf">0.0</span><span class="p">]</span>
-
-    <span class="k">if</span> <span class="n">max_events_for_analysis</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="n">signal</span> <span class="o">=</span> <span class="n">signal</span><span class="p">[:</span> <span class="nb">int</span><span class="p">(</span><span class="n">max_events_for_analysis</span><span class="p">)]</span>
+        <span class="n">signal</span> <span class="o">=</span> <span class="n">_read_filtered_signal</span><span class="p">(</span>
+            <span class="n">reader</span><span class="o">=</span><span class="n">fcs_file</span><span class="p">,</span> <span class="n">detector_column</span><span class="o">=</span><span class="n">resolved_detector_column</span><span class="p">,</span> <span class="n">limit</span><span class="o">=</span><span class="n">limit</span><span class="p">,</span>
+            <span class="n">positive_only</span><span class="o">=</span><span class="n">require_positive_values</span><span class="p">,</span>
+        <span class="p">)</span>
 
     <span class="c1"># A replacement during reading must never be cached under the old identity.</span>
     <span class="k">try</span><span class="p">:</span>
         <span class="n">unchanged</span> <span class="o">=</span> <span class="n">cache_key</span> <span class="o">==</span> <span class="n">_signal_cache_key</span><span class="p">(</span>
             <span class="n">file_path</span><span class="p">,</span>
             <span class="n">resolved_detector_column</span><span class="p">,</span>
-            <span class="kc">None</span> <span class="k">if</span> <span class="n">max_events_for_analysis</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="nb">int</span><span class="p">(</span><span class="n">max_events_for_analysis</span><span class="p">),</span>
+            <span class="n">limit</span><span class="p">,</span>
             <span class="n">require_positive_values</span><span class="p">,</span>
         <span class="p">)</span>
     <span class="k">except</span> <span class="ne">OSError</span><span class="p">:</span>
@@ -643,15 +663,9 @@
             <span class="p">):</span>
                 <span class="n">_signal_cache</span><span class="o">.</span><span class="n">popitem</span><span class="p">(</span><span class="n">last</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 
-    <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span>
-        <span class="s2">"load_signal returning detector_column=</span><span class="si">%r</span><span class="s2"> n_values=</span><span class="si">%r</span><span class="s2"> min=</span><span class="si">%r</span><span class="s2"> max=</span><span class="si">%r</span><span class="s2">"</span><span class="p">,</span>
-        <span class="n">resolved_detector_column</span><span class="p">,</span>
-        <span class="n">signal</span><span class="o">.</span><span class="n">size</span><span class="p">,</span>
-        <span class="kc">None</span> <span class="k">if</span> <span class="n">signal</span><span class="o">.</span><span class="n">size</span> <span class="o">==</span> <span class="mi">0</span> <span class="k">else</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">min</span><span class="p">(</span><span class="n">signal</span><span class="p">)),</span>
-        <span class="kc">None</span> <span class="k">if</span> <span class="n">signal</span><span class="o">.</span><span class="n">size</span> <span class="o">==</span> <span class="mi">0</span> <span class="k">else</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">signal</span><span class="p">)),</span>
-    <span class="p">)</span>
-
+    <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s2">"Loaded detector </span><span class="si">%r</span><span class="s2"> with </span><span class="si">%d</span><span class="s2"> values"</span><span class="p">,</span> <span class="n">resolved_detector_column</span><span class="p">,</span> <span class="n">signal</span><span class="o">.</span><span class="n">size</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">signal</span></div>
+
 
 
 <div class="viewcode-block" id="column_copy">

@@ -6,7 +6,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>RosettaX.utils.reader &#8212; RosettaX 0.15.0 documentation</title>
+    <title>RosettaX.utils.reader &#8212; RosettaX 0.16.0 documentation</title>
   
   
   
@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=52d5597a"></script>
+    <script src="../../../_static/documentation_options.js?v=ff8529b6"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/sg-tags.js?v=d80f6fa4"></script>
@@ -53,7 +53,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.24.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/RosettaX/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.15.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.16.0';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -64,7 +64,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.15.0" />
+  <meta name="docsearch:version" content="0.16.0" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -134,8 +134,8 @@
     
     
     
-    <img src="../../../_static/logo.svg" class="logo__image only-dark" alt="RosettaX 0.15.0 documentation - Home"/>
-    <img src="../../../_static/logo.svg" class="logo__image only-light pst-js-only" alt="RosettaX 0.15.0 documentation - Home"/>
+    <img src="../../../_static/logo.svg" class="logo__image only-dark" alt="RosettaX 0.16.0 documentation - Home"/>
+    <img src="../../../_static/logo.svg" class="logo__image only-light pst-js-only" alt="RosettaX 0.16.0 documentation - Home"/>
   
   
 </a></div>
@@ -510,13 +510,12 @@
                   
   <h1>Source code for RosettaX.utils.reader</h1><div class="highlight"><pre>
 <span></span><span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">mmap</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">weakref</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">copy</span><span class="w"> </span><span class="kn">import</span> <span class="n">deepcopy</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span><span class="p">,</span> <span class="n">field</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">FCSBridge</span><span class="w"> </span><span class="kn">import</span> <span class="n">FCSReader</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">RosettaX.utils.fcs_builder</span><span class="w"> </span><span class="kn">import</span> <span class="n">FCSBuilder</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">RosettaX.utils.fcs_metadata</span><span class="w"> </span><span class="kn">import</span> <span class="n">FCSMetadata</span>
@@ -536,20 +535,14 @@
 <a class="viewcode-back" href="../../../api/utilities.html#RosettaX.utils.reader.FCSFile">[docs]</a>
 <span class="nd">@dataclass</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">FCSFile</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Safe FCS reader.</span>
+<span class="w">    </span><span class="sd">"""Expose FCSBridge recordings with RosettaX metadata and owned data slices.</span>
 
-<span class="sd">    Design choice</span>
-<span class="sd">    -------------</span>
-<span class="sd">    This reader never exposes zero copy pandas or NumPy views backed by the mmap</span>
-<span class="sd">    buffer. All public data accessors return owned copies so the file can always</span>
-<span class="sd">    be closed safely.</span>
-
-<span class="sd">    Recommended usage</span>
-<span class="sd">    -----------------</span>
-<span class="sd">    with FCSFile(path) as fcs:</span>
-<span class="sd">        names = fcs.get_column_names()</span>
-<span class="sd">        x = fcs.column_copy("FSC-A", dtype=float, n=200_000)</span>
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    file_path : str or pathlib.Path</span>
+<span class="sd">        Path to the instrument recording.</span>
+<span class="sd">    writable : bool, optional</span>
+<span class="sd">        Retained for compatibility. Public column and table accessors return copies.</span>
 <span class="sd">    """</span>
 
     <span class="n">file_path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span>
@@ -560,43 +553,33 @@
     <span class="n">delimiter</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">init</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
     <span class="n">metadata</span><span class="p">:</span> <span class="n">FCSMetadata</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">init</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 
-    <span class="n">_file_handle</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">init</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="nb">repr</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
-    <span class="n">_mmap</span><span class="p">:</span> <span class="n">mmap</span><span class="o">.</span><span class="n">mmap</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">init</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="nb">repr</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
-    <span class="n">_records</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">init</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="nb">repr</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
-    <span class="n">_finalizer</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">init</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="nb">repr</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+    <span class="n">_reader</span><span class="p">:</span> <span class="n">FCSReader</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">init</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="nb">repr</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">__post_init__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Open the recording and adapt its metadata for RosettaX workflows."""</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">file_path</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">file_path</span><span class="p">)</span>
-
-        <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span>
-            <span class="s2">"Initializing FCSFile with file_path=</span><span class="si">%r</span><span class="s2">, writable=</span><span class="si">%r</span><span class="s2">"</span><span class="p">,</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">file_path</span><span class="p">,</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">writable</span><span class="p">,</span>
-        <span class="p">)</span>
-
-        <span class="bp">self</span><span class="o">.</span><span class="n">_validate_file</span><span class="p">()</span>
-
-        <span class="bp">self</span><span class="o">.</span><span class="n">header</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_read_header</span><span class="p">()</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">text</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">delimiter</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_read_text</span><span class="p">()</span>
-
+        <span class="bp">self</span><span class="o">.</span><span class="n">_reader</span> <span class="o">=</span> <span class="n">FCSReader</span><span class="p">(</span><span class="n">path</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">file_path</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">header</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="s2">"FCS version"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">_reader</span><span class="o">.</span><span class="n">version</span><span class="p">,</span>
+            <span class="s2">"Text start"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">_reader</span><span class="o">.</span><span class="n">text_start</span><span class="p">,</span>
+            <span class="s2">"Text end"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">_reader</span><span class="o">.</span><span class="n">text_end</span><span class="p">,</span>
+            <span class="s2">"Data start"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">_reader</span><span class="o">.</span><span class="n">data_start</span><span class="p">,</span>
+            <span class="s2">"Data end"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">_reader</span><span class="o">.</span><span class="n">data_end</span><span class="p">,</span>
+        <span class="p">}</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">delimiter</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_reader</span><span class="o">.</span><span class="n">delimiter</span>
+        <span class="n">keywords</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="n">detectors</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_reader</span><span class="o">.</span><span class="n">keywords</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="n">value</span> <span class="o">=</span> <span class="n">value</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+            <span class="n">converted</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> <span class="k">if</span> <span class="n">value</span><span class="o">.</span><span class="n">lstrip</span><span class="p">(</span><span class="s2">"-"</span><span class="p">)</span><span class="o">.</span><span class="n">isdigit</span><span class="p">()</span> <span class="k">else</span> <span class="n">value</span>
+            <span class="n">parameter</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">fullmatch</span><span class="p">(</span><span class="sa">r</span><span class="s2">"\$P(\d+)([A-Z]+)"</span><span class="p">,</span> <span class="n">key</span><span class="p">,</span> <span class="n">re</span><span class="o">.</span><span class="n">IGNORECASE</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">parameter</span><span class="p">:</span>
+                <span class="n">detectors</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">parameter</span><span class="p">[</span><span class="mi">1</span><span class="p">]),</span> <span class="p">{})[</span><span class="n">parameter</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="o">.</span><span class="n">upper</span><span class="p">()]</span> <span class="o">=</span> <span class="n">converted</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">keywords</span><span class="p">[</span><span class="n">key</span><span class="o">.</span><span class="n">upper</span><span class="p">()</span> <span class="k">if</span> <span class="n">key</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"$"</span><span class="p">)</span> <span class="k">else</span> <span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="n">converted</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">text</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"Keywords"</span><span class="p">:</span> <span class="n">keywords</span><span class="p">,</span> <span class="s2">"Detectors"</span><span class="p">:</span> <span class="n">detectors</span><span class="p">}</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">metadata</span> <span class="o">=</span> <span class="n">FCSMetadata</span><span class="p">(</span>
-            <span class="n">file_path</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">file_path</span><span class="p">,</span>
-            <span class="n">header</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">header</span><span class="p">,</span>
-            <span class="n">text</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">text</span><span class="p">,</span>
-            <span class="n">delimiter</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">delimiter</span><span class="p">,</span>
-        <span class="p">)</span>
-
-        <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span>
-            <span class="s2">"Parsed FCS metadata: </span><span class="si">%r</span><span class="s2">"</span><span class="p">,</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">metadata</span><span class="o">.</span><span class="n">debug_summary</span><span class="p">(),</span>
-        <span class="p">)</span>
-
-        <span class="bp">self</span><span class="o">.</span><span class="n">_open_mmap</span><span class="p">()</span>
-
-        <span class="bp">self</span><span class="o">.</span><span class="n">_finalizer</span> <span class="o">=</span> <span class="n">weakref</span><span class="o">.</span><span class="n">finalize</span><span class="p">(</span>
-            <span class="bp">self</span><span class="p">,</span>
-            <span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="n">_best_effort_close</span><span class="p">,</span>
-            <span class="bp">self</span><span class="p">,</span>
+            <span class="n">file_path</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">file_path</span><span class="p">,</span> <span class="n">header</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">header</span><span class="p">,</span> <span class="n">text</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">text</span><span class="p">,</span> <span class="n">delimiter</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">delimiter</span><span class="p">,</span>
         <span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__enter__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Self</span><span class="p">:</span>
@@ -662,42 +645,13 @@
             <span class="n">start</span><span class="p">,</span>
         <span class="p">)</span>
 
-        <span class="bp">self</span><span class="o">.</span><span class="n">_ensure_records_loaded</span><span class="p">()</span>
-
-        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_records</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">message</span> <span class="o">=</span> <span class="s2">"Internal error: records not loaded."</span>
-            <span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span>
-                <span class="s2">"</span><span class="si">%s</span><span class="s2"> file_path=</span><span class="si">%r</span><span class="s2">"</span><span class="p">,</span>
-                <span class="n">message</span><span class="p">,</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">file_path</span><span class="p">,</span>
-            <span class="p">)</span>
-            <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="n">message</span><span class="p">)</span>
-
-        <span class="n">column_name</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">column_name</span><span class="p">)</span>
-        <span class="n">column_index</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_column_index_from_name</span><span class="p">(</span><span class="n">column_name</span><span class="p">)</span>
-
-        <span class="n">raw</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_records</span><span class="p">[</span><span class="sa">f</span><span class="s2">"parameter_</span><span class="si">{</span><span class="n">column_index</span><span class="si">}</span><span class="s2">"</span><span class="p">]</span>
-
-        <span class="k">if</span> <span class="n">dtype</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">owned</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">raw</span><span class="p">)</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
-        <span class="k">else</span><span class="p">:</span>
-            <span class="n">owned</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">raw</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">dtype</span><span class="p">)</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
-
-        <span class="k">if</span> <span class="n">start</span><span class="p">:</span>
-            <span class="n">owned</span> <span class="o">=</span> <span class="n">owned</span><span class="p">[</span><span class="nb">int</span><span class="p">(</span><span class="n">start</span><span class="p">)</span> <span class="p">:]</span>
-
-        <span class="k">if</span> <span class="n">n</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">owned</span> <span class="o">=</span> <span class="n">owned</span><span class="p">[:</span> <span class="nb">int</span><span class="p">(</span><span class="n">n</span><span class="p">)]</span>
-
-        <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span>
-            <span class="s2">"Copied FCS column for file_path=</span><span class="si">%r</span><span class="s2">, column_name=</span><span class="si">%r</span><span class="s2">, result_shape=</span><span class="si">%r</span><span class="s2">, result_dtype=</span><span class="si">%r</span><span class="s2">"</span><span class="p">,</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">file_path</span><span class="p">,</span>
-            <span class="n">column_name</span><span class="p">,</span>
-            <span class="n">owned</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span>
-            <span class="n">owned</span><span class="o">.</span><span class="n">dtype</span><span class="p">,</span>
-        <span class="p">)</span>
-
-        <span class="k">return</span> <span class="n">owned</span></div>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">column_index</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">metadata</span><span class="o">.</span><span class="n">column_names</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">column_name</span><span class="p">))</span>
+        <span class="k">except</span> <span class="ne">ValueError</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">KeyError</span><span class="p">(</span><span class="sa">f</span><span class="s1">'Column "</span><span class="si">{</span><span class="n">column_name</span><span class="si">}</span><span class="s1">" not found.'</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">exc</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_reader</span><span class="o">.</span><span class="n">column_copy</span><span class="p">(</span>
+            <span class="n">index</span><span class="o">=</span><span class="n">column_index</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">dtype</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="nb">int</span><span class="p">(</span><span class="n">start</span><span class="p">),</span> <span class="n">count</span><span class="o">=</span><span class="kc">None</span> <span class="k">if</span> <span class="n">n</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="nb">int</span><span class="p">(</span><span class="n">n</span><span class="p">),</span>
+        <span class="p">)</span></div>
 
 
 <div class="viewcode-block" id="FCSFile.columns_copy">
@@ -773,11 +727,8 @@
 
         <span class="n">dataframe</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">arrays</span><span class="p">,</span> <span class="n">copy</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 
-        <span class="k">for</span> <span class="p">(</span>
-            <span class="n">attribute_name</span><span class="p">,</span>
-            <span class="n">attribute_value</span><span class="p">,</span>
-        <span class="p">)</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">metadata</span><span class="o">.</span><span class="n">to_dataframe_attrs</span><span class="p">()</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
-            <span class="n">dataframe</span><span class="o">.</span><span class="n">attrs</span><span class="p">[</span><span class="n">attribute_name</span><span class="p">]</span> <span class="o">=</span> <span class="n">attribute_value</span>
+        <span class="n">metadata_attrs</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">metadata</span><span class="o">.</span><span class="n">to_dataframe_attrs</span><span class="p">()</span>
+        <span class="n">dataframe</span><span class="o">.</span><span class="n">attrs</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">deepcopy</span><span class="p">(</span><span class="n">metadata_attrs</span><span class="p">)</span> <span class="k">if</span> <span class="n">deep</span> <span class="k">else</span> <span class="n">metadata_attrs</span><span class="p">)</span>
 
         <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span>
             <span class="s2">"Copied FCS dataframe for file_path=</span><span class="si">%r</span><span class="s2">, shape=</span><span class="si">%r</span><span class="s2">, columns=</span><span class="si">%r</span><span class="s2">"</span><span class="p">,</span>
@@ -786,617 +737,15 @@
             <span class="nb">list</span><span class="p">(</span><span class="n">dataframe</span><span class="o">.</span><span class="n">columns</span><span class="p">),</span>
         <span class="p">)</span>
 
-        <span class="k">if</span> <span class="n">deep</span><span class="p">:</span>
-            <span class="k">return</span> <span class="n">dataframe</span><span class="o">.</span><span class="n">copy</span><span class="p">(</span><span class="n">deep</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-
         <span class="k">return</span> <span class="n">dataframe</span></div>
 
 
 <div class="viewcode-block" id="FCSFile.close">
 <a class="viewcode-back" href="../../../api/utilities.html#RosettaX.utils.reader.FCSFile.close">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">close</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Close mmap and file handle.</span>
+<span class="w">        </span><span class="sd">"""Release the FCSBridge reader and its mapped event records."""</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_reader</span><span class="o">.</span><span class="n">close</span><span class="p">()</span></div>
 
-<span class="sd">        Always safe because we never export mmap backed views.</span>
-<span class="sd">        """</span>
-        <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s2">"Closing FCSFile for file_path=</span><span class="si">%r</span><span class="s2">"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">file_path</span><span class="p">)</span>
-
-        <span class="n">mmap_obj</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_mmap</span>
-        <span class="n">file_handle</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_file_handle</span>
-
-        <span class="bp">self</span><span class="o">.</span><span class="n">_records</span> <span class="o">=</span> <span class="kc">None</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_mmap</span> <span class="o">=</span> <span class="kc">None</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_file_handle</span> <span class="o">=</span> <span class="kc">None</span>
-
-        <span class="k">if</span> <span class="n">mmap_obj</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="k">try</span><span class="p">:</span>
-                <span class="n">mmap_obj</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
-            <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
-                <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span>
-                    <span class="s2">"Failed to close mmap for file_path=</span><span class="si">%r</span><span class="s2">: </span><span class="si">%s</span><span class="s2">: </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span>
-                    <span class="bp">self</span><span class="o">.</span><span class="n">file_path</span><span class="p">,</span>
-                    <span class="nb">type</span><span class="p">(</span><span class="n">exc</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="p">,</span>
-                    <span class="n">exc</span><span class="p">,</span>
-                <span class="p">)</span>
-
-        <span class="k">if</span> <span class="n">file_handle</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="k">try</span><span class="p">:</span>
-                <span class="n">file_handle</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
-            <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
-                <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span>
-                    <span class="s2">"Failed to close file handle for file_path=</span><span class="si">%r</span><span class="s2">: </span><span class="si">%s</span><span class="s2">: </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span>
-                    <span class="bp">self</span><span class="o">.</span><span class="n">file_path</span><span class="p">,</span>
-                    <span class="nb">type</span><span class="p">(</span><span class="n">exc</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="p">,</span>
-                    <span class="n">exc</span><span class="p">,</span>
-                <span class="p">)</span></div>
-
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">_raise_file_error</span><span class="p">(</span>
-        <span class="bp">self</span><span class="p">,</span>
-        <span class="n">message</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
-        <span class="o">*</span><span class="p">,</span>
-        <span class="n">exception</span><span class="p">:</span> <span class="ne">Exception</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="n">full_message</span> <span class="o">=</span> <span class="sa">f</span><span class="s1">'"</span><span class="si">{</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">basename</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">file_path</span><span class="p">)</span><span class="si">}</span><span class="s1">" </span><span class="si">{</span><span class="n">message</span><span class="si">}</span><span class="s1">'</span>
-
-        <span class="k">if</span> <span class="n">exception</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span>
-                <span class="s2">"Invalid FCS file: file_path=</span><span class="si">%r</span><span class="s2">, reason=</span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">file_path</span><span class="p">,</span>
-                <span class="n">full_message</span><span class="p">,</span>
-            <span class="p">)</span>
-            <span class="k">raise</span> <span class="ne">FileNotFoundError</span><span class="p">(</span><span class="n">full_message</span><span class="p">)</span>
-
-        <span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span>
-            <span class="s2">"Invalid FCS file: file_path=</span><span class="si">%r</span><span class="s2">, reason=</span><span class="si">%s</span><span class="s2">, exception_type=</span><span class="si">%s</span><span class="s2">, exception=</span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">file_path</span><span class="p">,</span>
-            <span class="n">full_message</span><span class="p">,</span>
-            <span class="nb">type</span><span class="p">(</span><span class="n">exception</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="p">,</span>
-            <span class="n">exception</span><span class="p">,</span>
-        <span class="p">)</span>
-        <span class="k">raise</span> <span class="ne">FileNotFoundError</span><span class="p">(</span><span class="n">full_message</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">exception</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">_validate_file</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s2">"Validating FCS file_path=</span><span class="si">%r</span><span class="s2">"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">file_path</span><span class="p">)</span>
-
-        <span class="k">if</span> <span class="ow">not</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">isfile</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">file_path</span><span class="p">):</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">_raise_file_error</span><span class="p">(</span><span class="s2">"does not exist."</span><span class="p">)</span>
-
-        <span class="n">file_size</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">getsize</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">file_path</span><span class="p">)</span>
-
-        <span class="k">if</span> <span class="n">file_size</span> <span class="o">&lt;</span> <span class="mi">257</span><span class="p">:</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">_raise_file_error</span><span class="p">(</span><span class="s2">"is not a valid FCS file because it is too small."</span><span class="p">)</span>
-
-        <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span>
-            <span class="s2">"Validated FCS file_path=</span><span class="si">%r</span><span class="s2">, file_size=</span><span class="si">%r</span><span class="s2"> bytes"</span><span class="p">,</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">file_path</span><span class="p">,</span>
-            <span class="n">file_size</span><span class="p">,</span>
-        <span class="p">)</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">_read_header</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
-        <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s2">"Reading FCS HEADER for file_path=</span><span class="si">%r</span><span class="s2">"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">file_path</span><span class="p">)</span>
-
-        <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">file_path</span><span class="p">,</span> <span class="s2">"rb"</span><span class="p">)</span> <span class="k">as</span> <span class="n">handle</span><span class="p">:</span>
-            <span class="n">header_bytes</span> <span class="o">=</span> <span class="n">handle</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="mi">256</span><span class="p">)</span>
-
-        <span class="k">try</span><span class="p">:</span>
-            <span class="n">fcs_version</span> <span class="o">=</span> <span class="n">header_bytes</span><span class="p">[:</span><span class="mi">6</span><span class="p">]</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s2">"ascii"</span><span class="p">)</span>
-        <span class="k">except</span> <span class="ne">UnicodeDecodeError</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">_raise_file_error</span><span class="p">(</span>
-                <span class="s2">"is not a valid FCS file because the version cannot be decoded."</span><span class="p">,</span>
-                <span class="n">exception</span><span class="o">=</span><span class="n">exc</span><span class="p">,</span>
-            <span class="p">)</span>
-
-        <span class="k">if</span> <span class="n">fcs_version</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">{</span><span class="s2">"FCS2.0"</span><span class="p">,</span> <span class="s2">"FCS3.0"</span><span class="p">,</span> <span class="s2">"FCS3.1"</span><span class="p">}:</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">_raise_file_error</span><span class="p">(</span>
-                <span class="s2">"is not a valid FCS file because the version is invalid."</span>
-            <span class="p">)</span>
-
-        <span class="k">try</span><span class="p">:</span>
-            <span class="n">text_start</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">header_bytes</span><span class="p">[</span><span class="mi">10</span><span class="p">:</span><span class="mi">18</span><span class="p">]</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span> <span class="ow">or</span> <span class="sa">b</span><span class="s2">"0"</span><span class="p">)</span>
-            <span class="n">text_end</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">header_bytes</span><span class="p">[</span><span class="mi">18</span><span class="p">:</span><span class="mi">26</span><span class="p">]</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span> <span class="ow">or</span> <span class="sa">b</span><span class="s2">"0"</span><span class="p">)</span>
-            <span class="n">data_start</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">header_bytes</span><span class="p">[</span><span class="mi">26</span><span class="p">:</span><span class="mi">34</span><span class="p">]</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span> <span class="ow">or</span> <span class="sa">b</span><span class="s2">"0"</span><span class="p">)</span>
-            <span class="n">data_end</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">header_bytes</span><span class="p">[</span><span class="mi">34</span><span class="p">:</span><span class="mi">42</span><span class="p">]</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span> <span class="ow">or</span> <span class="sa">b</span><span class="s2">"0"</span><span class="p">)</span>
-        <span class="k">except</span> <span class="ne">ValueError</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">_raise_file_error</span><span class="p">(</span>
-                <span class="s2">"is not a valid FCS file because header offsets are invalid."</span><span class="p">,</span>
-                <span class="n">exception</span><span class="o">=</span><span class="n">exc</span><span class="p">,</span>
-            <span class="p">)</span>
-
-        <span class="n">header</span> <span class="o">=</span> <span class="p">{</span>
-            <span class="s2">"FCS version"</span><span class="p">:</span> <span class="n">fcs_version</span><span class="p">,</span>
-            <span class="s2">"Text start"</span><span class="p">:</span> <span class="n">text_start</span><span class="p">,</span>
-            <span class="s2">"Text end"</span><span class="p">:</span> <span class="n">text_end</span><span class="p">,</span>
-            <span class="s2">"Data start"</span><span class="p">:</span> <span class="n">data_start</span><span class="p">,</span>
-            <span class="s2">"Data end"</span><span class="p">:</span> <span class="n">data_end</span><span class="p">,</span>
-        <span class="p">}</span>
-
-        <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span>
-            <span class="s2">"Read FCS HEADER for file_path=</span><span class="si">%r</span><span class="s2">, header=</span><span class="si">%r</span><span class="s2">"</span><span class="p">,</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">file_path</span><span class="p">,</span>
-            <span class="n">header</span><span class="p">,</span>
-        <span class="p">)</span>
-
-        <span class="k">return</span> <span class="n">header</span>
-
-    <span class="nd">@staticmethod</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">_split_text_payload</span><span class="p">(</span><span class="n">payload</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">delimiter</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
-        <span class="n">tokens</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
-        <span class="n">token_chars</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
-
-        <span class="n">index</span> <span class="o">=</span> <span class="mi">0</span>
-
-        <span class="k">while</span> <span class="n">index</span> <span class="o">&lt;</span> <span class="nb">len</span><span class="p">(</span><span class="n">payload</span><span class="p">):</span>
-            <span class="n">ch</span> <span class="o">=</span> <span class="n">payload</span><span class="p">[</span><span class="n">index</span><span class="p">]</span>
-
-            <span class="k">if</span> <span class="n">ch</span> <span class="o">==</span> <span class="n">delimiter</span><span class="p">:</span>
-                <span class="k">if</span> <span class="n">index</span> <span class="o">+</span> <span class="mi">1</span> <span class="o">&lt;</span> <span class="nb">len</span><span class="p">(</span><span class="n">payload</span><span class="p">)</span> <span class="ow">and</span> <span class="n">payload</span><span class="p">[</span><span class="n">index</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="n">delimiter</span><span class="p">:</span>
-                    <span class="n">token_chars</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">delimiter</span><span class="p">)</span>
-                    <span class="n">index</span> <span class="o">+=</span> <span class="mi">2</span>
-                    <span class="k">continue</span>
-
-                <span class="n">tokens</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">""</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">token_chars</span><span class="p">))</span>
-                <span class="n">token_chars</span> <span class="o">=</span> <span class="p">[]</span>
-                <span class="n">index</span> <span class="o">+=</span> <span class="mi">1</span>
-                <span class="k">continue</span>
-
-            <span class="n">token_chars</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">ch</span><span class="p">)</span>
-            <span class="n">index</span> <span class="o">+=</span> <span class="mi">1</span>
-
-        <span class="k">if</span> <span class="n">token_chars</span><span class="p">:</span>
-            <span class="n">tokens</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">""</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">token_chars</span><span class="p">))</span>
-
-        <span class="k">return</span> <span class="n">tokens</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">_read_text</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="nb">str</span><span class="p">]:</span>
-        <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s2">"Reading FCS TEXT for file_path=</span><span class="si">%r</span><span class="s2">"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">file_path</span><span class="p">)</span>
-
-        <span class="n">text_start</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">header</span><span class="p">[</span><span class="s2">"Text start"</span><span class="p">])</span>
-        <span class="n">text_end</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">header</span><span class="p">[</span><span class="s2">"Text end"</span><span class="p">])</span>
-
-        <span class="k">if</span> <span class="n">text_end</span> <span class="o">&lt;=</span> <span class="n">text_start</span><span class="p">:</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">_raise_file_error</span><span class="p">(</span>
-                <span class="s2">"is not a valid FCS file because TEXT bounds are invalid."</span>
-            <span class="p">)</span>
-
-        <span class="n">length</span> <span class="o">=</span> <span class="n">text_end</span> <span class="o">-</span> <span class="n">text_start</span> <span class="o">+</span> <span class="mi">1</span>
-
-        <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">file_path</span><span class="p">,</span> <span class="s2">"rb"</span><span class="p">)</span> <span class="k">as</span> <span class="n">handle</span><span class="p">:</span>
-            <span class="n">handle</span><span class="o">.</span><span class="n">seek</span><span class="p">(</span><span class="n">text_start</span><span class="p">)</span>
-            <span class="n">raw</span> <span class="o">=</span> <span class="n">handle</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="n">length</span><span class="p">)</span>
-
-        <span class="k">try</span><span class="p">:</span>
-            <span class="n">text_section</span> <span class="o">=</span> <span class="n">raw</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s2">"utf-8"</span><span class="p">)</span>
-        <span class="k">except</span> <span class="ne">UnicodeDecodeError</span><span class="p">:</span>
-            <span class="c1"># Legacy instruments can store single-byte characters in TEXT values.</span>
-            <span class="n">text_section</span> <span class="o">=</span> <span class="n">raw</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s2">"latin-1"</span><span class="p">)</span>
-
-        <span class="k">if</span> <span class="ow">not</span> <span class="n">text_section</span><span class="p">:</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">_raise_file_error</span><span class="p">(</span><span class="s2">"is not a valid FCS file because TEXT is empty."</span><span class="p">)</span>
-
-        <span class="n">delimiter</span> <span class="o">=</span> <span class="n">text_section</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
-        <span class="n">payload</span> <span class="o">=</span> <span class="n">text_section</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span>
-
-        <span class="n">items</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_split_text_payload</span><span class="p">(</span><span class="n">payload</span><span class="p">,</span> <span class="n">delimiter</span><span class="p">)</span>
-
-        <span class="k">while</span> <span class="n">items</span> <span class="ow">and</span> <span class="n">items</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="s2">""</span><span class="p">:</span>
-            <span class="n">items</span><span class="o">.</span><span class="n">pop</span><span class="p">()</span>
-
-        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">items</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">2</span><span class="p">:</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">_raise_file_error</span><span class="p">(</span><span class="s2">"is not a valid FCS file because TEXT is malformed."</span><span class="p">)</span>
-
-        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">items</span><span class="p">)</span> <span class="o">%</span> <span class="mi">2</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
-            <span class="n">trailing_token</span> <span class="o">=</span> <span class="n">items</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
-            <span class="n">items</span> <span class="o">=</span> <span class="n">items</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
-            <span class="k">if</span> <span class="n">trailing_token</span><span class="o">.</span><span class="n">strip</span><span class="p">():</span>
-                <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span>
-                    <span class="s2">"FCS TEXT contains an odd number of tokens. Dropping the last token for file_path=</span><span class="si">%r</span><span class="s2">"</span><span class="p">,</span>
-                    <span class="bp">self</span><span class="o">.</span><span class="n">file_path</span><span class="p">,</span>
-                <span class="p">)</span>
-
-        <span class="n">keywords</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
-
-        <span class="k">for</span> <span class="n">index</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">items</span><span class="p">),</span> <span class="mi">2</span><span class="p">):</span>
-            <span class="n">key</span> <span class="o">=</span> <span class="n">items</span><span class="p">[</span><span class="n">index</span><span class="p">]</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
-            <span class="n">value</span> <span class="o">=</span> <span class="n">items</span><span class="p">[</span><span class="n">index</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
-
-            <span class="k">if</span> <span class="n">value</span><span class="o">.</span><span class="n">lstrip</span><span class="p">(</span><span class="s2">"-"</span><span class="p">)</span><span class="o">.</span><span class="n">isdigit</span><span class="p">():</span>
-                <span class="n">keywords</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
-            <span class="k">else</span><span class="p">:</span>
-                <span class="n">keywords</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="n">value</span>
-
-        <span class="n">parsed</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
-            <span class="s2">"Keywords"</span><span class="p">:</span> <span class="n">keywords</span><span class="p">,</span>
-            <span class="s2">"Detectors"</span><span class="p">:</span> <span class="p">{},</span>
-        <span class="p">}</span>
-
-        <span class="bp">self</span><span class="o">.</span><span class="n">_group_detectors</span><span class="p">(</span><span class="n">parsed</span><span class="p">)</span>
-
-        <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span>
-            <span class="s2">"Read FCS TEXT for file_path=</span><span class="si">%r</span><span class="s2">, delimiter=</span><span class="si">%r</span><span class="s2">, number_of_keywords=</span><span class="si">%r</span><span class="s2">, number_of_detectors=</span><span class="si">%r</span><span class="s2">"</span><span class="p">,</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">file_path</span><span class="p">,</span>
-            <span class="n">delimiter</span><span class="p">,</span>
-            <span class="nb">len</span><span class="p">(</span><span class="n">parsed</span><span class="p">[</span><span class="s2">"Keywords"</span><span class="p">]),</span>
-            <span class="nb">len</span><span class="p">(</span><span class="n">parsed</span><span class="p">[</span><span class="s2">"Detectors"</span><span class="p">]),</span>
-        <span class="p">)</span>
-
-        <span class="k">return</span> <span class="n">parsed</span><span class="p">,</span> <span class="n">delimiter</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">_group_detectors</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">parsed_text</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s2">"Grouping FCS detector keywords for file_path=</span><span class="si">%r</span><span class="s2">"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">file_path</span><span class="p">)</span>
-
-        <span class="n">keywords</span> <span class="o">=</span> <span class="n">parsed_text</span><span class="p">[</span><span class="s2">"Keywords"</span><span class="p">]</span>
-        <span class="n">detectors</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{}</span>
-
-        <span class="k">if</span> <span class="s2">"$PAR"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">keywords</span><span class="p">:</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">_raise_file_error</span><span class="p">(</span><span class="s2">"is not a valid FCS file because $PAR is missing."</span><span class="p">)</span>
-
-        <span class="n">number_of_parameters</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">keywords</span><span class="p">[</span><span class="s2">"$PAR"</span><span class="p">])</span>
-        <span class="n">parameter_pattern</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">r</span><span class="s2">"^\$P(\d+)([A-Z]+)$"</span><span class="p">)</span>
-
-        <span class="n">keys_to_remove</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
-
-        <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">keywords</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
-            <span class="n">match</span> <span class="o">=</span> <span class="n">parameter_pattern</span><span class="o">.</span><span class="n">match</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">key</span><span class="p">))</span>
-
-            <span class="k">if</span> <span class="n">match</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-                <span class="k">continue</span>
-
-            <span class="n">parameter_index</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">match</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">))</span>
-            <span class="n">suffix</span> <span class="o">=</span> <span class="n">match</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
-
-            <span class="n">detectors</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="n">parameter_index</span><span class="p">,</span> <span class="p">{})[</span><span class="n">suffix</span><span class="p">]</span> <span class="o">=</span> <span class="n">value</span>
-            <span class="n">keys_to_remove</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">key</span><span class="p">)</span>
-
-        <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">keys_to_remove</span><span class="p">:</span>
-            <span class="n">keywords</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
-
-        <span class="k">for</span> <span class="n">parameter_index</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">number_of_parameters</span> <span class="o">+</span> <span class="mi">1</span><span class="p">):</span>
-            <span class="n">detectors</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="n">parameter_index</span><span class="p">,</span> <span class="p">{})</span>
-
-        <span class="n">parsed_text</span><span class="p">[</span><span class="s2">"Detectors"</span><span class="p">]</span> <span class="o">=</span> <span class="n">detectors</span>
-
-        <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span>
-            <span class="s2">"Grouped FCS detectors for file_path=</span><span class="si">%r</span><span class="s2">, number_of_parameters=</span><span class="si">%r</span><span class="s2">, detector_indices=</span><span class="si">%r</span><span class="s2">"</span><span class="p">,</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">file_path</span><span class="p">,</span>
-            <span class="n">number_of_parameters</span><span class="p">,</span>
-            <span class="nb">sorted</span><span class="p">(</span><span class="n">detectors</span><span class="o">.</span><span class="n">keys</span><span class="p">()),</span>
-        <span class="p">)</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">_open_mmap</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span>
-            <span class="s2">"Opening mmap for file_path=</span><span class="si">%r</span><span class="s2">, writable=</span><span class="si">%r</span><span class="s2">"</span><span class="p">,</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">file_path</span><span class="p">,</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">writable</span><span class="p">,</span>
-        <span class="p">)</span>
-
-        <span class="n">mode</span> <span class="o">=</span> <span class="s2">"r+b"</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">writable</span> <span class="k">else</span> <span class="s2">"rb"</span>
-        <span class="n">access</span> <span class="o">=</span> <span class="n">mmap</span><span class="o">.</span><span class="n">ACCESS_WRITE</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">writable</span> <span class="k">else</span> <span class="n">mmap</span><span class="o">.</span><span class="n">ACCESS_READ</span>
-
-        <span class="k">try</span><span class="p">:</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">_file_handle</span> <span class="o">=</span> <span class="nb">open</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">file_path</span><span class="p">,</span> <span class="n">mode</span><span class="p">)</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">_mmap</span> <span class="o">=</span> <span class="n">mmap</span><span class="o">.</span><span class="n">mmap</span><span class="p">(</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">_file_handle</span><span class="o">.</span><span class="n">fileno</span><span class="p">(),</span>
-                <span class="mi">0</span><span class="p">,</span>
-                <span class="n">access</span><span class="o">=</span><span class="n">access</span><span class="p">,</span>
-            <span class="p">)</span>
-        <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
-            <span class="n">logger</span><span class="o">.</span><span class="n">exception</span><span class="p">(</span>
-                <span class="s2">"Failed to open mmap for file_path=</span><span class="si">%r</span><span class="s2">, writable=</span><span class="si">%r</span><span class="s2">"</span><span class="p">,</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">file_path</span><span class="p">,</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">writable</span><span class="p">,</span>
-            <span class="p">)</span>
-            <span class="k">raise</span>
-
-        <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s2">"Opened mmap for file_path=</span><span class="si">%r</span><span class="s2">"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">file_path</span><span class="p">)</span>
-
-    <span class="nd">@staticmethod</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">_endian_prefix</span><span class="p">(</span><span class="n">byteord</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-        <span class="n">byteord</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">byteord</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
-
-        <span class="k">if</span> <span class="n">byteord</span> <span class="o">==</span> <span class="s2">"1,2,3,4"</span><span class="p">:</span>
-            <span class="k">return</span> <span class="s2">"&lt;"</span>
-
-        <span class="k">if</span> <span class="n">byteord</span> <span class="o">==</span> <span class="s2">"4,3,2,1"</span><span class="p">:</span>
-            <span class="k">return</span> <span class="s2">"&gt;"</span>
-
-        <span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="s2">"Unsupported FCS $BYTEORD=</span><span class="si">%r</span><span class="s2">"</span><span class="p">,</span> <span class="n">byteord</span><span class="p">)</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s1">'Unsupported $BYTEORD "</span><span class="si">{</span><span class="n">byteord</span><span class="si">}</span><span class="s1">".'</span><span class="p">)</span>
-
-    <span class="nd">@staticmethod</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">_dtype_for_parameter</span><span class="p">(</span><span class="n">datatype</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">bits</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">endian_prefix</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">dtype</span><span class="p">:</span>
-        <span class="n">datatype</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">datatype</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">upper</span><span class="p">()</span>
-        <span class="n">bits</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">bits</span><span class="p">)</span>
-
-        <span class="k">if</span> <span class="n">bits</span> <span class="o">%</span> <span class="mi">8</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">:</span>
-            <span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span>
-                <span class="s2">"Invalid FCS parameter bit width. datatype=</span><span class="si">%r</span><span class="s2">, bits=</span><span class="si">%r</span><span class="s2">"</span><span class="p">,</span>
-                <span class="n">datatype</span><span class="p">,</span>
-                <span class="n">bits</span><span class="p">,</span>
-            <span class="p">)</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"$PnB must be byte aligned, got </span><span class="si">{</span><span class="n">bits</span><span class="si">}</span><span class="s2"> bits."</span><span class="p">)</span>
-
-        <span class="n">number_of_bytes</span> <span class="o">=</span> <span class="n">bits</span> <span class="o">//</span> <span class="mi">8</span>
-
-        <span class="k">if</span> <span class="n">datatype</span> <span class="o">==</span> <span class="s2">"I"</span><span class="p">:</span>
-            <span class="k">if</span> <span class="n">number_of_bytes</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
-                <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">dtype</span><span class="p">(</span><span class="n">endian_prefix</span> <span class="o">+</span> <span class="s2">"u1"</span><span class="p">)</span>
-            <span class="k">if</span> <span class="n">number_of_bytes</span> <span class="o">==</span> <span class="mi">2</span><span class="p">:</span>
-                <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">dtype</span><span class="p">(</span><span class="n">endian_prefix</span> <span class="o">+</span> <span class="s2">"u2"</span><span class="p">)</span>
-            <span class="k">if</span> <span class="n">number_of_bytes</span> <span class="o">==</span> <span class="mi">4</span><span class="p">:</span>
-                <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">dtype</span><span class="p">(</span><span class="n">endian_prefix</span> <span class="o">+</span> <span class="s2">"u4"</span><span class="p">)</span>
-            <span class="k">if</span> <span class="n">number_of_bytes</span> <span class="o">==</span> <span class="mi">8</span><span class="p">:</span>
-                <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">dtype</span><span class="p">(</span><span class="n">endian_prefix</span> <span class="o">+</span> <span class="s2">"u8"</span><span class="p">)</span>
-
-            <span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span>
-                <span class="s2">"Unsupported FCS integer width. datatype=</span><span class="si">%r</span><span class="s2">, bits=</span><span class="si">%r</span><span class="s2">"</span><span class="p">,</span>
-                <span class="n">datatype</span><span class="p">,</span>
-                <span class="n">bits</span><span class="p">,</span>
-            <span class="p">)</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Unsupported integer width: </span><span class="si">{</span><span class="n">bits</span><span class="si">}</span><span class="s2"> bits"</span><span class="p">)</span>
-
-        <span class="k">if</span> <span class="n">datatype</span> <span class="o">==</span> <span class="s2">"F"</span><span class="p">:</span>
-            <span class="k">if</span> <span class="n">bits</span> <span class="o">!=</span> <span class="mi">32</span><span class="p">:</span>
-                <span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span>
-                    <span class="s2">"Invalid FCS float width for $DATATYPE=F. bits=</span><span class="si">%r</span><span class="s2">"</span><span class="p">,</span>
-                    <span class="n">bits</span><span class="p">,</span>
-                <span class="p">)</span>
-                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"For $DATATYPE=F, expected $PnB=32."</span><span class="p">)</span>
-
-            <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">dtype</span><span class="p">(</span><span class="n">endian_prefix</span> <span class="o">+</span> <span class="s2">"f4"</span><span class="p">)</span>
-
-        <span class="k">if</span> <span class="n">datatype</span> <span class="o">==</span> <span class="s2">"D"</span><span class="p">:</span>
-            <span class="k">if</span> <span class="n">bits</span> <span class="o">!=</span> <span class="mi">64</span><span class="p">:</span>
-                <span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span>
-                    <span class="s2">"Invalid FCS float width for $DATATYPE=D. bits=</span><span class="si">%r</span><span class="s2">"</span><span class="p">,</span>
-                    <span class="n">bits</span><span class="p">,</span>
-                <span class="p">)</span>
-                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"For $DATATYPE=D, expected $PnB=64."</span><span class="p">)</span>
-
-            <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">dtype</span><span class="p">(</span><span class="n">endian_prefix</span> <span class="o">+</span> <span class="s2">"f8"</span><span class="p">)</span>
-
-        <span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="s2">"Unsupported FCS $DATATYPE=</span><span class="si">%r</span><span class="s2">"</span><span class="p">,</span> <span class="n">datatype</span><span class="p">)</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s1">'Unsupported $DATATYPE "</span><span class="si">{</span><span class="n">datatype</span><span class="si">}</span><span class="s1">".'</span><span class="p">)</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">_event_dtype</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">dtype</span><span class="p">:</span>
-        <span class="n">keywords</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">text</span><span class="p">[</span><span class="s2">"Keywords"</span><span class="p">]</span>
-        <span class="n">detectors</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">text</span><span class="p">[</span><span class="s2">"Detectors"</span><span class="p">]</span>
-
-        <span class="n">mode</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">keywords</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"$MODE"</span><span class="p">,</span> <span class="s2">"L"</span><span class="p">))</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">upper</span><span class="p">()</span>
-
-        <span class="k">if</span> <span class="n">mode</span> <span class="o">!=</span> <span class="s2">"L"</span><span class="p">:</span>
-            <span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span>
-                <span class="s2">"Unsupported FCS $MODE for file_path=</span><span class="si">%r</span><span class="s2">, mode=</span><span class="si">%r</span><span class="s2">"</span><span class="p">,</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">file_path</span><span class="p">,</span>
-                <span class="n">mode</span><span class="p">,</span>
-            <span class="p">)</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">'Only $MODE="L" is supported.'</span><span class="p">)</span>
-
-        <span class="n">number_of_parameters</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">keywords</span><span class="p">[</span><span class="s2">"$PAR"</span><span class="p">])</span>
-        <span class="n">datatype</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">keywords</span><span class="p">[</span><span class="s2">"$DATATYPE"</span><span class="p">])</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">upper</span><span class="p">()</span>
-        <span class="n">endian_prefix</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_endian_prefix</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">keywords</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"$BYTEORD"</span><span class="p">,</span> <span class="s2">"1,2,3,4"</span><span class="p">)))</span>
-
-        <span class="n">fields</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">dtype</span><span class="p">]]</span> <span class="o">=</span> <span class="p">[]</span>
-
-        <span class="k">for</span> <span class="n">parameter_index</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">number_of_parameters</span> <span class="o">+</span> <span class="mi">1</span><span class="p">):</span>
-            <span class="n">detector</span> <span class="o">=</span> <span class="n">detectors</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">parameter_index</span><span class="p">,</span> <span class="p">{})</span>
-            <span class="n">bits</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">detector</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"B"</span><span class="p">,</span> <span class="n">keywords</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="sa">f</span><span class="s2">"$P</span><span class="si">{</span><span class="n">parameter_index</span><span class="si">}</span><span class="s2">B"</span><span class="p">,</span> <span class="mi">32</span><span class="p">)))</span>
-            <span class="n">data_type</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_dtype_for_parameter</span><span class="p">(</span><span class="n">datatype</span><span class="p">,</span> <span class="n">bits</span><span class="p">,</span> <span class="n">endian_prefix</span><span class="p">)</span>
-
-            <span class="n">fields</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
-                <span class="p">(</span>
-                    <span class="sa">f</span><span class="s2">"parameter_</span><span class="si">{</span><span class="n">parameter_index</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
-                    <span class="n">data_type</span><span class="p">,</span>
-                <span class="p">)</span>
-            <span class="p">)</span>
-
-        <span class="n">event_dtype</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">dtype</span><span class="p">(</span><span class="n">fields</span><span class="p">)</span>
-
-        <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span>
-            <span class="s2">"Built FCS event dtype for file_path=</span><span class="si">%r</span><span class="s2">, dtype=</span><span class="si">%r</span><span class="s2">, itemsize=</span><span class="si">%r</span><span class="s2">"</span><span class="p">,</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">file_path</span><span class="p">,</span>
-            <span class="n">event_dtype</span><span class="p">,</span>
-            <span class="n">event_dtype</span><span class="o">.</span><span class="n">itemsize</span><span class="p">,</span>
-        <span class="p">)</span>
-
-        <span class="k">return</span> <span class="n">event_dtype</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">_column_names</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
-        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">metadata</span><span class="o">.</span><span class="n">column_names</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">_column_index_from_name</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">column_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-        <span class="n">column_names</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_column_names</span><span class="p">()</span>
-
-        <span class="k">try</span><span class="p">:</span>
-            <span class="n">index_zero_based</span> <span class="o">=</span> <span class="n">column_names</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="n">column_name</span><span class="p">)</span>
-        <span class="k">except</span> <span class="ne">ValueError</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
-            <span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span>
-                <span class="s2">"FCS column not found for file_path=</span><span class="si">%r</span><span class="s2">, column_name=</span><span class="si">%r</span><span class="s2">, available_columns=</span><span class="si">%r</span><span class="s2">"</span><span class="p">,</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">file_path</span><span class="p">,</span>
-                <span class="n">column_name</span><span class="p">,</span>
-                <span class="n">column_names</span><span class="p">,</span>
-            <span class="p">)</span>
-            <span class="k">raise</span> <span class="ne">KeyError</span><span class="p">(</span><span class="sa">f</span><span class="s1">'Column "</span><span class="si">{</span><span class="n">column_name</span><span class="si">}</span><span class="s1">" not found.'</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">exc</span>
-
-        <span class="k">return</span> <span class="n">index_zero_based</span> <span class="o">+</span> <span class="mi">1</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">_resolve_data_bounds</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">expected_bytes</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]:</span>
-        <span class="n">keywords</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">text</span><span class="p">[</span><span class="s2">"Keywords"</span><span class="p">]</span>
-        <span class="n">file_size</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">getsize</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">file_path</span><span class="p">)</span>
-
-        <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span>
-            <span class="s2">"Resolving FCS DATA bounds for file_path=</span><span class="si">%r</span><span class="s2">, expected_bytes=</span><span class="si">%r</span><span class="s2">, file_size=</span><span class="si">%r</span><span class="s2">"</span><span class="p">,</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">file_path</span><span class="p">,</span>
-            <span class="n">expected_bytes</span><span class="p">,</span>
-            <span class="n">file_size</span><span class="p">,</span>
-        <span class="p">)</span>
-
-        <span class="n">candidates</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">,</span> <span class="nb">str</span><span class="p">]]</span> <span class="o">=</span> <span class="p">[]</span>
-
-        <span class="n">header_start</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">header</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"Data start"</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span>
-        <span class="n">header_end</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">header</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"Data end"</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span>
-
-        <span class="k">if</span> <span class="n">header_start</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="ow">and</span> <span class="n">header_end</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
-            <span class="n">candidates</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
-                <span class="p">(</span>
-                    <span class="n">header_start</span><span class="p">,</span>
-                    <span class="n">header_end</span><span class="p">,</span>
-                    <span class="s2">"header"</span><span class="p">,</span>
-                <span class="p">)</span>
-            <span class="p">)</span>
-
-        <span class="k">if</span> <span class="s2">"$BEGINDATA"</span> <span class="ow">in</span> <span class="n">keywords</span> <span class="ow">and</span> <span class="s2">"$ENDDATA"</span> <span class="ow">in</span> <span class="n">keywords</span><span class="p">:</span>
-            <span class="n">candidates</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
-                <span class="p">(</span>
-                    <span class="nb">int</span><span class="p">(</span><span class="n">keywords</span><span class="p">[</span><span class="s2">"$BEGINDATA"</span><span class="p">]),</span>
-                    <span class="nb">int</span><span class="p">(</span><span class="n">keywords</span><span class="p">[</span><span class="s2">"$ENDDATA"</span><span class="p">]),</span>
-                    <span class="s2">"text"</span><span class="p">,</span>
-                <span class="p">)</span>
-            <span class="p">)</span>
-
-        <span class="k">def</span><span class="w"> </span><span class="nf">normalize</span><span class="p">(</span><span class="n">start</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">end</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]:</span>
-            <span class="n">start</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">start</span><span class="p">)</span>
-            <span class="n">end</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">end</span><span class="p">)</span>
-
-            <span class="k">if</span> <span class="n">end</span> <span class="o">==</span> <span class="n">file_size</span><span class="p">:</span>
-                <span class="n">end</span> <span class="o">=</span> <span class="n">file_size</span> <span class="o">-</span> <span class="mi">1</span>
-
-            <span class="k">return</span> <span class="n">start</span><span class="p">,</span> <span class="n">end</span>
-
-        <span class="k">def</span><span class="w"> </span><span class="nf">is_valid</span><span class="p">(</span><span class="n">start</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">end</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-            <span class="k">if</span> <span class="n">start</span> <span class="o">&lt;</span> <span class="mi">0</span> <span class="ow">or</span> <span class="n">end</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
-                <span class="k">return</span> <span class="kc">False</span>
-
-            <span class="k">if</span> <span class="n">start</span> <span class="o">&gt;=</span> <span class="n">file_size</span><span class="p">:</span>
-                <span class="k">return</span> <span class="kc">False</span>
-
-            <span class="k">if</span> <span class="n">end</span> <span class="o">&gt;=</span> <span class="n">file_size</span><span class="p">:</span>
-                <span class="k">return</span> <span class="kc">False</span>
-
-            <span class="k">if</span> <span class="n">end</span> <span class="o">&lt;</span> <span class="n">start</span><span class="p">:</span>
-                <span class="k">return</span> <span class="kc">False</span>
-
-            <span class="n">segment_bytes</span> <span class="o">=</span> <span class="n">end</span> <span class="o">-</span> <span class="n">start</span> <span class="o">+</span> <span class="mi">1</span>
-
-            <span class="k">return</span> <span class="n">segment_bytes</span> <span class="o">&gt;=</span> <span class="n">expected_bytes</span>
-
-        <span class="k">for</span> <span class="n">start</span><span class="p">,</span> <span class="n">end</span><span class="p">,</span> <span class="n">source_name</span> <span class="ow">in</span> <span class="n">candidates</span><span class="p">:</span>
-            <span class="n">normalized_start</span><span class="p">,</span> <span class="n">normalized_end</span> <span class="o">=</span> <span class="n">normalize</span><span class="p">(</span><span class="n">start</span><span class="p">,</span> <span class="n">end</span><span class="p">)</span>
-
-            <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span>
-                <span class="s2">"Checking FCS DATA bounds candidate for file_path=</span><span class="si">%r</span><span class="s2">, source=</span><span class="si">%r</span><span class="s2">, start=</span><span class="si">%r</span><span class="s2">, end=</span><span class="si">%r</span><span class="s2">, normalized_start=</span><span class="si">%r</span><span class="s2">, normalized_end=</span><span class="si">%r</span><span class="s2">"</span><span class="p">,</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">file_path</span><span class="p">,</span>
-                <span class="n">source_name</span><span class="p">,</span>
-                <span class="n">start</span><span class="p">,</span>
-                <span class="n">end</span><span class="p">,</span>
-                <span class="n">normalized_start</span><span class="p">,</span>
-                <span class="n">normalized_end</span><span class="p">,</span>
-            <span class="p">)</span>
-
-            <span class="k">if</span> <span class="n">is_valid</span><span class="p">(</span><span class="n">normalized_start</span><span class="p">,</span> <span class="n">normalized_end</span><span class="p">):</span>
-                <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span>
-                    <span class="s2">"Resolved FCS DATA bounds for file_path=</span><span class="si">%r</span><span class="s2">, source=</span><span class="si">%r</span><span class="s2">, data_start=</span><span class="si">%r</span><span class="s2">, data_end=</span><span class="si">%r</span><span class="s2">"</span><span class="p">,</span>
-                    <span class="bp">self</span><span class="o">.</span><span class="n">file_path</span><span class="p">,</span>
-                    <span class="n">source_name</span><span class="p">,</span>
-                    <span class="n">normalized_start</span><span class="p">,</span>
-                    <span class="n">normalized_end</span><span class="p">,</span>
-                <span class="p">)</span>
-
-                <span class="k">return</span> <span class="n">normalized_start</span><span class="p">,</span> <span class="n">normalized_end</span>
-
-        <span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span>
-            <span class="s2">"Failed to resolve FCS DATA bounds for file_path=</span><span class="si">%r</span><span class="s2">, expected_bytes=</span><span class="si">%r</span><span class="s2">, candidates=</span><span class="si">%r</span><span class="s2">"</span><span class="p">,</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">file_path</span><span class="p">,</span>
-            <span class="n">expected_bytes</span><span class="p">,</span>
-            <span class="n">candidates</span><span class="p">,</span>
-        <span class="p">)</span>
-
-        <span class="bp">self</span><span class="o">.</span><span class="n">_raise_file_error</span><span class="p">(</span>
-            <span class="s2">"is not a valid FCS file because DATA bounds are invalid or too small for expected payload."</span>
-        <span class="p">)</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">_ensure_records_loaded</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_records</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="k">return</span>
-
-        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_mmap</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span>
-                <span class="s2">"Cannot load FCS records because file is closed. file_path=</span><span class="si">%r</span><span class="s2">"</span><span class="p">,</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">file_path</span><span class="p">,</span>
-            <span class="p">)</span>
-            <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s2">"File is closed."</span><span class="p">)</span>
-
-        <span class="n">keywords</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">text</span><span class="p">[</span><span class="s2">"Keywords"</span><span class="p">]</span>
-        <span class="n">number_of_events</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">keywords</span><span class="p">[</span><span class="s2">"$TOT"</span><span class="p">])</span>
-
-        <span class="n">event_dtype</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_event_dtype</span><span class="p">()</span>
-        <span class="n">bytes_per_event</span> <span class="o">=</span> <span class="n">event_dtype</span><span class="o">.</span><span class="n">itemsize</span>
-        <span class="n">expected_bytes</span> <span class="o">=</span> <span class="n">number_of_events</span> <span class="o">*</span> <span class="n">bytes_per_event</span>
-
-        <span class="n">data_start</span><span class="p">,</span> <span class="n">data_end</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_resolve_data_bounds</span><span class="p">(</span>
-            <span class="n">expected_bytes</span><span class="o">=</span><span class="n">expected_bytes</span><span class="p">,</span>
-        <span class="p">)</span>
-
-        <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span>
-            <span class="s2">"Loading FCS records for file_path=</span><span class="si">%r</span><span class="s2">, number_of_events=</span><span class="si">%r</span><span class="s2">, bytes_per_event=</span><span class="si">%r</span><span class="s2">, expected_bytes=</span><span class="si">%r</span><span class="s2">, data_start=</span><span class="si">%r</span><span class="s2">, data_end=</span><span class="si">%r</span><span class="s2">"</span><span class="p">,</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">file_path</span><span class="p">,</span>
-            <span class="n">number_of_events</span><span class="p">,</span>
-            <span class="n">bytes_per_event</span><span class="p">,</span>
-            <span class="n">expected_bytes</span><span class="p">,</span>
-            <span class="n">data_start</span><span class="p">,</span>
-            <span class="n">data_end</span><span class="p">,</span>
-        <span class="p">)</span>
-
-        <span class="n">memory_view</span> <span class="o">=</span> <span class="nb">memoryview</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_mmap</span><span class="p">)[</span><span class="n">data_start</span> <span class="p">:</span> <span class="n">data_start</span> <span class="o">+</span> <span class="n">expected_bytes</span><span class="p">]</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_records</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">frombuffer</span><span class="p">(</span>
-            <span class="n">memory_view</span><span class="p">,</span>
-            <span class="n">dtype</span><span class="o">=</span><span class="n">event_dtype</span><span class="p">,</span>
-            <span class="n">count</span><span class="o">=</span><span class="n">number_of_events</span><span class="p">,</span>
-        <span class="p">)</span>
-
-        <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span>
-            <span class="s2">"Loaded FCS records for file_path=</span><span class="si">%r</span><span class="s2">, records_shape=</span><span class="si">%r</span><span class="s2">, records_dtype=</span><span class="si">%r</span><span class="s2">"</span><span class="p">,</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">file_path</span><span class="p">,</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">_records</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">_records</span><span class="o">.</span><span class="n">dtype</span><span class="p">,</span>
-        <span class="p">)</span>
-
-    <span class="nd">@staticmethod</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">_best_effort_close</span><span class="p">(</span><span class="n">instance</span><span class="p">:</span> <span class="s2">"FCSFile"</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="k">try</span><span class="p">:</span>
-            <span class="k">if</span> <span class="n">instance</span><span class="o">.</span><span class="n">_mmap</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-                <span class="k">try</span><span class="p">:</span>
-                    <span class="n">instance</span><span class="o">.</span><span class="n">_mmap</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
-                <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
-                    <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span>
-                        <span class="s2">"Best effort close failed while closing mmap for file_path=</span><span class="si">%r</span><span class="s2">"</span><span class="p">,</span>
-                        <span class="n">instance</span><span class="o">.</span><span class="n">file_path</span><span class="p">,</span>
-                        <span class="n">exc_info</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-                    <span class="p">)</span>
-
-                <span class="n">instance</span><span class="o">.</span><span class="n">_mmap</span> <span class="o">=</span> <span class="kc">None</span>
-
-            <span class="k">if</span> <span class="n">instance</span><span class="o">.</span><span class="n">_file_handle</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-                <span class="k">try</span><span class="p">:</span>
-                    <span class="n">instance</span><span class="o">.</span><span class="n">_file_handle</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
-                <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
-                    <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span>
-                        <span class="s2">"Best effort close failed while closing file handle for file_path=</span><span class="si">%r</span><span class="s2">"</span><span class="p">,</span>
-                        <span class="n">instance</span><span class="o">.</span><span class="n">file_path</span><span class="p">,</span>
-                        <span class="n">exc_info</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-                    <span class="p">)</span>
-
-                <span class="n">instance</span><span class="o">.</span><span class="n">_file_handle</span> <span class="o">=</span> <span class="kc">None</span>
-
-            <span class="n">instance</span><span class="o">.</span><span class="n">_records</span> <span class="o">=</span> <span class="kc">None</span>
-
-        <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
-            <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span>
-                <span class="s2">"Best effort close failed for file_path=</span><span class="si">%r</span><span class="s2">"</span><span class="p">,</span>
-                <span class="nb">getattr</span><span class="p">(</span><span class="n">instance</span><span class="p">,</span> <span class="s2">"file_path"</span><span class="p">,</span> <span class="kc">None</span><span class="p">),</span>
-                <span class="n">exc_info</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-            <span class="p">)</span>
 
 <div class="viewcode-block" id="FCSFile.builder_from_dataframe">
 <a class="viewcode-back" href="../../../api/utilities.html#RosettaX.utils.reader.FCSFile.builder_from_dataframe">[docs]</a>

@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Flow-cytometer systems &#8212; RosettaX 0.15.0 documentation</title>
+    <title>Supported cytometers &#8212; RosettaX 0.16.0 documentation</title>
   
   
   
@@ -45,7 +45,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=52d5597a"></script>
+    <script src="../_static/documentation_options.js?v=ff8529b6"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/sg-tags.js?v=d80f6fa4"></script>
@@ -54,7 +54,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.24.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/RosettaX/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.15.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.16.0';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -67,7 +67,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.15.0" />
+  <meta name="docsearch:version" content="0.16.0" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -137,8 +137,8 @@
     
     
     
-    <img src="../_static/logo.svg" class="logo__image only-dark" alt="RosettaX 0.15.0 documentation - Home"/>
-    <img src="../_static/logo.svg" class="logo__image only-light pst-js-only" alt="RosettaX 0.15.0 documentation - Home"/>
+    <img src="../_static/logo.svg" class="logo__image only-dark" alt="RosettaX 0.16.0 documentation - Home"/>
+    <img src="../_static/logo.svg" class="logo__image only-light pst-js-only" alt="RosettaX 0.16.0 documentation - Home"/>
   
   
 </a></div>
@@ -476,7 +476,7 @@
 <li class="toctree-l2"><a class="reference internal" href="fluorescence.html">Fluorescence workflow</a></li>
 <li class="toctree-l2"><a class="reference internal" href="scattering.html">Scattering workflow</a></li>
 <li class="toctree-l2"><a class="reference internal" href="peak_identification.html">Peak identification scripts</a></li>
-<li class="toctree-l2 current active"><a aria-current="page" class="current reference internal" href="#">Flow-cytometer systems</a></li>
+<li class="toctree-l2 current active"><a aria-current="page" class="current reference internal" href="#">Supported cytometers</a></li>
 <li class="toctree-l2"><a class="reference internal" href="apply.html">Apply-calibration workflow</a></li>
 </ul>
 </details></li>
@@ -534,7 +534,7 @@
     
     <li class="breadcrumb-item"><a href="index.html" class="nav-link">Workflow guides</a></li>
     
-    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">Flow-cytometer systems</span></li>
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">Supported cytometers</span></li>
   </ul>
 </nav>
 </div>
@@ -551,82 +551,78 @@
 <div id="searchbox"></div>
                 <article class="bd-article">
                   
-  <section id="flow-cytometer-systems">
-<h1>Flow-cytometer systems<a class="headerlink" href="#flow-cytometer-systems" title="Link to this heading">#</a></h1>
-<p>This page documents the detector-system presets used by RosettaX in the
-scattering workflow. Each card represents one supported system family and shows
-available 3D detector representations.</p>
-<p>When a figure is not available yet, a placeholder is shown so the missing views
-can be filled in without changing page structure.</p>
-<section id="detector-system-gallery">
-<h2>Detector system gallery<a class="headerlink" href="#detector-system-gallery" title="Link to this heading">#</a></h2>
+  <section id="supported-cytometers">
+<h1>Supported cytometers<a class="headerlink" href="#supported-cytometers" title="Link to this heading">#</a></h1>
+<p>The Rosetta cross-device validation suite includes recordings from these
+cytometers. Some recordings verify warning behavior when available peaks
+cannot support automatic sizing.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 28.0%" />
+<col style="width: 72.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Manufacturer</p></th>
+<th class="head"><p>Cytometer models</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Apogee</p></td>
+<td><p>A50 Micro, A60 Micro, MicroPLUS</p></td>
+</tr>
+<tr class="row-odd"><td><p>BD</p></td>
+<td><p>FACSCalibur, FACSCelesta SORP, FACSLyric, FACSymphony A1, FACSymphony A5</p></td>
+</tr>
+<tr class="row-even"><td><p>Beckman Coulter</p></td>
+<td><p>CytoFLEX LX, CytoFLEX S, MoFlo Astrios</p></td>
+</tr>
+<tr class="row-odd"><td><p>Cytek</p></td>
+<td><p>Aurora, Northern Lights</p></td>
+</tr>
+<tr class="row-even"><td><p>Miltenyi Biotec</p></td>
+<td><p>MACSQuant Analyzer 16</p></td>
+</tr>
+<tr class="row-odd"><td><p>Sony</p></td>
+<td><p>ID7000</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<section id="detector-geometry">
+<h2>Detector geometry<a class="headerlink" href="#detector-geometry" title="Link to this heading">#</a></h2>
+<p>These previews show the geometry of the packaged scattering presets.
+The FACSLyric and FACSymphony A1 figures show assumed optical geometry.
+Other supported models may have channel auto-selection without a dedicated
+geometry preview.</p>
+<p>Apogee A50-Micro, A60-Micro and MicroPLUS each have Standard and Modified
+layouts. An FCS MALS channel identifies the Modified layout. For a partial
+export, select the installed layout in the cytometer selector.</p>
+<p>The workbook specifies a shared 405 nm objective with NA 1.3 at 28.8 degrees.
+The model places a straight mirror boundary at 12.5 degrees in the objective
+tilt plane, the midpoint of the overlapping SALS and LALS limits. Standard
+SALS collects below that boundary and LALS collects the remaining clear
+aperture. Modified LALS ends at 60 degrees (midpoint of 50–70 degrees) and
+MALS collects above it, including the boundary. The rectangular bar spans the
+aperture and uses a nominal width of 9% of its diameter (range 4–14%).</p>
 <div class="rx-system-grid docutils container">
 <div class="rx-system-card docutils container">
-<p><strong>1. Apogee A60 - Micro</strong></p>
-<p>Channels represented: Forward, Side.</p>
-<img alt="Apogee A60-Micro forward detector 3D representation." class="rx-system-image" src="../_images/apogee_a60_forward.png" />
-<img alt="Apogee A60-Micro side detector 3D representation." class="rx-system-image" src="../_images/apogee_a60_side.png" />
+<p><strong>Apogee A60-Micro Standard</strong></p>
+<img alt="Apogee A60-Micro Standard SALS detector geometry." class="rx-system-image" src="../_images/apogee_a60_forward.png" />
+<img alt="Apogee A60-Micro Standard LALS detector geometry." class="rx-system-image" src="../_images/apogee_a60_side.png" />
 </div>
 <div class="rx-system-card docutils container">
-<p><strong>2. BD FACSCanto II</strong></p>
-<p>Channels represented: FSC, SSC.</p>
-<img alt="BD FACSCanto II FSC detector 3D representation." class="rx-system-image" src="../_images/bd_facscanto2_fsc.png" />
-<img alt="BD FACSCanto II SSC detector 3D representation." class="rx-system-image" src="../_images/bd_facscanto2_ssc.png" />
+<p><strong>BD FACSLyric</strong></p>
+<img alt="BD FACSLyric FSC detector geometry." class="rx-system-image" src="../_images/bd_facslyric_fsc.png" />
+<img alt="BD FACSLyric SSC detector geometry." class="rx-system-image" src="../_images/bd_facslyric_ssc.png" />
 </div>
 <div class="rx-system-card docutils container">
-<p><strong>3. Beckman Coulter CytoFLEX</strong></p>
-<p>Channels represented: Fluorescence, SSC.</p>
-<img alt="Beckman Coulter CytoFLEX fluorescence detector 3D representation." class="rx-system-image" src="../_images/beckman_cyttofelx_flourescence.png" />
-<img alt="Beckman Coulter CytoFLEX SSC detector 3D representation." class="rx-system-image" src="../_images/beckman_cyttofelx_ssc.png" />
+<p><strong>BD FACSymphony A1</strong></p>
+<img alt="BD FACSymphony A1 SSC detector geometry." class="rx-system-image" src="../_images/bd_facsymphony_a1_ssc.png" />
 </div>
 <div class="rx-system-card docutils container">
-<p><strong>4. Agilent NovoCyte</strong></p>
-<p>Channels represented: FSC, SSC.</p>
-<img alt="Agilent NovoCyte FSC detector 3D representation." class="rx-system-image" src="../_images/agilent_novocyte_fsc.png" />
-<img alt="Agilent NovoCyte SSC detector 3D representation." class="rx-system-image" src="../_images/agilent_novocyte_ssc.png" />
-</div>
-<div class="rx-system-card docutils container">
-<p><strong>5. Cytek Aurora</strong></p>
-<p>Channels represented: FSC, SSC.</p>
-<img alt="Cytek Aurora FSC detector 3D representation." class="rx-system-image" src="../_images/cytek_aurora_fsc.png" />
-<img alt="Cytek Aurora SSC detector 3D representation." class="rx-system-image" src="../_images/cytek_aurora_ssc.png" />
-</div>
-<div class="rx-system-card docutils container">
-<p><strong>6. Sony ID7000</strong></p>
-<p>Channels represented: FSC, SSC.</p>
-<div class="rx-system-placeholder docutils container">
-<p>Figure placeholder: add Sony ID7000 FSC detector 3D representation.</p>
-</div>
-<div class="rx-system-placeholder docutils container">
-<p>Figure placeholder: add Sony ID7000 SSC detector 3D representation.</p>
-</div>
-</div>
-<div class="rx-system-card docutils container">
-<p><strong>7. nanoFCM NanoAnalyzer</strong></p>
-<p>Channels represented: FSC, SSC.</p>
-<div class="rx-system-placeholder docutils container">
-<p>Figure placeholder: add nanoFCM NanoAnalyzer FSC detector 3D representation.</p>
-</div>
-<div class="rx-system-placeholder docutils container">
-<p>Figure placeholder: add nanoFCM NanoAnalyzer SSC detector 3D representation.</p>
-</div>
-</div>
-<div class="rx-system-card docutils container">
-<p><strong>8. Thermo Fisher Attune NxT</strong></p>
-<p>Channels represented: FSC, SSC.</p>
-<div class="rx-system-placeholder docutils container">
-<p>Figure placeholder: add Thermo Fisher Attune NxT FSC detector 3D representation.</p>
-</div>
-<div class="rx-system-placeholder docutils container">
-<p>Figure placeholder: add Thermo Fisher Attune NxT SSC detector 3D representation.</p>
-</div>
-</div>
-<div class="rx-system-card docutils container">
-<p><strong>9. Custom Generic detector</strong></p>
-<p>Channels represented: user-defined geometry.</p>
-<div class="rx-system-placeholder docutils container">
-<p>Figure placeholder: add Generic detector 3D representation.</p>
-</div>
+<p><strong>Cytek Aurora</strong></p>
+<img alt="Cytek Aurora FSC detector geometry." class="rx-system-image" src="../_images/cytek_aurora_fsc.png" />
+<img alt="Cytek Aurora SSC detector geometry." class="rx-system-image" src="../_images/cytek_aurora_ssc.png" />
 </div>
 </div>
 </section>
@@ -679,7 +675,7 @@ can be filled in without changing page structure.</p>
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#detector-system-gallery">Detector system gallery</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#detector-geometry">Detector geometry</a></li>
 </ul>
   </nav></div>
 
@@ -687,7 +683,7 @@ can be filled in without changing page structure.</p>
 
   
   <div class="tocsection editthispage">
-    <a href="https://github.com/MartinPdeS/RosettaX/edit/v0.15.0/docs/source/workflows/systems.rst">
+    <a href="https://github.com/MartinPdeS/RosettaX/edit/v0.16.0/docs/source/workflows/systems.rst">
       <i class="fa-solid fa-pencil"></i>
       
       

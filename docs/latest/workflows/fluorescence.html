@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Fluorescence workflow &#8212; RosettaX 0.15.0 documentation</title>
+    <title>Fluorescence workflow &#8212; RosettaX 0.16.0 documentation</title>
   
   
   
@@ -45,7 +45,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=52d5597a"></script>
+    <script src="../_static/documentation_options.js?v=ff8529b6"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/sg-tags.js?v=d80f6fa4"></script>
@@ -55,7 +55,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.24.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/RosettaX/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.15.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.16.0';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -68,7 +68,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.15.0" />
+  <meta name="docsearch:version" content="0.16.0" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -138,8 +138,8 @@
     
     
     
-    <img src="../_static/logo.svg" class="logo__image only-dark" alt="RosettaX 0.15.0 documentation - Home"/>
-    <img src="../_static/logo.svg" class="logo__image only-light pst-js-only" alt="RosettaX 0.15.0 documentation - Home"/>
+    <img src="../_static/logo.svg" class="logo__image only-dark" alt="RosettaX 0.16.0 documentation - Home"/>
+    <img src="../_static/logo.svg" class="logo__image only-light pst-js-only" alt="RosettaX 0.16.0 documentation - Home"/>
   
   
 </a></div>
@@ -477,7 +477,7 @@
 <li class="toctree-l2 current active"><a aria-current="page" class="current reference internal" href="#">Fluorescence workflow</a></li>
 <li class="toctree-l2"><a class="reference internal" href="scattering.html">Scattering workflow</a></li>
 <li class="toctree-l2"><a class="reference internal" href="peak_identification.html">Peak identification scripts</a></li>
-<li class="toctree-l2"><a class="reference internal" href="systems.html">Flow-cytometer systems</a></li>
+<li class="toctree-l2"><a class="reference internal" href="systems.html">Supported cytometers</a></li>
 <li class="toctree-l2"><a class="reference internal" href="apply.html">Apply-calibration workflow</a></li>
 </ul>
 </details></li>
@@ -557,6 +557,9 @@
 <p>Use the fluorescence workflow when you have a bead or reference sample with
 known fluorescence values and want to map one exported detector column onto that
 reference scale.</p>
+<p>The <strong>Upload bead FCS</strong> card reads the cytometer model from the file metadata
+and stays open after upload. You can correct the model before choosing the
+fluorescence channel in <strong>Detect peaks</strong>.</p>
 <section id="what-enters-the-fit">
 <h2>What enters the fit<a class="headerlink" href="#what-enters-the-fit" title="Link to this heading">#</a></h2>
 <p>RosettaX builds fluorescence calibration points from a table of paired values:</p>
@@ -672,7 +675,7 @@ and the table of bead-reference pairs that justified it.</p>
 
   
   <div class="tocsection editthispage">
-    <a href="https://github.com/MartinPdeS/RosettaX/edit/v0.15.0/docs/source/workflows/fluorescence.rst">
+    <a href="https://github.com/MartinPdeS/RosettaX/edit/v0.16.0/docs/source/workflows/fluorescence.rst">
       <i class="fa-solid fa-pencil"></i>
       
       
