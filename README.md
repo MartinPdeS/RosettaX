@@ -11,7 +11,7 @@
 | RosettaX/pages/p03\_scattering/sections/s01\_upload/services.py             |        3 |        3 |        0 |        0 |      0.00% |       2-9 |
 | RosettaX/pages/p03\_scattering/sections/s02\_peaks/services.py              |        3 |        3 |        0 |        0 |      0.00% |       2-9 |
 | RosettaX/pages/p03\_scattering/sections/s02\_quality/services.py            |       37 |        7 |       14 |        3 |     76.47% |34-36, 54, 69-71 |
-| RosettaX/pages/p03\_scattering/sections/s03\_model/detector\_callbacks.py   |      115 |       39 |       40 |        7 |     57.42% |41-49, 107-112, 155-160, 182, 228, 232, 245, 275-282, 301, 323-329, 462-481, 497-510 |
+| RosettaX/pages/p03\_scattering/sections/s03\_model/detector\_callbacks.py   |      115 |       39 |       40 |        7 |     57.42% |44-52, 110-115, 158-163, 185, 231, 235, 248, 278-285, 304, 326-332, 465-484, 500-513 |
 | RosettaX/pages/p03\_scattering/sections/s03\_model/preview\_callbacks.py    |       33 |       15 |        6 |        0 |     46.15% |   123-163 |
 | RosettaX/pages/p03\_scattering/sections/s03\_model/profile\_callbacks.py    |       15 |        7 |        2 |        0 |     47.06% |     20-54 |
 | RosettaX/pages/p03\_scattering/sections/s03\_model/services.py              |       64 |       15 |       16 |        3 |     72.50% |112-116, 128-136, 145-153, 171, 174, 218, 223-225 |
