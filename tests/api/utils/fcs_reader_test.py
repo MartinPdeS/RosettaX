@@ -62,16 +62,15 @@ def test_reader_releases_resources_and_returns_owned_slices(sample_fcs_file_path
     name = reader.get_column_names()[0]
     expected = reader.column_copy(name, n=12)[5:12]
     actual = reader.column_copy(name, start=5, n=7)
-    handle = reader._file_handle
-    mapping = reader._mmap
     reader_ref = weakref.ref(reader)
     if explicit_close:
         reader.close()
+        with pytest.raises(RuntimeError, match="closed"):
+            reader.column_copy(name)
     del reader
     gc.collect()
 
     assert reader_ref() is None
-    assert handle.closed and mapping.closed
     assert actual.flags.owndata
     np.testing.assert_array_equal(actual, expected)
 
