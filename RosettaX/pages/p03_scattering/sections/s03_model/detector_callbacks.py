@@ -6,7 +6,10 @@ from . import services
 from .models import DetectorGeometryValues
 from dataclasses import replace
 from RosettaX.utils import casting
-from RosettaX.workflow.detector import load_detector_configuration_preset, load_detector_configuration_preset_catalog
+from RosettaX.workflow.detector import (
+    load_detector_configuration_preset,
+    load_detector_configuration_preset_catalog,
+)
 from RosettaX.workflow.detector.configuration import infer_detector_preset_from_metadata
 from typing import TYPE_CHECKING, Any
 

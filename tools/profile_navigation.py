@@ -178,8 +178,8 @@ def main() -> None:
             prefix = "scattering_calibration-"
             for preset, brand, model, detector_type_label in (
                 ("Generic detector", "Custom", "Generic detector", "Detector"),
-                ("Apogee - Forward", "Apogee", "A60 - Micro", "Forward"),
-                ("Apogee - Side", "Apogee", "A60 - Micro", "Side"),
+                ("Apogee A60-Micro Standard SALS", "Apogee", "A60-Micro Standard", "SALS"),
+                ("Apogee A60-Micro Standard LALS", "Apogee", "A60-Micro Standard", "LALS"),
             ):
                 measure(
                     f"detector preset {preset}",
