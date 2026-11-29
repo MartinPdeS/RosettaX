@@ -227,10 +227,10 @@ def assignment_failure(*, diameters: list) -> str:
 
 def check_file(*, args: argparse.Namespace) -> int:
     """Exercise automatic channel selection and sizing, then compare or review the outcome."""
+    from RosettaX.application.recording_validation import check_outcome, run_real_sample
     from RosettaX.workflow.peak.core.detectors import (
         populate_peak_script_detector_dropdowns,
     )
-    from RosettaX.workflow.recording_validation import check_outcome, run_real_sample
 
     path = args.file.resolve()
     if not path.is_file() or path.suffix.casefold() != ".fcs":

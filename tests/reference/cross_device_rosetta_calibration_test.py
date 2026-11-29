@@ -13,10 +13,10 @@ import pytest
 import subprocess
 import sys
 from pathlib import Path
+from RosettaX.application.recording_validation import check_outcome
 from RosettaX.workflow.peak.core.detectors import (
     populate_peak_script_detector_dropdowns,
 )
-from RosettaX.workflow.recording_validation import check_outcome
 from RosettaX.workflow.validation_recordings import reviewed_recordings
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[2]
@@ -56,7 +56,7 @@ def run_sample_in_subprocess(**sample) -> dict:
         [
             sys.executable, "-c",
             "import json, sys; from pathlib import Path; "
-            "from RosettaX.workflow.recording_validation import run_real_sample; "
+            "from RosettaX.application.recording_validation import run_real_sample; "
             "sample = json.load(sys.stdin); sample['path'] = Path(sample['path']); "
             "print(json.dumps(run_real_sample(**sample)))",
         ],
