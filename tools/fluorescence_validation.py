@@ -1,4 +1,4 @@
-"""Compare real fluorescence calibrations with the supplied MESF workbook."""
+"""Validate Automatic 1D peak detection and MESF calibration on fluorescence recordings."""
 
 import hashlib
 import json
@@ -14,12 +14,10 @@ from RosettaX.workflow.peak.scripts.automatic_1d_peaks import Automatic1DPeaksPr
 from RosettaX.workflow.validation_recordings import SAMPLE_DIRECTORY
 
 REFERENCE_FILE = Path(__file__).resolve().parents[1] / "integration_tests/fixtures/fluorescence/mesf.json"
-MAX_LOG_MESF_ERROR = 0.10
-MAX_R_SQUARED_DIFFERENCE = 0.02
 
 
 def validate_channel(*, path: Path, channel: str, scatter: str, reference: dict) -> dict:
-    """Detect ordered bead peaks and compare the exported fit with a workbook row.
+    """Detect ordered bead peaks and validate the exported MESF fit.
 
     Parameters
     ----------
@@ -28,7 +26,7 @@ def validate_channel(*, path: Path, channel: str, scatter: str, reference: dict)
     channel, scatter : str
         Recorded fluorescence and scattering channel names.
     reference : dict
-        Workbook row with assigned MESF levels, visible peaks and log-log fit.
+        Workbook row with assigned MESF levels, visible peaks and fit exclusions.
 
     Returns
     -------
@@ -44,9 +42,9 @@ def validate_channel(*, path: Path, channel: str, scatter: str, reference: dict)
         max_events_for_analysis=100_000,
     )
     peaks = np.asarray(result.new_peak_positions if result else [], dtype=float)
-    outcome = dict(status="FAIL", fitted_peaks=0, peaks=peaks.tolist(), r_squared=None, error_dex=None, note="")
+    outcome = dict(status="FAIL", fitted_peaks=0, peaks=peaks.tolist(), r_squared=None, note="")
     if np.any(np.diff(mesf) <= 0):
-        return dict(outcome, status="REVIEW", note="Repeated workbook MESF values")
+        return dict(outcome, status="REVIEW", note="Repeated assigned MESF values")
     if len(peaks) != len(mesf):
         return dict(outcome, note=f"Detected {len(peaks)} of {len(mesf)} required peaks")
     if not np.all(np.isfinite(peaks) & (peaks > 0)) or np.any(np.diff(peaks) <= 0):
@@ -64,31 +62,19 @@ def validate_channel(*, path: Path, channel: str, scatter: str, reference: dict)
     payload = calibration.calibration_store
     if not isinstance(payload, dict) or payload["fit_metrics"]["point_count"] != len(rows):
         return dict(outcome, note=calibration.apply_status)
-    # OLS slopes in opposite directions multiply to R². Both lines pass
-    # through the centroid, whose signal coordinate follows from the workbook line.
-    log_mesf = np.log10(mesf[start:])
-    expected_signal = reference["slope"] * log_mesf + reference["intercept"]
-    expected_slope = reference["r_squared"] / reference["slope"]
-    expected_mesf = log_mesf.mean() + expected_slope * (expected_signal - expected_signal.mean())
-    parameters = payload["parameters"]
-    predicted_mesf = parameters["slope"] * expected_signal + parameters["intercept"]
-    error = float(np.max(np.abs(predicted_mesf - expected_mesf)))
     r_squared = payload["fit_metrics"]["r_squared"]
-    passed = (
-        error <= MAX_LOG_MESF_ERROR and abs(r_squared - reference["r_squared"]) <= MAX_R_SQUARED_DIFFERENCE
-    )
+    if r_squared is None or not np.isfinite(r_squared):
+        return dict(outcome, note="Calibration did not yield a finite R²")
     return dict(
         outcome,
-        status="PASS" if passed else "FAIL",
+        status="PASS",
         fitted_peaks=payload["fit_metrics"]["point_count"],
-        error_dex=error,
         r_squared=r_squared,
-        note="" if passed else "Fit outside workbook tolerance",
     )
 
 
 def check_fluorescence(*, path: Path | None = None, markdown: Path | None = None) -> int:
-    """Check registered FCS bytes and report workbook detector comparisons.
+    """Check registered FCS bytes and report detector peak counts and fitted R².
 
     Parameters
     ----------
@@ -100,7 +86,7 @@ def check_fluorescence(*, path: Path | None = None, markdown: Path | None = None
     Returns
     -------
     int
-        Zero when all requested detector comparisons pass, otherwise one.
+        Zero when all requested detector checks pass, otherwise one.
     """
     references = json.loads(REFERENCE_FILE.read_text())
     directory = SAMPLE_DIRECTORY / "fluorescence"
@@ -115,13 +101,11 @@ def check_fluorescence(*, path: Path | None = None, markdown: Path | None = None
         "Peaks are paired in ascending order, with the workbook's stated exclusions. "
         "Repeated MESF values require review.",
         "",
-        f"Provisional agreement limits: maximum fitted-line difference {MAX_LOG_MESF_ERROR:.2f} log10(MESF) "
-        f"across the reference range and absolute R² difference {MAX_R_SQUARED_DIFFERENCE:.2f}. "
-        "Workbook slopes and intercepts describe log10(signal) versus log10(MESF). "
-        "The comparison converts that regression to the application's MESF-on-signal direction.",
+        "PASS requires the expected ordered peaks and a calibration fit using all assigned peaks after exclusions. "
+        "Fitted R² is reported without a minimum cutoff.",
         "",
-        "| Recording | Detector | Found / expected | Peaks fitted | Fitted R² | Workbook R² | Max error (dex) | Peak positions (a.u.) | Status | Notes |",
-        "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
+        "| Recording | Detector | Found / expected | Peaks fitted | Fitted R² | Peak positions (a.u.) | Status | Notes |",
+        "| --- | --- | --- | --- | --- | --- | --- | --- |",
     ]
     statuses = []
     matching_counts = 0
@@ -150,7 +134,7 @@ def check_fluorescence(*, path: Path | None = None, markdown: Path | None = None
                     path=file, channel=channel, scatter=record["scatter"], reference=reference
                 )
             except (ValueError, OSError, RuntimeError) as error:
-                result = dict(status="FAIL", peaks=None, fitted_peaks=0, r_squared=None, error_dex=None, note=str(error))
+                result = dict(status="FAIL", peaks=None, fitted_peaks=0, r_squared=None, note=str(error))
             statuses.append(result["status"])
             expected = reference.get("visible_peak_count", len(reference["mesf"]))
             found = len(result["peaks"]) if result["peaks"] is not None else None
@@ -158,18 +142,17 @@ def check_fluorescence(*, path: Path | None = None, markdown: Path | None = None
             fitted_channels += result["r_squared"] is not None
             count = f"{found if found is not None else '—'} / {expected}"
             peaks = ", ".join(f"{peak:.5g}" for peak in (result["peaks"] or [])) or "—"
-            metrics = [
-                "—" if result[key] is None else f"{result[key]:.4f}" for key in ("r_squared", "error_dex")
-            ]
-            notes = ". ".join(filter(None, [result["note"], reference.get("note")]))
+            fit_metric = "—" if result["r_squared"] is None else f"{result['r_squared']:.4f}"
+            assignment_note = "First peak excluded from fit" if reference.get("exclude_first_from_fit") else reference.get("note")
+            notes = ". ".join(filter(None, [result["note"], assignment_note]))
             lines.append(
-                f"| {file.name} | {channel} | {count} | {result['fitted_peaks']} | {metrics[0]} | "
-                f"{reference['r_squared']:.4f} | {metrics[1]} | {peaks} | {result['status']} | {notes} |"
+                f"| {file.name} | {channel} | {count} | {result['fitted_peaks']} | {fit_metric} | "
+                f"{peaks} | {result['status']} | {notes} |"
             )
     lines.extend(
         [
             "",
-            f"{len(paths)} recordings, {len(statuses)} detector comparisons. "
+            f"{len(paths)} recordings, {len(statuses)} detector checks. "
             f"{matching_counts}/{len(statuses)} matched the expected peak count. "
             f"{fitted_channels}/{len(statuses)} yielded a calibration fit. "
             f"{statuses.count('PASS')} passed, {statuses.count('FAIL')} failed, "

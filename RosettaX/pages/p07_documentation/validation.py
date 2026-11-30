@@ -83,13 +83,15 @@ def validation_detail_layout(*, workflow: str = "", case: str = "", **_kwargs) -
             "Rosetta analyzes up to 100,000 events. Color shows event density. The plot displays up to "
             "5,000 events with the gates and peak guides from this recording."
             if workflow == "scattering" else
-            "Event plots show up to 1,200 paired events sampled evenly from positive, finite signals in the first 100,000 events."
+            "Automatic 1D shows the detector intensity histogram from up to 100,000 events. Vertical markers indicate detected peaks."
         )
     )
-    for figure in figures:
+    for index, figure in enumerate(figures):
+        if workflow == "fluorescence":
+            sections.append(html.H2("Automatic 1D peak detection" if index == 0 else f"MESF calibration · R² {row['Fitted R²']}"))
         sections.append(dcc.Graph(
             figure=figure, config={"responsive": True, "displaylogo": False},
-            style={"height": "clamp(320px, 65vh, 760px)"} if workflow == "scattering" else {},
+            style={"height": "clamp(320px, 65vh, 760px)"},
         ))
     if len(figures) == 1:
         sections.append(html.P("No calibration fit was reported for this comparison."))

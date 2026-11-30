@@ -10,16 +10,16 @@ from types import SimpleNamespace
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from RosettaX.application.recording_validation import (  # noqa: E402
-    resolve_optical_settings,
-)
 from RosettaX.pages.p03_scattering.sections.s05_calibration.main import (  # noqa: E402
     Calibration,
 )
 from RosettaX.pages.p03_scattering.sections.s05_calibration.services import (  # noqa: E402
     run_scattering_calibration,
 )
-from RosettaX.utils.reader import FCSFile  # noqa: E402
+from RosettaX.pages.p02_fluorescence.sections.s04_calibration.callbacks import _finalize_figure_size
+from RosettaX.pages.p02_fluorescence.sections.s04_calibration.services import build_calibration_figure, fit_log10_calibration
+from RosettaX.workflow.peak.adapters.fluorescence import BackEnd
+from RosettaX.workflow.peak.scripts.automatic_1d_peaks import Automatic1DPeaksProcess
 from RosettaX.workflow.peak.callbacks.graph import (  # noqa: E402
     add_grouped_payload_traces,
     apply_peak_graph_layout,
@@ -31,6 +31,9 @@ from RosettaX.workflow.peak.core.graphing import (  # noqa: E402
 from RosettaX.workflow.peak.scripts.rosetta_mix_mixture import (  # noqa: E402
     MixtureRosettaScatterPeakProcess,
 )
+from RosettaX.application.recording_validation import (  # noqa: E402
+    resolve_optical_settings,
+)
 from RosettaX.workflow.validation_recordings import (  # noqa: E402
     SAMPLE_DIRECTORY,
     validation_case_slug,
@@ -39,55 +42,46 @@ from RosettaX.workflow.validation_recordings import (  # noqa: E402
 DESTINATION = ROOT / "RosettaX/assets/validation"
 
 
-def event_plot(*, path: Path, scatter: str, fluorescence: str) -> go.Figure:
-    """Show paired positive signals (a.u.) sampled from the first 100,000 acquired events."""
-    with FCSFile(path) as reader:
-        x = reader.column_copy(scatter, n=100_000)
-        y = reader.column_copy(fluorescence, n=100_000)
-    valid = np.flatnonzero(np.isfinite(x) & np.isfinite(y) & (x > 0) & (y > 0))
-    indices = valid[np.linspace(0, valid.size - 1, min(1200, valid.size), dtype=int)]
-    figure = go.Figure(
-        go.Scattergl(
-            x=x[indices].astype("float32"),
-            y=y[indices].astype("float32"),
-            mode="markers",
-            marker={"size": 4, "opacity": 0.4, "color": "#176778"},
-            name="FCS events",
-        )
-    )
-    figure.update_layout(
-        title=f"Event scatter · {len(indices):,} of {len(valid):,} positive paired events",
-        xaxis={"title": f"{scatter} (a.u.)", "type": "log"},
-        yaxis={"title": f"{fluorescence} (a.u.)", "type": "log"},
-    )
-    return figure
-
-
-def fluorescence_fit(*, row: dict, reference: dict) -> go.Figure:
-    """Reconstruct the reported MESF fit using the published peak positions and workbook exclusions."""
-    peaks = np.array([float(value) for value in row["Peak positions (a.u.)"].split(",")])
+def fluorescence_plots(*, path: Path, row: dict, reference: dict, profile: dict) -> tuple[go.Figure, go.Figure | None]:
+    """Render the detector histogram and any reported MESF fit using the app workflows."""
+    detector = row["Detector"]
+    backend = BackEnd(fcs_file_path=str(path))
+    process = Automatic1DPeaksProcess()
     mesf = np.asarray(reference["mesf"][: reference.get("visible_peak_count")])
+    result = process.run_automatic_action(
+        backend=backend, detector_channels={"primary": detector}, peak_count=len(mesf),
+        max_events_for_analysis=100_000,
+    )
+    peaks = np.asarray(result.new_peak_positions if result else [], dtype=float)
+    reported = np.fromstring(row["Peak positions (a.u.)"], sep=",")
+    if peaks.shape != reported.shape or not np.allclose(peaks, reported, rtol=5e-5, atol=0):
+        raise ValueError(f"Automatic 1D peaks differ from the report for {path.name}, {detector}")
+    settings = profile["calibration"]
+    scales = [f"{axis}_log" for axis in ("x", "y") if settings[f"histogram_{axis}scale"] == "log"]
+    histogram = build_peak_workflow_graph_figure(
+        backend=backend, uploaded_fcs_path=str(path), process_name=process.process_name,
+        detector_dropdown_ids=[{"process": process.process_name, "channel": "primary"}],
+        detector_dropdown_values=[detector], process_setting_ids=[], process_setting_values=[],
+        graph_toggle_value=True, data_filter_value=["enabled"], xscale_selection=scales,
+        yscale_selection=scales, nbins=settings["n_bins_for_plots"],
+        peak_lines_payload=result.peak_lines_payload if result else None,
+        max_events_for_plots=100_000, runtime_config_data=profile,
+    )
+    histogram = apply_peak_graph_layout(figure=histogram)
+    if row["Fitted R²"] == "—":
+        return histogram, None
     start = int(reference.get("exclude_first_from_fit", False))
     peaks, mesf = peaks[start:], mesf[start:]
     if len(peaks) != len(mesf) or len(peaks) != int(row["Peaks fitted"]):
-        raise ValueError(f"Fit point count differs for {row['Recording']}, {row['Detector']}")
-    x, y = np.log10(peaks), np.log10(mesf)
-    slope, intercept = np.polyfit(x, y, 1)
-    if not np.isclose(np.corrcoef(x, y)[0, 1] ** 2, float(row["Fitted R²"]), atol=0.0001):
-        raise ValueError("Reconstructed fluorescence fit differs from the published R²")
-    limits = np.array([x.min(), x.max()])
-    figure = go.Figure(go.Scatter(x=peaks, y=mesf, mode="markers", name="Assigned peaks"))
-    figure.add_scatter(x=10**limits, y=10 ** (slope * limits + intercept), mode="lines", name="RosettaX fit")
-    workbook_signal = reference["slope"] * y + reference["intercept"]
-    limits = np.array([workbook_signal.min(), workbook_signal.max()])
-    expected = y.mean() + reference["r_squared"] / reference["slope"] * (limits - workbook_signal.mean())
-    figure.add_scatter(x=10**limits, y=10**expected, mode="lines", line={"dash": "dash"}, name="Workbook fit")
-    figure.update_layout(
-        title=f"Fluorescence calibration · R² {row['Fitted R²']}",
-        xaxis={"title": f"{row['Detector']} (a.u.)", "type": "log"},
-        yaxis={"title": "Assigned brightness (MESF)", "type": "log"},
+        raise ValueError(f"Fit point count differs for {path.name}, {detector}")
+    fit = fit_log10_calibration(intensity_au=peaks, intensity_calibrated_units=mesf)
+    if not np.isclose(fit.r_squared, float(row["Fitted R²"]), atol=0.0001):
+        raise ValueError(f"Fluorescence fit differs from the report for {path.name}, {detector}")
+    y = fit.intensity_calibrated_units_log10
+    figure = build_calibration_figure(
+        x_log10=fit.intensity_au_log10, y_log10=y, slope=fit.slope, intercept=fit.intercept,
     )
-    return figure
+    return histogram, _finalize_figure_size(figure=figure, runtime_config_data=profile)
 
 
 def rosetta_plot(
@@ -144,11 +138,11 @@ def rosetta_plot(
     return figure, result.table_prefill_rows or []
 
 
-def generate() -> None:
+def generate(*, workflows: tuple[str, ...] = ("fluorescence", "scattering")) -> None:
     """Build event and available fit graphs once for offline use by the Dash app."""
     references = json.loads((ROOT / "integration_tests/fixtures/fluorescence/mesf.json").read_text())
     profile = json.loads((ROOT / "RosettaX/assets/profiles/default_profile.json").read_text())
-    for workflow in ("fluorescence", "scattering"):
+    for workflow in workflows:
         seen = set()
         with (DESTINATION / f"{workflow}.csv").open(newline="", encoding="utf-8") as stream:
             rows = list(csv.DictReader(stream))
@@ -157,11 +151,9 @@ def generate() -> None:
             fit = None
             if workflow == "fluorescence":
                 path = SAMPLE_DIRECTORY / "fluorescence" / filename
-                reference = references[filename]
-                scatter, fluorescence = reference["scatter"], row["Detector"]
-                events = event_plot(path=path, scatter=scatter, fluorescence=fluorescence)
-                if row["Fitted R²"] != "—":
-                    fit = fluorescence_fit(row=row, reference=reference["channels"][fluorescence])
+                events, fit = fluorescence_plots(
+                    path=path, row=row, reference=references[filename]["channels"][row["Detector"]], profile=profile
+                )
             else:
                 path = SAMPLE_DIRECTORY / "cross_device" / filename
                 scatter, fluorescence = row["Scatter"], row["Fluorescence"]
@@ -190,9 +182,6 @@ def generate() -> None:
             if slug in seen:
                 raise ValueError(f"Duplicate validation case {slug}")
             seen.add(slug)
-            for figure in figures:
-                if workflow == "fluorescence":
-                    figure.layout.template = None
             output = DESTINATION / f"{workflow}-{slug}.json"
             output.write_text("[" + ",".join(figure.to_json() for figure in figures) + "]\n")
 

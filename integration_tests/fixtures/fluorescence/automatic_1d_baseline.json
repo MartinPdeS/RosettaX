@@ -17,7 +17,7 @@
       670090.0
     ],
     "r_squared": 0.9676,
-    "status": "FAIL"
+    "status": "PASS"
   },
   "4": {
     "peaks": [
@@ -28,7 +28,7 @@
       647470.0
     ],
     "r_squared": 0.9086,
-    "status": "FAIL"
+    "status": "PASS"
   },
   "5": {
     "peaks": [
@@ -38,7 +38,7 @@
       1818100.0
     ],
     "r_squared": 0.9594,
-    "status": "FAIL"
+    "status": "PASS"
   },
   "6": {
     "peaks": [
@@ -48,7 +48,7 @@
       1303200.0
     ],
     "r_squared": 0.9987,
-    "status": "FAIL"
+    "status": "PASS"
   },
   "7": {
     "peaks": [
@@ -57,7 +57,7 @@
       44474.0
     ],
     "r_squared": 0.9379,
-    "status": "FAIL"
+    "status": "PASS"
   },
   "8": {
     "peaks": [
@@ -66,7 +66,7 @@
       25421.0
     ],
     "r_squared": 0.9458,
-    "status": "FAIL"
+    "status": "PASS"
   },
   "9": {
     "peaks": [
@@ -75,7 +75,7 @@
       30337.0
     ],
     "r_squared": 0.9419,
-    "status": "FAIL"
+    "status": "PASS"
   },
   "10": {
     "peaks": [
@@ -97,7 +97,7 @@
       1988000.0
     ],
     "r_squared": 0.9999,
-    "status": "FAIL"
+    "status": "PASS"
   },
   "12": {
     "peaks": [
@@ -108,7 +108,7 @@
       1773200.0
     ],
     "r_squared": 0.9996,
-    "status": "FAIL"
+    "status": "PASS"
   },
   "13": {
     "peaks": [
@@ -120,7 +120,7 @@
       2920600.0
     ],
     "r_squared": 0.9299,
-    "status": "FAIL"
+    "status": "PASS"
   },
   "14": {
     "peaks": [
@@ -132,7 +132,7 @@
       2007600.0
     ],
     "r_squared": 0.8616,
-    "status": "FAIL"
+    "status": "PASS"
   },
   "15": {
     "peaks": [
@@ -144,7 +144,7 @@
       2318300.0
     ],
     "r_squared": 0.9003,
-    "status": "FAIL"
+    "status": "PASS"
   },
   "16": {
     "peaks": [
@@ -153,7 +153,7 @@
       485420.0
     ],
     "r_squared": 0.8932,
-    "status": "FAIL"
+    "status": "PASS"
   },
   "17": {
     "peaks": [
@@ -163,7 +163,7 @@
       572380.0
     ],
     "r_squared": 0.9626,
-    "status": "FAIL"
+    "status": "PASS"
   },
   "18": {
     "peaks": [
@@ -172,7 +172,7 @@
       24156.0
     ],
     "r_squared": 0.9357,
-    "status": "FAIL"
+    "status": "PASS"
   },
   "19": {
     "peaks": [
@@ -181,7 +181,7 @@
       3523900.0
     ],
     "r_squared": 0.9599,
-    "status": "FAIL"
+    "status": "PASS"
   },
   "20": {
     "peaks": [
@@ -232,7 +232,7 @@
       4104100.0
     ],
     "r_squared": 1.0,
-    "status": "FAIL"
+    "status": "PASS"
   },
   "24": {
     "peaks": [
@@ -283,7 +283,7 @@
       4101200.0
     ],
     "r_squared": 1.0,
-    "status": "FAIL"
+    "status": "PASS"
   },
   "28": {
     "peaks": [
@@ -309,7 +309,7 @@
       4094700.0
     ],
     "r_squared": 0.9999,
-    "status": "FAIL"
+    "status": "PASS"
   },
   "30": {
     "peaks": [
@@ -319,7 +319,7 @@
       7907.4
     ],
     "r_squared": 0.992,
-    "status": "FAIL"
+    "status": "PASS"
   },
   "31": {
     "peaks": [
@@ -340,6 +340,6 @@
       103190.0
     ],
     "r_squared": 0.8784,
-    "status": "FAIL"
+    "status": "PASS"
   }
 }

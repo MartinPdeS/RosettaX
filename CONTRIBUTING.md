@@ -100,7 +100,7 @@ the explicit project version as its starting point.
 
 ## Fluorescence recording validation
 
-Run the complete MESF comparison or check one fluorescence recording from the source checkout.
+Run the complete fluorescence validation or check one fluorescence recording from the source checkout.
 
 ```bash
 python tools/scan_fcs.py check-all --workflow fluorescence --markdown FLUORESCENCE_VALIDATION.md
@@ -108,8 +108,8 @@ python tools/scan_fcs.py check --workflow fluorescence "RosettaX/assets/sample-f
 python -m pytest integration_tests/fluorescence_fcs_test.py -o addopts=''
 ```
 
-The CLI returns a nonzero status if any channel fails the workbook comparison or requires review.
-The integration tests also track observed Automatic 1D output, including known discrepancies.
+The CLI returns a nonzero status if any channel fails the peak or calibration checks or requires review.
+The integration tests also track observed Automatic 1D output, including peak positions and fitted R².
 When adding a recording, include its SHA-256 and each detector's independent Data-sheet
 reference in `integration_tests/fixtures/fluorescence/mesf.json`. Record the workbook row,
 visible populations, and any stated exclusions. Review changes to the measured regression

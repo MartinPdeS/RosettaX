@@ -50,21 +50,10 @@ def draw_fluorescence(*, rows: list[dict], references: dict, directory: Path) ->
             signals, brightness = signals[start:], brightness[start:]
             if len(signals) != int(row["Peaks fitted"]) or len(signals) != len(brightness):
                 raise ValueError(f"Peak assignment mismatch for {file.name}, {channel}")
-            # The workbook fits signal on MESF. Use the two OLS slopes' product (R²)
-            # and their common centroid to express its line in the application's direction.
             log_mesf = np.log10(brightness)
-            reference_signal = case["slope"] * log_mesf + case["intercept"]
-            expected_slope = case["r_squared"] / case["slope"]
             domain = np.array([signals.min(), signals.max()])
             slope, intercept = np.polyfit(np.log10(signals), log_mesf, 1)
             axis.loglog(domain, 10 ** (slope * np.log10(domain) + intercept), color="#176778")
-            reference_domain = np.array([reference_signal.min(), reference_signal.max()])
-            axis.loglog(
-                10**reference_domain,
-                10 ** (log_mesf.mean() + expected_slope * (reference_domain - reference_signal.mean())),
-                "--",
-                color="#a34e1c",
-            )
             axis.scatter(signals, brightness, facecolors="white", edgecolors="#176778", zorder=3)
             axis.grid(alpha=0.22)
             axis.tick_params(labelsize=8)

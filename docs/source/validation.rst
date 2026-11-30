@@ -16,22 +16,20 @@ visible peak count as its upper limit. **Found / expected** counts detected
 populations before workbook exclusions. **Peaks fitted** counts the populations
 actually used to fit MESF against fluorescence signal in log space.
 
-A high fitted R² can accompany a wrong peak assignment. RosettaX also compares
-the fitted line with the independent MESF workbook over the reference range.
-The provisional limits are 0.10 log10(MESF) in line difference and 0.02 in R²
-difference. Repeated workbook brightness values leave the assignment under review.
+PASS requires the expected ordered peaks and a finite fit using the assigned
+populations after exclusions. Fitted R² describes how closely the points follow
+the calibration line. Repeated assigned brightness values require review.
 
-The circles show fitted bead populations. The solid teal line shows the
-RosettaX fit reconstructed from the reported peak positions, and the dashed
-orange line shows the workbook regression expressed in the same direction.
+The circles show the fitted bead populations. The teal line shows the
+RosettaX fit reconstructed from the reported peak positions.
 Both axes are logarithmic. The table gives the R² from the original fit, before
 rounding the peak positions for publication.
 
 .. figure:: _generated/validation/fluorescence-apogee.png
-   :alt: Apogee measured peaks and workbook calibration lines by recording and fluorescence detector.
+   :alt: Apogee measured peaks and RosettaX calibration lines by recording and fluorescence detector.
 
    Apogee A-60. The APC MESF 01 and 02 recordings illustrate how recovering
-   the same number of peaks can yield different agreement with the workbook.
+   the same number of peaks can yield different fitted R² values.
 
 .. figure:: _generated/validation/fluorescence-bd.png
    :alt: BD FACSCanto fluorescence calibration curves for APC, FITC and PE.

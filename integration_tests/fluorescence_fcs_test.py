@@ -46,7 +46,7 @@ def test_workbook_channels_and_recording_identity(*, name: str) -> None:
     [(name, channel) for name, record in REFERENCES.items() for channel in record["channels"]],
 )
 def test_real_fluorescence_calibration(*, name: str, channel: str) -> None:
-    """Detect regressions in peak placement, fitted R² and independent workbook agreement."""
+    """Detect regressions in peak placement, fit availability and fitted R²."""
     record = REFERENCES[name]
     reference = record["channels"][channel]
     baseline = BASELINE[str(reference["workbook_row"])]
