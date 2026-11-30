@@ -2,6 +2,7 @@ import dash
 import dash_bootstrap_components as dbc
 from dash import html
 from pathlib import PurePosixPath
+from urllib.parse import quote
 from RosettaX.utils import directories, styling, ui_forms
 from RosettaX.utils.upload_limits import format_upload_size
 from RosettaX.workflow.validation_recordings import (
@@ -48,7 +49,7 @@ class SampleFilesPage:
                         title="Sample files",
                         title_component="H2",
                         description=(
-                            "Browse the summer-school examples or cross-instrument Rosetta bead datasets. "
+                            "Download fluorescence and scattering calibration recordings or summer school exercises. "
                             "Each download lists its file size."
                         ),
                     ),
@@ -67,18 +68,48 @@ class SampleFilesPage:
         return dbc.Tabs(
             [
                 dbc.Tab(
+                    self._build_fluorescence_downloads(),
+                    label="Fluorescence - calibration",
+                    tab_id="fluorescence-calibration",
+                ),
+                dbc.Tab(
                     self._build_validation_downloads(),
-                    label="Cross-device validation",
+                    label="Scattering - calibration",
                     tab_id="cross-instrument-validation",
                 ),
                 dbc.Tab(
                     self._build_download_sections(),
-                    label="Summer school",
+                    label="Summer - school",
                     tab_id="summer-school",
                 ),
             ],
-            active_tab="cross-instrument-validation",
+            active_tab="fluorescence-calibration",
             className="mb-3",
+        )
+
+    def _build_fluorescence_downloads(self) -> dbc.Row:
+        """Group fluorescence calibration recordings by acquisition instrument."""
+        by_instrument = {}
+        for filename, metadata in SAMPLE_FILE_METADATA.items():
+            if filename.startswith("fluorescence/"):
+                by_instrument.setdefault(metadata["instrument"], []).append(
+                    {"download": filename, "title": metadata["title"]}
+                )
+        return dbc.Row(
+            [
+                dbc.Col(
+                    self._build_download_card(
+                        title=instrument,
+                        subtitle="",
+                        color_name=styling.get_workflow_section_color(index),
+                        items=items,
+                    ),
+                    md=6,
+                    xl=4,
+                )
+                for index, (instrument, items) in enumerate(sorted(by_instrument.items()), start=1)
+            ],
+            className="g-3 mt-1",
         )
 
     def _build_validation_downloads(self) -> html.Div:
@@ -280,7 +311,7 @@ class SampleFilesPage:
         href = (
             dash.get_asset_url(asset_path)
             if (SAMPLE_FILES_DIRECTORY / download).is_file()
-            else f"{SAMPLE_FILES_BASE_URL}/{download}"
+            else f"{SAMPLE_FILES_BASE_URL}/{quote(download)}"
         )
         return html.Div(
             [

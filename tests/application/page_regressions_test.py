@@ -558,9 +558,23 @@ class Test_DocumentationDeepDivePages:
         sample_files_main = importlib.import_module("RosettaX.pages.p09_sample_files.main")
         page = sample_files_main.SampleFilesPage()
         tabs = page._build_tabs()
-        assert [tab.kwargs["label"] for tab in tabs.children] == ["Cross-device validation", "Summer school"]
+        assert [tab.kwargs["label"] for tab in tabs.children] == [
+            "Fluorescence - calibration", "Scattering - calibration", "Summer - school"
+        ]
         assert tabs.kwargs["active_tab"] == tabs.children[0].kwargs["tab_id"]
-        validation_layout, summer_school_layout = (tab.children for tab in tabs.children)
+        fluorescence_layout, validation_layout, summer_school_layout = (tab.children for tab in tabs.children)
+        fluorescence_hrefs = _collect_component_hrefs(fluorescence_layout)
+        fluorescence_directory = sample_files_main.SAMPLE_FILES_DIRECTORY / "fluorescence"
+        expected_hrefs = {f"/assets/sample-files/fluorescence/{path.name}" for path in fluorescence_directory.glob("*.fcs")}
+        assert len(expected_hrefs) == 20
+        assert set(fluorescence_hrefs) == expected_hrefs
+        fluorescence_text = _collect_text(fluorescence_layout)
+        for href in expected_hrefs:
+            filename = href.removeprefix("/assets/sample-files/")
+            metadata = sample_files_main.SAMPLE_FILE_METADATA[filename]
+            assert metadata["instrument"] in fluorescence_text
+            assert metadata["title"] in fluorescence_text
+            assert format_upload_size(metadata["size_bytes"]) in fluorescence_text
         text_nodes = _collect_text(validation_layout)
         hrefs = _collect_component_hrefs(validation_layout)
         metadata_by_path = sample_files_main.SAMPLE_FILE_METADATA
