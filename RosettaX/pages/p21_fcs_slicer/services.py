@@ -2,8 +2,9 @@
 import io
 import zipfile
 from collections.abc import Iterable
+from FCSBridge import FCSFile
 from pathlib import Path
-from RosettaX.utils.reader import FCSFile
+from RosettaX.utils.fcs_export import dataset_to_fcs_bytes
 from RosettaX.workflow.upload.services import (
     build_upload_feedback,
     inspect_compatible_fcs_batch,
@@ -44,25 +45,16 @@ def build_sliced_fcs_bytes(
     *,
     input_path: str | Path,
     selected_channels: list[str],
+    drop_spillover: bool = False,
 ) -> bytes:
     """Build one FCS payload containing only the selected channels."""
-    with FCSFile(str(input_path), writable=False) as input_fcs_file:
-        available_channels = [str(name) for name in input_fcs_file.get_column_names()]
+    with FCSFile(path=input_path) as acquisition:
         ordered_channels = validate_selected_channels(
             selected_channels=selected_channels,
-            available_channels=available_channels,
+            available_channels=[channel.name for channel in acquisition.channels],
         )
-        dataframe = input_fcs_file.dataframe_copy(
-            columns=ordered_channels,
-            dtype=None,
-            deep=True,
-        )
-        builder = FCSFile.builder_from_dataframe(
-            dataframe,
-            template=input_fcs_file,
-            force_float32=False,
-        )
-        return builder.build_bytes()
+        dataset = acquisition.read(channels=ordered_channels, drop_spillover=drop_spillover)
+        return dataset_to_fcs_bytes(dataset=dataset, version=acquisition.summary.version)
 
 
 def build_sliced_export_filename(filename: str) -> str:
@@ -77,6 +69,7 @@ def build_sliced_fcs_zip(
     filenames: Iterable[str],
     selected_channels: Any,
     available_channels: Iterable[str],
+    drop_spillover: bool = False,
 ) -> bytes:
     """Build a ZIP containing channel-sliced copies of all uploaded FCS files."""
     normalized_paths = [str(Path(file_path)) for file_path in file_paths]
@@ -106,6 +99,7 @@ def build_sliced_fcs_zip(
                 build_sliced_fcs_bytes(
                     input_path=file_path,
                     selected_channels=ordered_channels,
+                    drop_spillover=drop_spillover,
                 ),
             )
 

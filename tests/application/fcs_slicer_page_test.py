@@ -103,5 +103,6 @@ def test_slicing_card_groups_channel_selection_and_download(monkeypatch) -> None
 
     slicing_card = page._build_selection_card()
     assert _find_component_by_id(slicing_card, page.ids.channels) is not None
+    assert _find_component_by_id(slicing_card, page.ids.drop_spillover).kwargs["value"] is False
     assert _find_component_by_id(slicing_card, page.ids.export_button).kwargs["disabled"]
     assert _find_component_by_id(slicing_card, page.ids.export_feedback) is not None

@@ -27,7 +27,18 @@ Visualize data
     Inspect FCS data visually before or alongside calibration workflows.
 
 Slice FCS files
-    Extract FCS-file subsets for focused downstream work.
+    Select detector columns and download a ZIP with one FCS file per acquisition.
+    Measurements keep their storage types and original detector order. If a removed
+    detector appears in the spillover matrix, keep that detector or explicitly
+    select **Omit spillover metadata from all sliced files**.
+
+Merge FCS files
+    Upload at least two acquisitions of the same FCS revision. RosettaX compares
+    detector names, recorded settings, marker labels, instrument identity and
+    spillover. Compatible detectors can appear in different column orders.
+    Events are appended in upload order using the first file's detector order.
+    Per-run times, event-loss counts, volume and source filename are omitted from the merge.
+    Both tools write acquisition keywords supported by FCSBridge for the output revision.
 
 Settings
     In a local installation, choose a browser profile to edit and open a

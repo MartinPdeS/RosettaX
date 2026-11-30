@@ -45,7 +45,7 @@ class FCSSlicerPage:
     selection_step = WorkflowStep(
         title="Choose channels and download",
         description="Select the detector channels to keep and download the sliced files in one ZIP.",
-        hover_description="Sliced files preserve every event, the selected channel metadata, and the original channel order.",
+        hover_description="Sliced files retain event values and detector order. Vendor-specific keywords unsupported by FCSBridge are omitted.",
     )
 
     def layout(self) -> dbc.Container:
@@ -110,6 +110,7 @@ class FCSSlicerPage:
                     multi=True,
                     placeholder="Upload a compatible FCS batch first",
                 ),
+                dbc.Checkbox(id=self.ids.drop_spillover, label="Omit spillover metadata from all sliced files", value=False),
                 html.Div(
                     "No channels available.",
                     id=self.ids.selection_feedback,
@@ -218,9 +219,10 @@ class FCSSlicerPage:
             dash.Input(self.ids.export_button, "n_clicks"),
             dash.State(self.ids.file_store, "data"),
             dash.State(self.ids.channels, "value"),
+            dash.State(self.ids.drop_spillover, "value"),
             prevent_initial_call=True,
         )
-        def export_sliced_batch(n_clicks: Any, file_store: Any, selected_channels: Any):
+        def export_sliced_batch(n_clicks: Any, file_store: Any, selected_channels: Any, drop_spillover: bool):
             if not n_clicks or not isinstance(file_store, dict):
                 return dash.no_update, dash.no_update
 
@@ -231,6 +233,7 @@ class FCSSlicerPage:
                     filenames=[file.filename for file in batch.files],
                     selected_channels=selected_channels,
                     available_channels=list(batch.reference_column_names),
+                    drop_spillover=drop_spillover,
                 )
                 file_count = len(batch.files)
                 return (
@@ -238,10 +241,11 @@ class FCSSlicerPage:
                     f"Prepared {file_count} sliced FCS file{'s' if file_count != 1 else ''}.",
                 )
             except Exception as exception:
-                return (
-                    dash.no_update,
-                    f"Export failed: {type(exception).__name__}: {exception}",
+                message = str(exception).replace(
+                    "pass drop_spillover=True to discard",
+                    "keep those detectors or select “Omit spillover metadata from all sliced files”",
                 )
+                return dash.no_update, f"Export failed: {message}"
 
         return self
 

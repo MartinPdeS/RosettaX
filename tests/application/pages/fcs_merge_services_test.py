@@ -7,8 +7,10 @@ if __name__ == "__main__":
     raise SystemExit(pytest.main([__file__, "-o", "addopts=", "-v"]))
 
 
+import numpy as np
 import pandas as pd
 import pytest
+from FCSBridge import Channel, FCSDataset, read_fcs, write_fcs
 from pathlib import Path
 from RosettaX.pages.p24_fcs_merge import services
 from RosettaX.utils import directories
@@ -36,24 +38,13 @@ def test_build_merged_fcs_bytes_concatenates_events_in_input_order(
     with FCSFile(sample_fcs_file_path, writable=False) as source_file:
         columns = source_file.get_column_names()
         first_dataframe = source_file.dataframe_copy(columns=columns, dtype=None)
-        second_dataframe = first_dataframe.copy()
-        second_dataframe.iloc[:, 0] += 1
-        second_path = tmp_path / "second.fcs"
-        second_path.write_bytes(
-            FCSFile.builder_from_dataframe(
-                second_dataframe,
-                template=source_file,
-                force_float32=False,
-            ).build_bytes()
-        )
         expected_dataframe = pd.concat(
-            [first_dataframe, second_dataframe],
-            ignore_index=True,
+            [first_dataframe, first_dataframe], ignore_index=True
         )
         expected_version = source_file.get_metadata().fcs_version
 
     payload = services.build_merged_fcs_bytes(
-        file_paths=[sample_fcs_file_path, second_path],
+        file_paths=[sample_fcs_file_path, sample_fcs_file_path],
     )
 
     merged_path = tmp_path / "merged.fcs"
@@ -65,24 +56,49 @@ def test_build_merged_fcs_bytes_concatenates_events_in_input_order(
     assert merged_dataframe.equals(expected_dataframe)
 
 
-def test_validate_merge_input_paths_reports_incompatible_files(monkeypatch) -> None:
-    """Check validate merge input paths reports incompatible files."""
-    monkeypatch.setattr(
-        services.upload_services,
-        "inspect_compatible_fcs_batch",
-        lambda _paths: {
-            "are_all_files_consistent": False,
-            "column_name_consistency": {
-                "are_all_files_consistent": False,
-                "mismatch_details": ["second.fcs: columns do not match first.fcs"],
-            },
-        },
+def test_merge_aligns_reversed_detectors_and_preserves_uint64(tmp_path):
+    """Distinct high counts expose both column swaps and float64 rounding."""
+    first_path, second_path = tmp_path / "first.fcs", tmp_path / "second.fcs"
+    high = 2**63 + 5
+    write_fcs(
+        path=first_path,
+        channels=["A", "B"],
+        data=np.array([[high, 7]], dtype=np.uint64),
+        preserve_dtype=True,
+    )
+    write_fcs(
+        path=second_path,
+        channels=["B", "A"],
+        data=np.array([[13, high + 2]], dtype=np.uint64),
+        preserve_dtype=True,
+    )
+    output = tmp_path / "merged.fcs"
+    output.write_bytes(
+        services.build_merged_fcs_bytes(file_paths=[first_path, second_path])
+    )
+    merged = read_fcs(path=output)
+    assert [channel.name for channel in merged.channels] == ["A", "B"]
+    assert merged.events.dtype == np.uint64
+    np.testing.assert_array_equal(
+        merged.events, np.array([[high, 7], [high + 2, 13]], dtype=np.uint64)
     )
 
-    with pytest.raises(ValueError, match="Invalid channels"):
-        services.validate_merge_input_paths(["first.fcs", "second.fcs"])
+
+def test_validate_merge_input_paths_reports_incompatible_files(tmp_path):
+    """The same detector assigned to different markers must block merging."""
+    paths = [tmp_path / "first.fcs", tmp_path / "second.fcs"]
+    for path, marker in zip(paths, ["FITC", "GFP"], strict=True):
+        write_fcs(
+            path=path,
+            data=FCSDataset(events=[[1]], channels=[Channel(name="A", marker=marker)]),
+        )
+    with pytest.raises(ValueError, match="second.fcs: A marker.*FITC.*GFP"):
+        services.validate_merge_input_paths(paths)
 
 
 def test_build_merged_export_filename_uses_first_file_stem() -> None:
     """Check build merged export filename uses first file stem."""
-    assert services.build_merged_export_filename("acquisition.fcs") == "acquisition_merged.fcs"
+    assert (
+        services.build_merged_export_filename("acquisition.fcs")
+        == "acquisition_merged.fcs"
+    )

@@ -35,11 +35,11 @@ class FCSMergePage:
     upload_step = WorkflowStep(
         title="Upload compatible files",
         description=(
-            "RosettaX checks that channels, FCS versions, and detector voltages match."
+            "RosettaX checks the FCS revision, detector settings, marker labels, instrument, and compensation."
         ),
         hover_description=(
-            "Select at least two files with matching channels, FCS version, and "
-            "detector voltages."
+            "Select at least two compatible acquisitions. Detectors can appear in a different "
+            "column order."
         ),
     )
 
@@ -50,7 +50,7 @@ class FCSMergePage:
             "metadata template."
         ),
         hover_description=(
-            "The merged file preserves the first file's metadata and all input events."
+            "The output uses the first file's detector order and FCS revision. Unsupported vendor keywords are omitted."
         ),
     )
 

@@ -11,6 +11,7 @@ import base64
 import io
 import pytest
 import zipfile
+from FCSBridge import Channel, FCSDataset, read_fcs, write_fcs
 from pathlib import Path
 from RosettaX.pages.p21_fcs_slicer import services
 from RosettaX.utils import directories
@@ -51,7 +52,9 @@ def test_save_uploaded_batch_keeps_duplicate_original_names_without_overwriting(
     tmp_path: Path,
 ) -> None:
     """Check save uploaded batch keeps duplicate original names without overwriting."""
-    contents = "data:application/octet-stream;base64," + base64.b64encode(b"FCS").decode()
+    contents = (
+        "data:application/octet-stream;base64," + base64.b64encode(b"FCS").decode()
+    )
 
     saved_paths, filenames = services.save_uploaded_batch(
         contents=[contents, contents],
@@ -103,7 +106,7 @@ def test_build_sliced_fcs_zip_exports_each_input(monkeypatch) -> None:
     monkeypatch.setattr(
         services,
         "build_sliced_fcs_bytes",
-        lambda *, input_path, selected_channels: (
+        lambda *, input_path, selected_channels, drop_spillover: (
             f"{Path(input_path).name}:{','.join(selected_channels)}".encode()
         ),
     )
@@ -118,3 +121,56 @@ def test_build_sliced_fcs_zip_exports_each_input(monkeypatch) -> None:
     with zipfile.ZipFile(io.BytesIO(payload)) as archive:
         assert archive.namelist() == ["a_sliced.fcs", "b_sliced.fcs"]
         assert archive.read("a_sliced.fcs") == b"a.fcs:SSC-A"
+
+
+@pytest.mark.parametrize("version, keyword", [("3.0", "spill"), ("3.1", "spillover")])
+def test_slice_preserves_spillover_unless_explicitly_dropped(
+    tmp_path, version, keyword
+):
+    """Selecting only one compensated detector requires an explicit metadata choice."""
+    source = tmp_path / "source.fcs"
+    spillover = "2,A,B,1,.25,.5,1"
+    write_fcs(
+        path=source,
+        version=version,
+        data=FCSDataset(
+            events=[[3, 5, 11]],
+            channels=[Channel(name=name) for name in "ABC"],
+            metadata={keyword: spillover},
+        ),
+    )
+    output = tmp_path / "out.fcs"
+    output.write_bytes(
+        services.build_sliced_fcs_bytes(input_path=source, selected_channels=["A", "B"])
+    )
+    assert read_fcs(path=output).metadata[keyword] == spillover
+    with pytest.raises(ValueError, match="spill"):
+        services.build_sliced_fcs_bytes(input_path=source, selected_channels=["B"])
+    output.write_bytes(
+        services.build_sliced_fcs_bytes(
+            input_path=source, selected_channels=["B"], drop_spillover=True
+        )
+    )
+    result = read_fcs(path=output)
+    assert keyword not in result.metadata
+    assert result.events.tolist() == [[5]]
+
+
+def test_slice_retains_named_matrix_from_legacy_instrument(tmp_path):
+    """Some FCS 3.0 acquisitions use the newer SPILLOVER keyword spelling."""
+    path = tmp_path / "instrument.fcs"
+    matrix = "2,A,B,1,.25,.5,1"
+    write_fcs(
+        path=path,
+        data=FCSDataset(
+            events=[[7, 8]],
+            channels=[Channel(name="A"), Channel(name="B")],
+            metadata={"spillover": matrix},
+        ),
+    )
+    path.write_bytes(path.read_bytes().replace(b"FCS3.1", b"FCS3.0", 1))
+    output = tmp_path / "slice.fcs"
+    output.write_bytes(
+        services.build_sliced_fcs_bytes(input_path=path, selected_channels=["A", "B"])
+    )
+    assert read_fcs(path=output).metadata["spill"] == matrix
