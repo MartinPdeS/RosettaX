@@ -503,6 +503,7 @@ class Test_DocumentationPage:
         assert "/documentation/apply-checks" in hrefs
         assert "/documentation/regression-models" in hrefs
         assert "/documentation/reports" in hrefs
+        assert "/documentation/validation" in hrefs
 
 
 class Test_DocumentationDeepDivePages:
@@ -636,6 +637,14 @@ class Test_DocumentationDeepDivePages:
         assert "FACSymphony A5" in text_nodes
         assert "/documentation/supported-cytometers/bd-facsymphony-a1" in hrefs
         assert f"mailto:{page.contact_email}" in hrefs
+
+    def test_model_detail_ignores_generic_presets(self, monkeypatch) -> None:
+        """Model pages handle presets that have no associated instrument."""
+        monkeypatch.setattr(dash, "register_page", lambda *args, **kwargs: None)
+        page = importlib.import_module("RosettaX.pages.p12_docs_supported_cytometers.main")
+        monkeypatch.setattr(page.ModelConfiguration, "build_optical_configuration_preview_figure", lambda **_: {})
+        assert "Apogee A60-Micro Standard SALS" in _collect_text(page.build_model_detail_page(model="apogee-a60-micro"))
+        assert "BD FACSymphony A5" in _collect_text(page.build_model_detail_page(model="bd-facsymphony-a5"))
 
     def test_regression_models_page_layout_contains_fit_descriptions(
         self, monkeypatch

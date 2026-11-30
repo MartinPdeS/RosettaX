@@ -101,16 +101,14 @@ def draw_scattering(*, rows: list[dict], directory: Path) -> None:
     figure.savefig(directory / "scattering.png", dpi=160)
 
 
-def build_validation_assets(app) -> None:
-    """Refresh figure and CSV inputs for the documentation build."""
-    root = Path(app.srcdir).parents[1]
-    directory = Path(app.srcdir) / "_generated/validation"
+def write_validation_assets(*, root: Path, directory: Path) -> None:
+    """Generate the shared calibration figures and recording tables in a destination directory."""
     directory.mkdir(parents=True, exist_ok=True)
     fluorescence = read_report(path=root / "FLUORESCENCE_VALIDATION.md")
     scattering = read_report(path=root / "VALIDATION.md")
     for name, rows in (("fluorescence", fluorescence), ("scattering", scattering)):
         with (directory / f"{name}.csv").open("w", encoding="utf-8", newline="") as stream:
-            writer = csv.DictWriter(stream, fieldnames=list(rows[0]))
+            writer = csv.DictWriter(stream, fieldnames=list(rows[0]), lineterminator="\n")
             writer.writeheader()
             writer.writerows(rows)
     references = root / "integration_tests/fixtures/fluorescence/mesf.json"
@@ -120,5 +118,11 @@ def build_validation_assets(app) -> None:
 
 def setup(app) -> dict:
     """Register validation asset generation before Sphinx reads the page."""
-    app.connect("builder-inited", build_validation_assets)
+    app.connect("builder-inited", lambda app: write_validation_assets(
+        root=Path(app.srcdir).parents[1], directory=Path(app.srcdir) / "_generated/validation",
+    ))
     return {"parallel_read_safe": True, "parallel_write_safe": True}
+
+if __name__ == "__main__":
+    repository = Path(__file__).resolve().parents[1]
+    write_validation_assets(root=repository, directory=repository / "RosettaX/assets/validation")

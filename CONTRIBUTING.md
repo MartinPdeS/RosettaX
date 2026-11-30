@@ -114,3 +114,5 @@ When adding a recording, include its SHA-256 and each detector's independent Dat
 reference in `integration_tests/fixtures/fluorescence/mesf.json`. Record the workbook row,
 visible populations, and any stated exclusions. Review changes to the measured regression
 baseline separately from changes to the workbook reference.
+
+After updating either validation report, run `python docs/validation_figures.py` with the documentation dependencies installed to refresh the plots and tables bundled with the local app.

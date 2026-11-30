@@ -74,6 +74,7 @@ RosettaX = [
     "assets/**/*.js",
     "assets/**/*.json",
     "assets/**/*.png",
+    "assets/validation/*.csv",
     "assets/**/*.svg",
     "presets/**/*.json",
     "calibrations/**/*.json",
