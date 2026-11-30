@@ -116,3 +116,4 @@ visible populations, and any stated exclusions. Review changes to the measured r
 baseline separately from changes to the workbook reference.
 
 After updating either validation report, run `python docs/validation_figures.py` with the documentation dependencies installed to refresh the plots and tables bundled with the local app.
+Run `python tools/validation_detail_plots.py` from the source checkout to regenerate the individual recording plots from the FCS files and refreshed tables.

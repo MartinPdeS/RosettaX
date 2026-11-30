@@ -412,8 +412,9 @@ class Calibration:
             style=ui_forms.build_metric_box_style(),
         )
 
-    def _finalize_figure_size(
-        self,
+    @staticmethod
+    def style_calibration_figure(
+        *,
         figure: go.Figure,
         runtime_config_data: Any = None,
     ) -> go.Figure:
@@ -857,8 +858,8 @@ class Calibration:
                 plot_options=plot_options,
             )
 
-            return self._finalize_figure_size(
-                figure,
+            return self.style_calibration_figure(
+                figure=figure,
                 runtime_config_data=runtime_config_data,
             )
 
@@ -918,8 +919,8 @@ class Calibration:
                 plot_options=plot_options,
             )
 
-            return self._finalize_figure_size(
-                figure,
+            return self.style_calibration_figure(
+                figure=figure,
                 runtime_config_data=runtime_config_data,
             )
 
@@ -962,7 +963,7 @@ class Calibration:
                 figure=figure,
                 plot_options=plot_options,
             )
-            return self._finalize_figure_size(
-                figure,
+            return self.style_calibration_figure(
+                figure=figure,
                 runtime_config_data=runtime_config_data,
             )

@@ -1,6 +1,7 @@
 """Reviewed cross-device recordings shared by the application, tests and README."""
 
 import json
+import re
 from pathlib import Path
 
 SAMPLE_DIRECTORY = Path(__file__).resolve().parents[1] / "assets" / "sample-files"
@@ -45,3 +46,11 @@ def supported_cytometers() -> dict[str, list[str]]:
     for recording in reviewed_recordings().values():
         brands.setdefault(recording["manufacturer"], set()).add(recording["model"])
     return {brand: sorted(models) for brand, models in sorted(brands.items())}
+
+
+def validation_case_slug(*, row: dict[str, str]) -> str:
+    """Return a URL-safe identifier for a recording and its optional MESF detector."""
+    name = Path(row["Recording"]).stem
+    if "Detector" in row:
+        name = f"{name}-{row['Detector']}"
+    return re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")

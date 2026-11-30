@@ -1,14 +1,15 @@
 import dash
 import dash_bootstrap_components as dbc
 from dash import html
+from hashlib import sha256
 from pathlib import PurePosixPath
-from urllib.parse import quote
 from RosettaX.utils import directories, styling, ui_forms
 from RosettaX.utils.upload_limits import format_upload_size
 from RosettaX.workflow.validation_recordings import (
     load_sample_metadata,
     representative_recordings,
 )
+from urllib.parse import quote
 
 SAMPLE_FILES_BASE_URL = (
     "https://raw.githubusercontent.com/MartinPdeS/RosettaX/master/"
@@ -87,281 +88,108 @@ class SampleFilesPage:
             className="mb-3",
         )
 
-    def _build_fluorescence_downloads(self) -> dbc.Row:
+    def _build_fluorescence_downloads(self) -> html.Div:
         """Group fluorescence calibration recordings by acquisition instrument."""
         by_instrument = {}
         for filename, metadata in SAMPLE_FILE_METADATA.items():
             if filename.startswith("fluorescence/"):
-                by_instrument.setdefault(metadata["instrument"], []).append(
-                    {"download": filename, "title": metadata["title"]}
-                )
-        return dbc.Row(
-            [
-                dbc.Col(
-                    self._build_download_card(
-                        title=instrument,
-                        subtitle="",
-                        color_name=styling.get_workflow_section_color(index),
-                        items=items,
-                    ),
-                    md=6,
-                    xl=4,
-                )
-                for index, (instrument, items) in enumerate(sorted(by_instrument.items()), start=1)
-            ],
-            className="g-3 mt-1",
-        )
+                instrument = metadata["instrument"]
+                by_instrument.setdefault(instrument, []).append(self._build_download_card(
+                    title=metadata["title"], download=filename,
+                    color_name=BRAND_COLORS.get(instrument.split()[0], "blue"),
+                ))
+        return html.Div([
+            self._build_download_grid(cards=cards, heading=instrument)
+            for instrument, cards in sorted(by_instrument.items())
+        ])
 
     def _build_validation_downloads(self) -> html.Div:
-        """List one cross-device Rosetta bead download per cytometer model."""
-        return html.Div(
-            [
-                dbc.Alert(
-                    [
-                        html.P(
-                            "Each cytometer model has one representative recording from the cross-device validation suite. "
-                            "Downloads retain the channels used for scatter and green fluorescence analysis. "
-                            "Acquisition settings can vary by instrument and run.",
-                            className="mb-0",
-                        ),
-                    ],
-                    color="light",
-                    className="mt-3",
-                ),
-                dbc.Row(
-                    [
-                        dbc.Col(
-                            self._build_download_card(
-                                title=SAMPLE_FILE_METADATA[filename]["validation"]["title"],
-                                subtitle="",
-                                color_name=BRAND_COLORS.get(SAMPLE_FILE_METADATA[filename]["validation"]["manufacturer"], "blue"),
-                                items=[{"download": filename}],
-                            ),
-                            md=6,
-                            xl=4,
-                        )
-                        for filename in representative_recordings(metadata=SAMPLE_FILE_METADATA)
-                    ],
-                    className="g-2",
-                ),
-            ],
-        )
+        """Group representative scattering recordings by cytometer manufacturer."""
+        cards_by_manufacturer = {}
+        for filename in representative_recordings(metadata=SAMPLE_FILE_METADATA):
+            recording = SAMPLE_FILE_METADATA[filename]["validation"]
+            manufacturer = recording["manufacturer"]
+            cards_by_manufacturer.setdefault(manufacturer, []).append(self._build_download_card(
+                title=recording["title"], download=filename,
+                color_name=BRAND_COLORS.get(manufacturer, "blue"),
+            ))
+        return html.Div([
+            dbc.Alert(
+                "Each cytometer model has one representative recording from the cross-device validation suite. "
+                "Downloads retain the channels used for scatter and green fluorescence analysis. "
+                "Acquisition settings can vary by instrument and run.",
+                color="light", className="mt-3",
+            ),
+            *(self._build_download_grid(cards=cards, heading=manufacturer)
+              for manufacturer, cards in sorted(cards_by_manufacturer.items())),
+        ])
 
     def _build_download_sections(self) -> html.Div:
-        return html.Div(
-            [
-                html.P(
-                    "The Flow Cytometry Summer School is held each summer at Amsterdam UMC. "
-                    "These example FCS files come from the course and are shared for "
-                    "hands-on practice with bead standards, instrument data, and "
-                    "calibration workflows. The collection includes acquisitions from "
-                    "Apogee and Northern Lights flow cytometers."
-                ),
-                dbc.Row(
-                    [
-                        dbc.Col(
-                            self._build_download_card(
-                                title="Apogee flow cytometer samples",
-                                subtitle=(
-                                    "Four FCS datasets shared for the Flow Cytometry Summer School at Amsterdam UMC, "
-                                    "acquired on an Apogee instrument."
-                                ),
-                                color_name=styling.get_workflow_section_color(1),
-                                items=[
-                                    {
-                                        "title": "Rainbow beads",
-                                        "download": "summer_school/apogee_rainbow_beads.fcs",
-                                    },
-                                    {
-                                        "title": "Mixed reference beads",
-                                        "download": "summer_school/apogee_mixed_reference_beads.fcs",
-                                    },
-                                    {
-                                        "title": "Mystery beads",
-                                        "download": "summer_school/apogee_mystery_beads.fcs",
-                                    },
-                                    {
-                                        "title": "Rosetta beads",
-                                        "download": "summer_school/apogee_rosetta_beads_1_min.fcs",
-                                    },
-                                ],
-                            ),
-                            lg=6,
-                        ),
-                        dbc.Col(
-                            self._build_download_card(
-                                title="Northern Lights flow cytometer samples",
-                                subtitle=(
-                                    "Four FCS datasets shared for the Flow Cytometry Summer School at Amsterdam UMC, "
-                                    "acquired on a Northern Lights instrument."
-                                ),
-                                color_name=styling.get_workflow_section_color(2),
-                                items=[
-                                    {
-                                        "title": "Rainbow beads",
-                                        "download": "summer_school/northern_lights_rainbow_beads.fcs",
-                                    },
-                                    {
-                                        "title": "Mixed reference beads",
-                                        "download": "summer_school/northern_lights_mixed_reference_beads.fcs",
-                                    },
-                                    {
-                                        "title": "Mystery beads",
-                                        "download": "summer_school/northern_lights_mystery_beads.fcs",
-                                    },
-                                    {
-                                        "title": "Rosetta beads",
-                                        "download": "summer_school/northern_lights_rosetta_beads_2_min.fcs",
-                                    },
-                                ],
-                            ),
-                            lg=6,
-                        ),
-                    ],
-                    className="g-3",
-                ),
+        """List the summer school recordings by instrument and bead standard."""
+        sections = [dbc.Alert(
+            "The Flow Cytometry Summer School is held each summer at Amsterdam UMC. "
+            "These recordings support hands-on practice with bead standards and calibration.",
+            color="light", className="mt-3",
+        )]
+        for instrument, prefix, duration, color in (
+            ("Apogee", "apogee", "1_min", "green"),
+            ("Northern Lights", "northern_lights", "2_min", "cyan"),
+        ):
+            cards = [
+                self._build_download_card(
+                    title=title, download=f"summer_school/{prefix}_{suffix}.fcs", color_name=color,
+                )
+                for title, suffix in (
+                    ("Rainbow beads", "rainbow_beads"),
+                    ("Mixed reference beads", "mixed_reference_beads"),
+                    ("Mystery beads", "mystery_beads"),
+                    ("Rosetta beads", f"rosetta_beads_{duration}"),
+                )
             ]
-        )
+            sections.append(self._build_download_grid(cards=cards, heading=instrument))
+        return html.Div(sections)
+
+    def _build_download_grid(self, *, cards: list, heading: str | None = None) -> html.Div:
+        """Arrange recording cards in a responsive grid under an optional instrument heading."""
+        return html.Div([
+            html.H3(heading, className="sample-download-heading") if heading else None,
+            html.Div(cards, className="sample-download-grid"),
+        ], className="sample-download-section")
 
     def _build_download_card(
-        self,
-        *,
-        title: str,
-        subtitle: str,
-        color_name: str,
-        items: list[dict[str, str]],
+        self, *, title: str, download: str, color_name: str,
     ) -> dbc.Card:
-        if len(items) == 1:
-            item = items[0]
-            return dbc.Card(
-                dbc.CardBody(
-                    [
-                        self._build_download_item(
-                            title=title,
-                            download=item["download"],
-                            color_name=color_name,
-                            bordered=False,
-                            show_detectors=True,
-                        ),
-                    ],
-                    style={"padding": "10px 12px"},
-                ),
-                style=ui_forms.build_workflow_subpanel_card_style(
-                    color_name=color_name,
-                    style_overrides={"background": styling.build_rgba(color_name, 0.04), "height": "100%"},
-                ),
-            )
-        return dbc.Card(
-            [
-                dbc.CardHeader(
-                    [
-                        html.Div(
-                            title,
-                            style={
-                                "fontWeight": "750",
-                                "fontSize": "1.02rem",
-                            },
-                        ),
-                        html.Div(
-                            subtitle,
-                            style=ui_forms.build_workflow_section_subtitle_style(),
-                        ),
-                    ],
-                    style=ui_forms.build_workflow_subpanel_header_style(
-                        color_name=color_name,
-                    ),
-                ),
-                dbc.CardBody(
-                    [
-                        self._build_download_item(
-                            title=item["title"],
-                            download=item["download"],
-                            color_name=color_name,
-                        )
-                        for item in items
-                    ],
-                    style={
-                        "display": "flex",
-                        "flexDirection": "column",
-                        "gap": "12px",
-                        "padding": "16px",
-                    },
-                ),
-            ],
-            style=ui_forms.build_workflow_subpanel_card_style(
-                color_name=color_name,
-                style_overrides={
-                    "height": "100%",
-                },
-            ),
-        )
-
-    def _build_download_item(
-        self,
-        *,
-        title: str,
-        download: str,
-        color_name: str,
-        bordered: bool = True,
-        show_detectors: bool = False,
-    ) -> html.Div:
-        """Build a download link with the file size and optional detector names."""
+        """Render one recording with its size, detector tooltip, and download link."""
         metadata = SAMPLE_FILE_METADATA[download]
+        detector_button_id = "sample-detectors-" + sha256(download.encode()).hexdigest()
         asset_path = f"sample-files/{download}"
         href = (
             dash.get_asset_url(asset_path)
             if (SAMPLE_FILES_DIRECTORY / download).is_file()
             else f"{SAMPLE_FILES_BASE_URL}/{quote(download)}"
         )
-        return html.Div(
-            [
-                html.Div(
-                    [
-                        html.Div(
-                            title,
-                            style={
-                                "fontWeight": "700",
-                                "marginBottom": "2px",
-                            },
+        return dbc.Card(
+            dbc.CardBody([
+                html.Div([
+                    html.Div(title, className="sample-download-title"),
+                    html.Div([
+                        html.Span(format_upload_size(metadata["size_bytes"])),
+                        html.Button("Detectors", id=detector_button_id, type="button", className="sample-detector-trigger"),
+                        dbc.Tooltip(
+                            html.Ul([html.Li(name) for name in metadata["detectors"]], className="sample-detector-list"),
+                            target=detector_button_id, placement="auto", trigger="hover focus",
+                            autohide=False, class_name="sample-detector-tooltip",
                         ),
-                        html.Div(format_upload_size(metadata["size_bytes"]), className="small text-body-secondary"),
-                        html.Div(
-                            ", ".join(metadata["detectors"]),
-                            className="small text-body-secondary",
-                            style={"overflowWrap": "anywhere"},
-                        ) if show_detectors else None,
-                    ],
-                    style={
-                        "flex": "1 1 auto",
-                        "minWidth": "0",
-                    },
-                ),
+                    ], className="sample-download-meta small text-body-secondary"),
+                ], className="sample-download-details"),
                 html.A(
-                    dbc.Button(
-                        "Download",
-                        color="primary",
-                        outline=True,
-                        size="sm",
-                    ),
-                    href=href,
-                    download=PurePosixPath(download).name,
-                    style={
-                        "textDecoration": "none",
-                    },
+                    "Download", href=href, download=PurePosixPath(download).name,
+                    className="btn btn-outline-primary btn-sm", **{"aria-label": f"Download {PurePosixPath(download).name}"},
                 ),
-            ],
-            style={
-                "display": "flex",
-                "alignItems": "center",
-                "justifyContent": "space-between",
-                "gap": "12px",
-                **({
-                    "padding": "11px 12px",
-                    "border": f"1px solid {styling.build_rgba(color_name, 0.22)}",
-                    "borderRadius": "10px",
-                    "background": styling.build_rgba(color_name, 0.04),
-                } if bordered else {}),
-            },
+            ], className="sample-download-body"),
+            style=ui_forms.build_workflow_subpanel_card_style(
+                color_name=color_name, style_overrides={"background": styling.build_rgba(color_name, 0.12)},
+            ),
         )
 
 
