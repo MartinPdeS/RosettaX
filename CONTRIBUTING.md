@@ -97,3 +97,20 @@ full checkout. The tool aligns configured metadata, commits, and creates an
 annotated tag; it never pushes. Existing Makefile publishing shortcuts retain
 their push behavior. Fetch remote tags first. With no release tags, `next` uses
 the explicit project version as its starting point.
+
+## Fluorescence recording validation
+
+Run the complete MESF comparison or check one fluorescence recording from the source checkout.
+
+```bash
+python tools/scan_fcs.py check-all --workflow fluorescence --markdown FLUORESCENCE_VALIDATION.md
+python tools/scan_fcs.py check --workflow fluorescence "RosettaX/assets/sample-files/fluorescence/BD Canto_FITC_MESF_01.fcs"
+python -m pytest integration_tests/fluorescence_fcs_test.py -o addopts=''
+```
+
+The CLI returns a nonzero status if any channel fails the workbook comparison or requires review.
+The integration tests also track observed Automatic 1D output, including known discrepancies.
+When adding a recording, include its SHA-256 and each detector's independent Data-sheet
+reference in `integration_tests/fixtures/fluorescence/mesf.json`. Record the workbook row,
+visible populations, and any stated exclusions. Review changes to the measured regression
+baseline separately from changes to the workbook reference.

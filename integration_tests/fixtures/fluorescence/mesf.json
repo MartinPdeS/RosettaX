@@ -1,0 +1,577 @@
+{
+  "Apogee_APC_MESF_01.fcs": {
+    "sha256": "88c17a11e0bb81e15213221783ff18f2a106f413cacf362d87c4a7c04f94eba7",
+    "instrument": "Apogee A-60",
+    "bead_kit": "Dried 2-um APC Quantitation beads",
+    "scatter": "405SALS(Peak)",
+    "channels": {
+      "638DRed(Peak)": {
+        "workbook_row": 2,
+        "mesf": [
+          979,
+          7174,
+          17642,
+          42742
+        ],
+        "slope": 0.8603,
+        "intercept": 2.1041,
+        "r_squared": 0.9985
+      }
+    }
+  },
+  "Apogee_APC_MESF_02.fcs": {
+    "sha256": "1093c26314326a8093090ca421db238699c58ecf88219d38aeb618a7ef884ce2",
+    "instrument": "Apogee A-60",
+    "bead_kit": "Dried 2-um APC Quantitation beads",
+    "scatter": "405SALS(Peak)",
+    "channels": {
+      "638DRed(Peak)": {
+        "workbook_row": 3,
+        "mesf": [
+          979,
+          7174,
+          17642,
+          42742
+        ],
+        "slope": 0.7523,
+        "intercept": 2.5355,
+        "r_squared": 0.9732
+      }
+    }
+  },
+  "Apogee_BV421_MESF_01.fcs": {
+    "sha256": "cc394cb1dc7ce57f06346389f7967979bcba9802d3effcd0567313b07d0ddb6f",
+    "instrument": "Apogee A-60",
+    "bead_kit": "Dried 2-um BV421 Quantitation beads",
+    "scatter": "405SALS(Peak)",
+    "channels": {
+      "405Blu(Peak)": {
+        "workbook_row": 4,
+        "mesf": [
+          283,
+          1473,
+          3361,
+          9005,
+          28631
+        ],
+        "slope": 0.8365,
+        "intercept": 2.0136,
+        "r_squared": 0.9921
+      }
+    }
+  },
+  "Apogee_FITC_MESF_01.fcs": {
+    "sha256": "451f048a8b4730b76c6d60b9d8c81ce3fa71fc7b8467f992ec40b38d5c76c8bb",
+    "instrument": "Apogee A-60",
+    "bead_kit": "Dried 2-um FITC Quantitation beads",
+    "scatter": "405SALS(Peak)",
+    "channels": {
+      "488Grn(Peak)": {
+        "workbook_row": 5,
+        "mesf": [
+          1016,
+          10493,
+          24937,
+          159978
+        ],
+        "slope": 0.6205,
+        "intercept": 2.9111,
+        "r_squared": 0.9994,
+        "note": "Remove the first peak for better R^2. Otherwise the R^2 will be 0,9486",
+        "exclude_first_from_fit": true
+      }
+    }
+  },
+  "Apogee_FITC_MESF_02.fcs": {
+    "sha256": "b9205efd61fe2cd295b0b2e99c1cf61f3e21e6a19f978cad4745fa8c8930f1b3",
+    "instrument": "Apogee A-60",
+    "bead_kit": "Dried 2-um FITC Quantitation beads",
+    "scatter": "405SALS(Peak)",
+    "channels": {
+      "488Grn(Peak)": {
+        "workbook_row": 6,
+        "mesf": [
+          1016,
+          10493,
+          24937,
+          159978
+        ],
+        "slope": 0.6268,
+        "intercept": 2.7236,
+        "r_squared": 0.9991,
+        "note": "Remove the first peak for better R^2. Otherwise the R^2 will be 0,9496",
+        "exclude_first_from_fit": true
+      }
+    }
+  },
+  "Apogee_PE_MESF_01.fcs": {
+    "sha256": "9da9b31222b0d81b9c669406094d274f2103ebc62d74c60f8937fca3880b8846",
+    "instrument": "Apogee A-60",
+    "bead_kit": "Dried 2-um PE Quantitation beads",
+    "scatter": "405SALS(Peak)",
+    "channels": {
+      "488Org(Peak)": {
+        "workbook_row": 7,
+        "mesf": [
+          146,
+          473,
+          1137
+        ],
+        "slope": 0.7801,
+        "intercept": 2.2431,
+        "r_squared": 0.992
+      }
+    }
+  },
+  "Apogee_PE_MESF_02.fcs": {
+    "sha256": "4fbb14fb43dc9cb907428c1e14b6a1c61e55eeb52a851798105f7b372845129a",
+    "instrument": "Apogee A-60",
+    "bead_kit": "Dried 2-um PE Quantitation beads",
+    "scatter": "405SALS(Peak)",
+    "channels": {
+      "488Org(Peak)": {
+        "workbook_row": 8,
+        "mesf": [
+          146,
+          473,
+          1137
+        ],
+        "slope": 0.74,
+        "intercept": 2.113,
+        "r_squared": 0.9794
+      }
+    }
+  },
+  "Apogee_PE_MESF_03.fcs": {
+    "sha256": "3f5e49842d1a8d4996fb216871ae3f00a523d1b5e97f07a881bbd064f3cbfe35",
+    "instrument": "Apogee A-60",
+    "bead_kit": "Dried 2-um PE Quantitation beads",
+    "scatter": "405SALS(Peak)",
+    "channels": {
+      "488Org(Peak)": {
+        "workbook_row": 9,
+        "mesf": [
+          146,
+          473,
+          1137
+        ],
+        "slope": 0.7743,
+        "intercept": 2.0802,
+        "r_squared": 0.9863
+      }
+    }
+  },
+  "Apogee_Rainbow_AQ04_0.fcs": {
+    "sha256": "51b741e5469f6c1f6c5a12ded13e56c27179901ddf43a31a4bab59692eff1bd4",
+    "instrument": "Apogee A-60",
+    "bead_kit": "Sphero Rainbow Calibration Particles, 8 peaks, 3-3.4 um",
+    "scatter": "405SALS(Peak)",
+    "channels": {
+      "638DRed(Peak)": {
+        "workbook_row": 10,
+        "mesf": [
+          1084,
+          4068,
+          15785,
+          51397,
+          166228
+        ],
+        "slope": 0.8458,
+        "intercept": 2.0274,
+        "r_squared": 1.0
+      },
+      "488Grn(Peak)": {
+        "workbook_row": 11,
+        "mesf": [
+          3689,
+          10216,
+          32597,
+          108310,
+          342121
+        ],
+        "slope": 1.0231,
+        "intercept": 0.4789,
+        "r_squared": 0.9718
+      },
+      "488Org(Peak)": {
+        "workbook_row": 12,
+        "mesf": [
+          336,
+          1332,
+          5099,
+          19196,
+          71772
+        ],
+        "slope": 0.8086,
+        "intercept": 1.914,
+        "r_squared": 1.0
+      }
+    }
+  },
+  "Apogee_Rainbow_EAP01.fcs": {
+    "sha256": "0bfca1397f1e985334d9ccc23b38c1cc895fa2138c6b2f1498262f10dd23a6e4",
+    "instrument": "Apogee A-60",
+    "bead_kit": "Sphero Rainbow Calibration Particles, 8 peaks, 3-3.4 um",
+    "scatter": "405SALS(Peak)",
+    "channels": {
+      "638DRed(Peak)": {
+        "workbook_row": 13,
+        "mesf": [
+          496,
+          2194,
+          9202,
+          44608,
+          188959,
+          294935
+        ],
+        "slope": 0.7693,
+        "intercept": 2.4057,
+        "r_squared": 0.9999
+      },
+      "488Grn(Peak)": {
+        "workbook_row": 14,
+        "mesf": [
+          4308,
+          8987,
+          23186,
+          82695,
+          273842,
+          676000
+        ],
+        "slope": 0.8525,
+        "intercept": 1.2636,
+        "r_squared": 0.9926
+      },
+      "488Org(Peak)": {
+        "workbook_row": 15,
+        "mesf": [
+          305,
+          1133,
+          3986,
+          17823,
+          73735,
+          264759
+        ],
+        "slope": 0.7919,
+        "intercept": 2.0732,
+        "r_squared": 1.0
+      }
+    }
+  },
+  "Cytek_APC MESF_01.fcs": {
+    "sha256": "8a65e5ace115a971c9edf0dc5253d639e02a0fe377393b59a7582503cb4cc22c",
+    "instrument": "Northern Lights, Cytek",
+    "bead_kit": "Dried 2-um APC Quantitation beads",
+    "scatter": "FSC-A",
+    "channels": {
+      "R1-H": {
+        "workbook_row": 16,
+        "mesf": [
+          1934,
+          8088,
+          27342
+        ],
+        "slope": 0.822,
+        "intercept": 2.0139,
+        "r_squared": 0.9944
+      }
+    }
+  },
+  "Cytek_FITC MESF_01.fcs": {
+    "sha256": "dcd1fa4a7213d8a34b1c7ab127ba961d62dc9fbdc4fc3e5b12078bc8ef626f5a",
+    "instrument": "Northern Lights, Cytek",
+    "bead_kit": "Dried 2-um FITC Quantitation beads",
+    "scatter": "FSC-A",
+    "channels": {
+      "B2-H": {
+        "workbook_row": 17,
+        "mesf": [
+          1016,
+          10493,
+          24937,
+          159978
+        ],
+        "slope": 0.8865,
+        "intercept": 1.1239,
+        "r_squared": 0.9977,
+        "note": "Remove the first peak for better R^2. Otherwise the R^2 will be 0,9542",
+        "exclude_first_from_fit": true
+      }
+    }
+  },
+  "Cytek_PE MESF_01.fcs": {
+    "sha256": "2244648e458beeab1c5014ee298376ddd1a0856e9226eebd57f4f3acd4adce34",
+    "instrument": "Northern Lights, Cytek",
+    "bead_kit": "Dried 2-um PE Quantitation beads",
+    "scatter": "FSC-A",
+    "channels": {
+      "B4-H": {
+        "workbook_row": 18,
+        "mesf": [
+          146,
+          473,
+          1137
+        ],
+        "slope": 0.7851,
+        "intercept": 1.9592,
+        "r_squared": 0.9926
+      }
+    }
+  },
+  "Cytek_AF647 MESF_01.fcs": {
+    "sha256": "3d4bd7c0ff548327d6167c75a2bfa2858a7214f5817cbf4f1f36eaa1a4f8a006",
+    "instrument": "Northern Lights, Cytek",
+    "bead_kit": "Quantum Alexa Fluor 647 MESF 7 um",
+    "scatter": "FSC-A",
+    "channels": {
+      "R2-H": {
+        "workbook_row": 19,
+        "mesf": [
+          4640,
+          51181,
+          184450,
+          376895
+        ],
+        "slope": 1.2497,
+        "intercept": -0.0093,
+        "r_squared": 0.9989,
+        "note": "Only peak 1-3 are visible",
+        "visible_peak_count": 3
+      }
+    }
+  },
+  "Cytek_Rainbow_AQ04.fcs": {
+    "sha256": "18bcf3e0465a97c013b12da6caf694fb5e8f0c4bbf95d711a6931a8ff21346b9",
+    "instrument": "Northern Lights, Cytek",
+    "bead_kit": "Sphero Rainbow Calibration Particles, 8 peaks, 3-3.4 um",
+    "scatter": "FSC-A",
+    "channels": {
+      "R1-H": {
+        "workbook_row": 20,
+        "mesf": [
+          1266,
+          4265,
+          15590,
+          57027,
+          108185,
+          108185,
+          108185
+        ],
+        "slope": 0.8268,
+        "intercept": 1.9848,
+        "r_squared": 1.0
+      },
+      "B2-H": {
+        "workbook_row": 21,
+        "mesf": [
+          2417,
+          8043,
+          27055,
+          91014,
+          303940,
+          943000,
+          1900000
+        ],
+        "slope": 0.8916,
+        "intercept": 0.9885,
+        "r_squared": 0.9997
+      },
+      "B4-H": {
+        "workbook_row": 22,
+        "mesf": [
+          377,
+          1450,
+          5660,
+          21656,
+          82995,
+          108185,
+          108185
+        ],
+        "slope": 0.7983,
+        "intercept": 1.9075,
+        "r_squared": 1.0
+      },
+      "R2-H": {
+        "workbook_row": 23,
+        "mesf": [
+          802,
+          3453,
+          7597,
+          17614,
+          41476,
+          98577,
+          201352
+        ],
+        "slope": 1.1068,
+        "intercept": 1.0577,
+        "r_squared": 0.9869
+      }
+    }
+  },
+  "Cytek_Rainbow_AR01.fcs": {
+    "sha256": "856692f446dfa163e3fffcd343cc8528430c838b0871dc15436f2639e3a57071",
+    "instrument": "Northern Lights, Cytek",
+    "bead_kit": "Sphero Rainbow Calibration Particles, 8 peaks, 3-3.4 um",
+    "scatter": "FSC-A",
+    "channels": {
+      "R1-H": {
+        "workbook_row": 24,
+        "mesf": [
+          1266,
+          4265,
+          15590,
+          57027,
+          108185,
+          108185,
+          108185
+        ],
+        "slope": 0.826,
+        "intercept": 1.998,
+        "r_squared": 1.0
+      },
+      "B2-H": {
+        "workbook_row": 25,
+        "mesf": [
+          2417,
+          8043,
+          27055,
+          91014,
+          303940,
+          943000,
+          1900000
+        ],
+        "slope": 0.8794,
+        "intercept": 0.805,
+        "r_squared": 0.9991
+      },
+      "B4-H": {
+        "workbook_row": 26,
+        "mesf": [
+          377,
+          1450,
+          5660,
+          21656,
+          82995,
+          108185,
+          108185
+        ],
+        "slope": 0.7991,
+        "intercept": 1.7401,
+        "r_squared": 1.0
+      }
+    }
+  },
+  "Cytek_Rainbow beads_EAP01.fcs": {
+    "sha256": "4a195d2e4bf348d1ff5cb60b86336912b6dcae258f3084b9ccbf94cd106f7b72",
+    "instrument": "Northern Lights, Cytek",
+    "bead_kit": "Sphero Rainbow Calibration Particles, 8 peaks, 3-3.4 um",
+    "scatter": "FSC-A",
+    "channels": {
+      "R1-H": {
+        "workbook_row": 27,
+        "mesf": [
+          388,
+          1284,
+          4751,
+          23265,
+          109043,
+          412000
+        ],
+        "slope": 0.6839,
+        "intercept": 2.9304,
+        "r_squared": 0.9957
+      },
+      "B2-H": {
+        "workbook_row": 28,
+        "mesf": [
+          1594,
+          3548,
+          9241,
+          31658,
+          106110,
+          360889,
+          913000
+        ],
+        "slope": 0.9105,
+        "intercept": 1.0599,
+        "r_squared": 0.9993
+      },
+      "B4-H": {
+        "workbook_row": 29,
+        "mesf": [
+          322,
+          1160,
+          4061,
+          17838,
+          74716,
+          306170,
+          667000
+        ],
+        "slope": 0.7133,
+        "intercept": 2.0942,
+        "r_squared": 0.9967
+      }
+    }
+  },
+  "BD Canto_APC_MESF_01.fcs": {
+    "sha256": "b304eb810256dede987ac8f7a44417704d2be84466f3ca28d7e8bfeeb147ee6b",
+    "instrument": "BD FACS Canto",
+    "bead_kit": "Quantum APC MESF 7 um",
+    "scatter": "SSC-A",
+    "channels": {
+      "APC-A": {
+        "workbook_row": 30,
+        "mesf": [
+          21008,
+          172008,
+          691111,
+          1969391
+        ],
+        "slope": 0.9677,
+        "intercept": -2.2488,
+        "r_squared": 0.9946
+      }
+    }
+  },
+  "BD Canto_FITC_MESF_01.fcs": {
+    "sha256": "cf6d91eb14850173c3f193b54e063903a0a8aafb45fa5cf48c47da2bf4d2e09d",
+    "instrument": "BD FACS Canto",
+    "bead_kit": "Quantum FITC-5 MESF 7 um",
+    "scatter": "SSC-A",
+    "channels": {
+      "FITC-A": {
+        "workbook_row": 31,
+        "mesf": [
+          4384,
+          16607,
+          80503,
+          381826,
+          942917
+        ],
+        "slope": 0.8492,
+        "intercept": -0.2538,
+        "r_squared": 0.9988
+      }
+    }
+  },
+  "BD Canto_PE_MESF_01.fcs": {
+    "sha256": "df26c92da9a0092727e687ca44bdece7ac6b829530a266ecfafc987dcae7c235",
+    "instrument": "BD FACS Canto",
+    "bead_kit": "Sphero PE calibration kit",
+    "scatter": "SSC-A",
+    "channels": {
+      "PE-A": {
+        "workbook_row": 32,
+        "mesf": [
+          2716,
+          8303,
+          24590,
+          75590
+        ],
+        "slope": 1.0348,
+        "intercept": -0.0434,
+        "r_squared": 0.999
+      }
+    }
+  }
+}

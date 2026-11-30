@@ -26,6 +26,7 @@
 !README.rst
 !/readme.yml
 !/VALIDATION.md
+!/FLUORESCENCE_VALIDATION.md
 !AGENTS.md
 !notebook.ipynb
 !CMakeLists.txt
