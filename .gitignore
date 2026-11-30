@@ -64,3 +64,5 @@ docs/manuscript/softwareX/*.log
 docs/manuscript/softwareX/*.out
 docs/manuscript/softwareX/*.pdf
 docs/manuscript/softwareX/*.spl
+
+/docs/source/_generated/validation/

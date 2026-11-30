@@ -83,3 +83,5 @@ The scattering payload preserves both the fit and the modeled standard context:
 That payload is what allows RosettaX to apply a scatter calibration later by
 first converting measured peak to estimated coupling and then converting that
 coupling onto a target Mie relation.
+
+See :ref:`scattering-validation-results` for the measured peak counts and calibration fits.

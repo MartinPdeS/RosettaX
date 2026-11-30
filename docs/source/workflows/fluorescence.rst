@@ -77,3 +77,5 @@ apply workflow:
 
 In practice, this means the saved JSON preserves both the calibration equation
 and the table of bead-reference pairs that justified it.
+
+See :ref:`fluorescence-validation-results` for the measured peak counts and calibration fits.
