@@ -7,7 +7,7 @@ from decimal import Decimal
 from typing import Any
 
 
-def build_rosetta_result_panel(*, status: str = "", peak_lines_payload: Any = None) -> html.Section:
+def build_rosetta_result_panel(*, status: str = "", peak_lines_payload: Any = None) -> html.Details:
     """Show the current Rosetta outcome and the status of the calibration table.
 
     Parameters
@@ -19,8 +19,8 @@ def build_rosetta_result_panel(*, status: str = "", peak_lines_payload: Any = No
 
     Returns
     -------
-    dash.html.Section
-        The ready state or the current detection outcome.
+    dash.html.Details
+        A collapsed disclosure containing the ready state or detection outcome.
     """
     peak_lines_payload = peak_lines_payload if isinstance(peak_lines_payload, dict) else {}
     preview = bool(peak_lines_payload.get("rosetta_settings_preview"))
@@ -94,7 +94,7 @@ def build_rosetta_result_panel(*, status: str = "", peak_lines_payload: Any = No
         peak_lines_payload=peak_lines_payload,
         status=detail_message,
     )
-    return html.Section(
+    panel = html.Section(
         [
             html.Div(
                 [
@@ -109,6 +109,7 @@ def build_rosetta_result_panel(*, status: str = "", peak_lines_payload: Any = No
         className=f"app-diagnostics-inline peak-result peak-result--{tone}",
         **{"aria-label": "Rosetta result"},
     )
+    return html.Details([html.Summary("Rosetta details"), panel], className="peak-result-details")
 
 
 def build_rosetta_debug_panel(*, peak_lines_payload: dict[str, Any], status: str = "") -> html.Details:

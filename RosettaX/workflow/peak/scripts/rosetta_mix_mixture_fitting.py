@@ -202,6 +202,7 @@ def find_mixture_scatter_peaks(
             reasons.append("Center reaches saturation")
         truncated_at_lower_edge = center - 2 * deviation < edges[0]
         truncated_at_upper_edge = center + 2 * deviation > edges[-1]
+        regional_edge = False
         if truncated_at_lower_edge or truncated_at_upper_edge:
             regional_edge = observed_log_bounds is not None and (
                 (truncated_at_lower_edge and edges[0] > observed_log_bounds[0])
@@ -215,6 +216,8 @@ def find_mixture_scatter_peaks(
             "mean": position, "std": position * cv, "cv": cv,
             "r2": None, "count": effective_count, "validated": not reasons,
             "rejection_reasons": reasons, "bootstrap_drift_sigma": float(drift[index]),
+            "lower_range_truncation_only": truncated_at_lower_edge and not truncated_at_upper_edge
+            and not regional_edge and len(reasons) == 1,
             "bootstrap_positions": (10 ** bootstrap_means[index]).tolist(),
         })
     all_peaks.sort(key=lambda peak: peak["mean"])

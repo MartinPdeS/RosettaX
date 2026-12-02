@@ -159,9 +159,7 @@ def detect_detector_preset_from_uploaded_fcs(
     """
     Detect one detector preset from uploaded FCS metadata and the selected peak detector.
 
-    Detection requires the currently selected peak detector channel. Preset
-    aliases from the detector catalog are scored first, then the remaining
-    preset metadata heuristic runs.
+    Both entry points resolve presets against the same catalog model.
     """
     uploaded_fcs_path_string = clean_optional_string(
         uploaded_fcs_path,
@@ -300,64 +298,42 @@ def infer_detector_preset_from_metadata(
     instrument_catalog_key: str | None = None,
 ) -> str | None:
     """
-    Heuristically infer one detector preset from the instrument name and selected channel.
+    Resolve the catalog model and select its unique channel-compatible preset.
     """
-    instrument_name = extract_instrument_name_from_metadata(
-        metadata=metadata,
-    )
-    selected_instrument = None
-    if instrument_catalog_key is not None:
-        selected_instrument = load_instrument_catalog()["instruments"].get(instrument_catalog_key)
-        if not selected_instrument:
-            return None
-        aliases = selected_instrument.get("instrument_aliases", [])
-        instrument_name = aliases[0] if aliases else selected_instrument.get("model", "")
-    selected_detector_channel_string = clean_optional_string(
-        selected_detector_channel,
-    )
-
-    if not instrument_name or not selected_detector_channel_string:
+    selected_detector_channel_string = clean_optional_string(selected_detector_channel)
+    if not selected_detector_channel_string:
         return None
 
-    instrument = selected_instrument or match_recording_instrument(
-        instrument_name=instrument_name,
-        channel_names=[selected_detector_channel_string, *(metadata.column_names if metadata else [])],
-    )
-    if instrument and "sals" in instrument.get("detectors", {}):
+    if instrument_catalog_key is None:
+        instrument = match_recording_instrument(
+            instrument_name=extract_instrument_name_from_metadata(metadata=metadata),
+            channel_names=[selected_detector_channel_string, *(metadata.column_names if metadata else [])],
+        )
+    else:
+        instrument = load_instrument_catalog()["instruments"].get(instrument_catalog_key)
+    if not instrument:
+        return None
+
+    if "sals" in instrument.get("detectors", {}):
         region = scatter_region(channel_name=selected_detector_channel_string)
         return instrument["detectors"].get(region, {}).get("preset_name")
 
-    best_preset_name: str | None = None
-    best_score = 0
-
+    model = instrument["model"]
+    model_token = normalize_lookup_token(model)
+    model_presets = []
+    aliased_presets = []
     for preset in _DETECTOR_PRESET_LOADER.load_presets().values():
-        if selected_instrument is not None and (
-            preset.get("instrument") != selected_instrument.get("model")
-            or preset.get("manufacturer") != selected_instrument.get("manufacturer")
-        ):
+        if preset.get("manufacturer") != instrument.get("manufacturer"):
             continue
-        preset_score = score_detector_preset_match(
-            instrument_name=instrument_name,
-            preset=preset,
-            selected_detector_channel=selected_detector_channel_string,
-        )
-
-        if preset_score <= best_score:
+        if not preset_matches_selected_detector_channel(preset=preset, selected_detector_channel=selected_detector_channel_string):
             continue
+        if preset.get("instrument") == model:
+            model_presets.append(preset["name"])
+        elif any(normalize_lookup_token(alias) == model_token for alias in _iter_detector_preset_aliases(preset)):
+            aliased_presets.append(preset["name"])
 
-        best_score = preset_score
-        best_preset_name = clean_optional_string(
-            preset.get("name"),
-        )
-
-    logger.debug(
-        "Heuristic detector preset inference instrument_name=%r best_preset_name=%r best_score=%r",
-        instrument_name,
-        best_preset_name,
-        best_score,
-    )
-
-    return best_preset_name
+    candidates = model_presets or aliased_presets
+    return candidates[0] if len(candidates) == 1 else None
 
 
 def score_detector_preset_match(

@@ -91,7 +91,7 @@
           }
         ]
       },
-      "status_contains": "Warning: No sizes assigned: Found 1 validated scatter peaks between the 140 nm and 380 nm markers. Expected 3 (147, 203, 296 nm), so this region was left unsized. Found 1 validated scatter peaks below the 140 nm marker. Expected 3 (125, 100, 70 nm), so this region was left unsized. Found 0 validated scatter peaks above the 380 nm marker. Expected 4 (400, 600, 799, 994 nm), so this region was left unsized.",
+      "status_contains": "Warning: No sizes assigned: Found 1 validated scatter peaks between the 140 nm and 380 nm markers. Expected 3 (147, 203, 296 nm), so this region was left unsized. Found 0 validated scatter peaks above the 380 nm marker. Expected 4 (400, 600, 799, 994 nm), so this region was left unsized.",
       "expected_sizing": {
         "state": "unresolved",
         "needs_confirmation": false
