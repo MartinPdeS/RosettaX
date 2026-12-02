@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Pages API &#8212; RosettaX 0.16.0 documentation</title>
+    <title>Pages API &#8212; RosettaX 0.16.2 documentation</title>
   
   
   
@@ -45,7 +45,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=ff8529b6"></script>
+    <script src="../_static/documentation_options.js?v=7674c73b"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/sg-tags.js?v=d80f6fa4"></script>
@@ -54,7 +54,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.24.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/RosettaX/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.16.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.16.2';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -67,7 +67,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.16.0" />
+  <meta name="docsearch:version" content="0.16.2" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -137,8 +137,8 @@
     
     
     
-    <img src="../_static/logo.svg" class="logo__image only-dark" alt="RosettaX 0.16.0 documentation - Home"/>
-    <img src="../_static/logo.svg" class="logo__image only-light pst-js-only" alt="RosettaX 0.16.0 documentation - Home"/>
+    <img src="../_static/logo.svg" class="logo__image only-dark" alt="RosettaX 0.16.2 documentation - Home"/>
+    <img src="../_static/logo.svg" class="logo__image only-light pst-js-only" alt="RosettaX 0.16.2 documentation - Home"/>
   
   
 </a></div>
@@ -168,6 +168,13 @@
 
 
 <li class="nav-item ">
+  <a class="nav-link nav-internal" href="../validation.html">
+    Validation
+  </a>
+</li>
+
+
+<li class="nav-item ">
   <a class="nav-link nav-internal" href="../theory.html">
     Theory
   </a>
@@ -180,20 +187,30 @@
   </a>
 </li>
 
-
-<li class="nav-item ">
-  <a class="nav-link nav-internal" href="../resources.html">
+            <li class="nav-item dropdown">
+                <button class="btn dropdown-toggle nav-item" type="button"
+                data-bs-toggle="dropdown" aria-expanded="false"
+                aria-controls="pst-nav-more-links">
+                    More
+                </button>
+                <ul id="pst-nav-more-links" class="dropdown-menu">
+                    
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../resources.html">
     Resources
   </a>
 </li>
 
 
-<li class="nav-item ">
-  <a class="nav-link nav-internal" href="../privacy.html">
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../privacy.html">
     Privacy policy
   </a>
 </li>
 
+                </ul>
+            </li>
+            
   </ul>
 </nav></div>
       
@@ -341,6 +358,13 @@
 <li class="nav-item ">
   <a class="nav-link nav-internal" href="../interface.html">
     Guide
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../validation.html">
+    Validation
   </a>
 </li>
 
@@ -1627,17 +1651,6 @@ monotone curve used for inversion in green.</p>
 </dd></dl>
 
 <dl class="py function">
-<dt class="sig sig-object py" id="RosettaX.pages.p04_calibrate.sections.s03_file_picker.services.build_upload_prompt_text">
-<span class="sig-name descname"><span class="pre">build_upload_prompt_text</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/RosettaX/pages/p04_calibrate/sections/s03_file_picker/services.html#build_upload_prompt_text"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#RosettaX.pages.p04_calibrate.sections.s03_file_picker.services.build_upload_prompt_text" title="Link to this definition">#</a></dt>
-<dd><p>Build the default FCS upload prompt text.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p>str</p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py function">
 <dt class="sig sig-object py" id="RosettaX.pages.p04_calibrate.sections.s03_file_picker.services.check_saved_files_consistency">
 <span class="sig-name descname"><span class="pre">check_saved_files_consistency</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">saved_paths</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/RosettaX/pages/p04_calibrate/sections/s03_file_picker/services.html#check_saved_files_consistency"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#RosettaX.pages.p04_calibrate.sections.s03_file_picker.services.check_saved_files_consistency" title="Link to this definition">#</a></dt>
 <dd><p>Check uploaded FCS files for consistency.</p>
@@ -2054,7 +2067,6 @@ integration.</p>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#RosettaX.pages.p04_calibrate.sections.s03_file_picker.services.build_preview_histogram_payload"><code class="docutils literal notranslate"><span class="pre">build_preview_histogram_payload()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#RosettaX.pages.p04_calibrate.sections.s03_file_picker.services.build_success_alert_payload"><code class="docutils literal notranslate"><span class="pre">build_success_alert_payload()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#RosettaX.pages.p04_calibrate.sections.s03_file_picker.services.build_upload_directory"><code class="docutils literal notranslate"><span class="pre">build_upload_directory()</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#RosettaX.pages.p04_calibrate.sections.s03_file_picker.services.build_upload_prompt_text"><code class="docutils literal notranslate"><span class="pre">build_upload_prompt_text()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#RosettaX.pages.p04_calibrate.sections.s03_file_picker.services.check_saved_files_consistency"><code class="docutils literal notranslate"><span class="pre">check_saved_files_consistency()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#RosettaX.pages.p04_calibrate.sections.s03_file_picker.services.resolve_preview_control_defaults"><code class="docutils literal notranslate"><span class="pre">resolve_preview_control_defaults()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#RosettaX.pages.p04_calibrate.sections.s03_file_picker.services.resolve_selected_preview_path"><code class="docutils literal notranslate"><span class="pre">resolve_selected_preview_path()</span></code></a></li>
@@ -2079,7 +2091,7 @@ integration.</p>
 
   
   <div class="tocsection editthispage">
-    <a href="https://github.com/MartinPdeS/RosettaX/edit/v0.16.0/docs/source/api/pages.rst">
+    <a href="https://github.com/MartinPdeS/RosettaX/edit/v0.16.2/docs/source/api/pages.rst">
       <i class="fa-solid fa-pencil"></i>
       
       

@@ -6,7 +6,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>RosettaX.pages.p04_calibrate.sections.s03_file_picker.services &#8212; RosettaX 0.16.0 documentation</title>
+    <title>RosettaX.pages.p04_calibrate.sections.s03_file_picker.services &#8212; RosettaX 0.16.2 documentation</title>
   
   
   
@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../../../../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../../../../_static/documentation_options.js?v=ff8529b6"></script>
+    <script src="../../../../../../_static/documentation_options.js?v=7674c73b"></script>
     <script src="../../../../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../../../_static/sg-tags.js?v=d80f6fa4"></script>
@@ -53,7 +53,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.24.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/RosettaX/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.16.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.16.2';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -64,7 +64,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.16.0" />
+  <meta name="docsearch:version" content="0.16.2" />
   
     
     <script src="../../../../../../_static/searchtools.js"></script>
@@ -134,8 +134,8 @@
     
     
     
-    <img src="../../../../../../_static/logo.svg" class="logo__image only-dark" alt="RosettaX 0.16.0 documentation - Home"/>
-    <img src="../../../../../../_static/logo.svg" class="logo__image only-light pst-js-only" alt="RosettaX 0.16.0 documentation - Home"/>
+    <img src="../../../../../../_static/logo.svg" class="logo__image only-dark" alt="RosettaX 0.16.2 documentation - Home"/>
+    <img src="../../../../../../_static/logo.svg" class="logo__image only-light pst-js-only" alt="RosettaX 0.16.2 documentation - Home"/>
   
   
 </a></div>
@@ -165,6 +165,13 @@
 
 
 <li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../../../validation.html">
+    Validation
+  </a>
+</li>
+
+
+<li class="nav-item ">
   <a class="nav-link nav-internal" href="../../../../../../theory.html">
     Theory
   </a>
@@ -177,20 +184,30 @@
   </a>
 </li>
 
-
-<li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../../../../../resources.html">
+            <li class="nav-item dropdown">
+                <button class="btn dropdown-toggle nav-item" type="button"
+                data-bs-toggle="dropdown" aria-expanded="false"
+                aria-controls="pst-nav-more-links">
+                    More
+                </button>
+                <ul id="pst-nav-more-links" class="dropdown-menu">
+                    
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../../../../../resources.html">
     Resources
   </a>
 </li>
 
 
-<li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../../../../../privacy.html">
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../../../../../privacy.html">
     Privacy policy
   </a>
 </li>
 
+                </ul>
+            </li>
+            
   </ul>
 </nav></div>
       
@@ -336,6 +353,13 @@
 <li class="nav-item ">
   <a class="nav-link nav-internal" href="../../../../../../interface.html">
     Guide
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../../../validation.html">
+    Validation
   </a>
 </li>
 
@@ -521,7 +545,6 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">RosettaX.utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">checks</span><span class="p">,</span> <span class="n">plottings</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">RosettaX.utils.reader</span><span class="w"> </span><span class="kn">import</span> <span class="n">FCSFile</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">RosettaX.utils.runtime_config</span><span class="w"> </span><span class="kn">import</span> <span class="n">RuntimeConfig</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">RosettaX.utils.upload_limits</span><span class="w"> </span><span class="kn">import</span> <span class="n">format_upload_size</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">RosettaX.workflow.apply_calibration.fluorescence</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
     <span class="n">apply_legacy_calibration_to_series</span><span class="p">,</span>
 <span class="p">)</span>
@@ -535,16 +558,6 @@
 
 
 <span class="n">_SAVED_UPLOAD_TIMESTAMP</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">r</span><span class="s2">"_\d</span><span class="si">{8}</span><span class="s2">_\d</span><span class="si">{6}</span><span class="s2">_\d</span><span class="si">{6}</span><span class="s2">$"</span><span class="p">)</span>
-
-
-<div class="viewcode-block" id="build_upload_prompt_text">
-<a class="viewcode-back" href="../../../../../../api/pages.html#RosettaX.pages.p04_calibrate.sections.s03_file_picker.services.build_upload_prompt_text">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">build_upload_prompt_text</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Build the default FCS upload prompt text.</span>
-<span class="sd">    """</span>
-    <span class="k">return</span> <span class="sa">f</span><span class="s2">"Upload one or more FCS files. Maximum file size: </span><span class="si">{</span><span class="n">format_upload_size</span><span class="p">()</span><span class="si">}</span><span class="s2">."</span></div>
-
 
 
 <div class="viewcode-block" id="build_upload_directory">
@@ -1091,10 +1104,10 @@
 
     <span class="k">if</span> <span class="n">selected_path</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">message</span> <span class="o">=</span> <span class="s2">"Upload an FCS file to preview its histogram."</span>
-        <span class="k">return</span> <span class="s2">"0"</span><span class="p">,</span> <span class="n">build_empty_preview_figure</span><span class="p">(</span><span class="n">message</span><span class="p">),</span> <span class="n">graph_style</span><span class="p">,</span> <span class="n">message</span>
+        <span class="k">return</span> <span class="s2">"0"</span><span class="p">,</span> <span class="n">build_empty_preview_figure</span><span class="p">(</span><span class="s2">""</span><span class="p">),</span> <span class="p">{</span><span class="o">**</span><span class="n">graph_style</span><span class="p">,</span> <span class="s2">"display"</span><span class="p">:</span> <span class="s2">"none"</span><span class="p">},</span> <span class="n">message</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">channel</span><span class="p">:</span>
-        <span class="n">message</span> <span class="o">=</span> <span class="s2">"Select a calibration-affected channel to preview its histogram."</span>
-        <span class="k">return</span> <span class="s2">"0"</span><span class="p">,</span> <span class="n">build_empty_preview_figure</span><span class="p">(</span><span class="n">message</span><span class="p">),</span> <span class="n">graph_style</span><span class="p">,</span> <span class="n">message</span>
+        <span class="n">message</span> <span class="o">=</span> <span class="s2">"Choose a calibration with a matching channel."</span>
+        <span class="k">return</span> <span class="s2">"0"</span><span class="p">,</span> <span class="n">build_empty_preview_figure</span><span class="p">(</span><span class="s2">""</span><span class="p">),</span> <span class="p">{</span><span class="o">**</span><span class="n">graph_style</span><span class="p">,</span> <span class="s2">"display"</span><span class="p">:</span> <span class="s2">"none"</span><span class="p">},</span> <span class="n">message</span>
 
     <span class="n">use_log_x</span><span class="p">,</span> <span class="n">use_log_y</span> <span class="o">=</span> <span class="n">Scatter2DGraph</span><span class="o">.</span><span class="n">axis_scale_from_toggle_values</span><span class="p">(</span>
         <span class="n">axis_scale_toggle_values</span><span class="p">,</span>
@@ -1114,8 +1127,8 @@
         <span class="p">)</span>
 
         <span class="k">if</span> <span class="n">calibration_summary</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">message</span> <span class="o">=</span> <span class="s2">"Select a calibration file to preview the calibrated channel."</span>
-            <span class="k">return</span> <span class="s2">"0"</span><span class="p">,</span> <span class="n">build_empty_preview_figure</span><span class="p">(</span><span class="n">message</span><span class="p">),</span> <span class="n">graph_style</span><span class="p">,</span> <span class="n">message</span>
+            <span class="n">message</span> <span class="o">=</span> <span class="s2">"Select a calibration for this channel."</span>
+            <span class="k">return</span> <span class="s2">"0"</span><span class="p">,</span> <span class="n">build_empty_preview_figure</span><span class="p">(</span><span class="s2">""</span><span class="p">),</span> <span class="p">{</span><span class="o">**</span><span class="n">graph_style</span><span class="p">,</span> <span class="s2">"display"</span><span class="p">:</span> <span class="s2">"none"</span><span class="p">},</span> <span class="n">message</span>
 
         <span class="n">calibration_payload</span> <span class="o">=</span> <span class="n">calibration_summary</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"calibration_payload"</span><span class="p">,</span> <span class="p">{})</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">calibration_payload</span><span class="p">,</span> <span class="nb">dict</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">calibration_payload</span><span class="p">:</span>
@@ -1220,13 +1233,13 @@
             <span class="n">channel</span><span class="p">,</span>
         <span class="p">)</span>
         <span class="n">message</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"Could not render calibrated preview: </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">exception</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">exception</span><span class="si">}</span><span class="s2">"</span>
-        <span class="k">return</span> <span class="s2">"0"</span><span class="p">,</span> <span class="n">build_empty_preview_figure</span><span class="p">(</span><span class="n">message</span><span class="p">),</span> <span class="n">graph_style</span><span class="p">,</span> <span class="n">message</span>
+        <span class="k">return</span> <span class="s2">"0"</span><span class="p">,</span> <span class="n">build_empty_preview_figure</span><span class="p">(</span><span class="s2">""</span><span class="p">),</span> <span class="p">{</span><span class="o">**</span><span class="n">graph_style</span><span class="p">,</span> <span class="s2">"display"</span><span class="p">:</span> <span class="s2">"none"</span><span class="p">},</span> <span class="n">message</span>
 
     <span class="k">return</span> <span class="p">(</span>
         <span class="nb">str</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">histogram</span><span class="o">.</span><span class="n">values</span><span class="o">.</span><span class="n">size</span><span class="p">)),</span>
         <span class="n">figure</span><span class="p">,</span>
         <span class="n">graph_style</span><span class="p">,</span>
-        <span class="sa">f</span><span class="s2">"Showing calibrated preview for </span><span class="si">{</span><span class="n">Path</span><span class="p">(</span><span class="n">selected_path</span><span class="p">)</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2"> · </span><span class="si">{</span><span class="n">channel</span><span class="si">}</span><span class="s2"> -&gt; </span><span class="si">{</span><span class="n">calibrated_channel_label</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+        <span class="sa">f</span><span class="s2">"Calibrated channel: </span><span class="si">{</span><span class="n">calibrated_channel_label</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
     <span class="p">)</span></div>
 
 </pre></div>

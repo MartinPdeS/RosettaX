@@ -1,0 +1,1351 @@
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="./" data-theme="dark">
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Calibration validation &#8212; RosettaX 0.16.2 documentation</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "dark";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "dark";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+<link href="_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="_static/sg_gallery.css?v=c83e6b79" />
+    <link rel="stylesheet" type="text/css" href="_static/sg_gallery-binder.css?v=f4aeca0c" />
+    <link rel="stylesheet" type="text/css" href="_static/sg_gallery-dataframe.css?v=2082cf3c" />
+    <link rel="stylesheet" type="text/css" href="_static/sg_gallery-rendered-html.css?v=1277b6f3" />
+    <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="_static/default.css?v=22616357" />
+    <link rel="stylesheet" type="text/css" href="_static/martinpdes_layout.css?v=a8cc01cd" />
+    <link rel="stylesheet" type="text/css" href="_static/layout.css?v=dc96f8db" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
+<link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+
+    <script src="_static/documentation_options.js?v=7674c73b"></script>
+    <script src="_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="_static/sg-tags.js?v=d80f6fa4"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="_static/design-tabs.js?v=fcb327ea"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'validation';</script>
+    <script>
+        DOCUMENTATION_OPTIONS.theme_version = '0.24.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/RosettaX/documentation_page/version_switcher.json';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.16.2';
+        DOCUMENTATION_OPTIONS.show_version_warning_banner =
+            true;
+        </script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="icon" href="_static/favicon.svg"/>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Implementation model" href="theory.html" />
+    <link rel="prev" title="Interface guide" href="interface.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="0.16.2" />
+  
+    
+    <script src="_static/searchtools.js"></script>
+    <script src="_static/language_data.js"></script>
+    <script src="searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="dark">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="index.html">
+  
+  
+  
+  
+  
+    
+    
+    
+    <img src="_static/logo.svg" class="logo__image only-dark" alt="RosettaX 0.16.2 documentation - Home"/>
+    <img src="_static/logo.svg" class="logo__image only-light pst-js-only" alt="RosettaX 0.16.2 documentation - Home"/>
+  
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="quickstart.html">
+    Start
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="interface.html">
+    Guide
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="#" aria-current="page">
+    Validation
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="theory.html">
+    Theory
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="code.html">
+    API
+  </a>
+</li>
+
+            <li class="nav-item dropdown">
+                <button class="btn dropdown-toggle nav-item" type="button"
+                data-bs-toggle="dropdown" aria-expanded="false"
+                aria-controls="pst-nav-more-links">
+                    More
+                </button>
+                <ul id="pst-nav-more-links" class="dropdown-menu">
+                    
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="resources.html">
+    Resources
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="privacy.html">
+    Privacy policy
+  </a>
+</li>
+
+                </ul>
+            </li>
+            
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-2"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-2"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-2"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-2">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/MartinPdeS/RosettaX" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://pypi.org/project/RosettaX/" title="PyPI" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-box fa-lg" aria-hidden="true"></i><span class="visually-hidden">PyPI</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://anaconda.org/MartinPdeS/RosettaX" title="Anaconda" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-python fa-lg" aria-hidden="true"></i><span class="visually-hidden">Anaconda</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="quickstart.html">
+    Start
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="interface.html">
+    Guide
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="#" aria-current="page">
+    Validation
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="theory.html">
+    Theory
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="code.html">
+    API
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="resources.html">
+    Resources
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="privacy.html">
+    Privacy policy
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-3"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-3"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-3"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-3">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/MartinPdeS/RosettaX" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://pypi.org/project/RosettaX/" title="PyPI" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-box fa-lg" aria-hidden="true"></i><span class="visually-hidden">PyPI</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://anaconda.org/MartinPdeS/RosettaX" title="Anaconda" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-python fa-lg" aria-hidden="true"></i><span class="visually-hidden">Anaconda</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item pst-sidebar-collapse"><button type="button" id="pst-collapse-sidebar-button" aria-expanded="true" aria-controls="pst-primary-sidebar">
+  <svg class="pst-icon" role="img" aria-hidden="true" focusable="false" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+    <path fill="currentColor" d="M3 15.5C2.36232 15.5 1.74874 15.2564 1.28478 14.8189C0.820828 14.3815 0.541576 13.7832 0.504167 13.1467L0.5 13L0.5 3C0.499965 2.36232 0.743605 1.74874 1.18107 1.28478C1.61854 0.820828 2.21676 0.541576 2.85333 0.504167L3 0.5L13 0.5C13.6377 0.499965 14.2513 0.743605 14.7152 1.18107C15.1792 1.61854 15.4584 2.21676 15.4958 2.85333L15.5 3L15.5 13C15.5 13.6377 15.2564 14.2513 14.8189 14.7152C14.3815 15.1792 13.7832 15.4584 13.1467 15.4958L13 15.5L3 15.5ZM3 13.8333L10.5 13.8333L10.5 2.16667L3 2.16667C2.79589 2.16669 2.59889 2.24163 2.44636 2.37726C2.29383 2.5129 2.19638 2.69979 2.1725 2.9025L2.16667 3L2.16667 13C2.16669 13.2041 2.24163 13.4011 2.37726 13.5536C2.5129 13.7062 2.69979 13.8036 2.9025 13.8275L3 13.8333ZM6.65583 10.325L6.5775 10.2558L4.91083 8.58917C4.76735 8.44567 4.68116 8.25476 4.66843 8.05223C4.65569 7.84971 4.71729 7.6495 4.84167 7.48917L4.91083 7.41083L6.5775 5.74417C6.72747 5.59471 6.9287 5.50794 7.14032 5.50148C7.35194 5.49502 7.55809 5.56935 7.7169 5.70937C7.8757 5.8494 7.97525 6.04463 7.99533 6.25539C8.01541 6.46616 7.95451 6.67667 7.825 6.84417L7.75583 6.9225L6.67917 8L7.75583 9.0775C7.89931 9.22099 7.98551 9.41191 7.99824 9.61443C8.01097 9.81695 7.94938 10.0172 7.825 10.1775L7.75583 10.2558C7.61234 10.3993 7.42142 10.4855 7.2189 10.4982C7.01638 10.511 6.81617 10.4494 6.65583 10.325Z"/>
+  </svg>
+  <span class="pst-collapse-sidebar-label">Collapse Sidebar</span>
+  <span class="pst-expand-sidebar-label">Expand Sidebar</span>
+</button></div>
+        <div class="sidebar-primary-item">
+
+<nav class="bd-docs-nav bd-links"
+     aria-label="Section Navigation">
+  <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
+  <div class="bd-toc-item navbar-nav"></div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="index.html" class="nav-link" aria-label="Home">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">Calibration validation</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="calibration-validation">
+<h1>Calibration validation<a class="headerlink" href="#calibration-validation" title="Link to this heading">#</a></h1>
+<p>How many bead populations did RosettaX find, and how well did their assigned
+values fit the calibration curve? The tables below give the outcome for each
+recording and detector. Each documentation build reads the published validation
+reports and uses their measured results to draw the figures.</p>
+<section id="fluorescence-calibration">
+<span id="fluorescence-validation-results"></span><h2>Fluorescence calibration<a class="headerlink" href="#fluorescence-calibration" title="Link to this heading">#</a></h2>
+<p>Automatic 1D searches up to 100,000 events and uses the workbook’s expected
+visible peak count as its upper limit. <strong>Found / expected</strong> counts detected
+populations before workbook exclusions. <strong>Peaks fitted</strong> counts the populations
+actually used to fit MESF against fluorescence signal in log space.</p>
+<p>PASS requires the expected ordered peaks and a finite fit using the assigned
+populations after exclusions. Fitted R² describes how closely the points follow
+the calibration line. Repeated assigned brightness values require review.</p>
+<p>The circles show the fitted bead populations. The teal line shows the
+RosettaX fit reconstructed from the reported peak positions.
+Both axes are logarithmic. The table gives the R² from the original fit, before
+rounding the peak positions for publication.</p>
+<figure class="align-default" id="id1">
+<img alt="Apogee measured peaks and RosettaX calibration lines by recording and fluorescence detector." src="_images/fluorescence-apogee.png" />
+<figcaption>
+<p><span class="caption-text">Apogee A-60. The APC MESF 01 and 02 recordings illustrate how recovering
+the same number of peaks can yield different fitted R² values.</span><a class="headerlink" href="#id1" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+<figure class="align-default" id="id2">
+<img alt="BD FACSCanto fluorescence calibration curves for APC, FITC and PE." src="_images/fluorescence-bd.png" />
+<figcaption>
+<p><span class="caption-text">BD FACSCanto. Each panel shows a different bead recording and detector.</span><a class="headerlink" href="#id2" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+<figure class="align-default" id="id3">
+<img alt="Cytek Northern Lights fluorescence calibration curves and channels awaiting reference review." src="_images/fluorescence-cytek.png" />
+<figcaption>
+<p><span class="caption-text">Cytek Northern Lights. Panels marked for review retain the peak count
+even when the workbook leaves the reference assignment unresolved.</span><a class="headerlink" href="#id3" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+<div class="pst-scrollable-table-container"><table class="validation-results table" id="id4">
+<caption><span class="caption-text">Fluorescence results by recording and detector</span><a class="headerlink" href="#id4" title="Link to this table">#</a></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>Recording</p></th>
+<th class="head"><p>Detector</p></th>
+<th class="head"><p>Found / expected</p></th>
+<th class="head"><p>Peaks fitted</p></th>
+<th class="head"><p>Fitted R²</p></th>
+<th class="head"><p>Peak positions (a.u.)</p></th>
+<th class="head"><p>Status</p></th>
+<th class="head"><p>Notes</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Apogee_APC_MESF_01.fcs</p></td>
+<td><p>638DRed(Peak)</p></td>
+<td><p>4 / 4</p></td>
+<td><p>4</p></td>
+<td><p>0.9976</p></td>
+<td><p>51276, 2.4697e+05, 5.627e+05, 1.3144e+06</p></td>
+<td><p>PASS</p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p>Apogee_APC_MESF_02.fcs</p></td>
+<td><p>638DRed(Peak)</p></td>
+<td><p>4 / 4</p></td>
+<td><p>4</p></td>
+<td><p>0.9676</p></td>
+<td><p>425.79, 70924, 2.0228e+05, 6.7009e+05</p></td>
+<td><p>PASS</p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p>Apogee_BV421_MESF_01.fcs</p></td>
+<td><p>405Blu(Peak)</p></td>
+<td><p>5 / 5</p></td>
+<td><p>5</p></td>
+<td><p>0.9086</p></td>
+<td><p>431.82, 41469, 83397, 2.0207e+05, 6.4747e+05</p></td>
+<td><p>PASS</p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p>Apogee_FITC_MESF_01.fcs</p></td>
+<td><p>488Grn(Peak)</p></td>
+<td><p>4 / 4</p></td>
+<td><p>3</p></td>
+<td><p>0.9594</p></td>
+<td><p>1810.3, 76438, 3.6817e+05, 1.8181e+06</p></td>
+<td><p>PASS</p></td>
+<td><p>First peak excluded from fit</p></td>
+</tr>
+<tr class="row-even"><td><p>Apogee_FITC_MESF_02.fcs</p></td>
+<td><p>488Grn(Peak)</p></td>
+<td><p>4 / 4</p></td>
+<td><p>3</p></td>
+<td><p>0.9987</p></td>
+<td><p>1112.7, 51329, 1.2887e+05, 1.3032e+06</p></td>
+<td><p>PASS</p></td>
+<td><p>First peak excluded from fit</p></td>
+</tr>
+<tr class="row-odd"><td><p>Apogee_PE_MESF_01.fcs</p></td>
+<td><p>488Org(Peak)</p></td>
+<td><p>3 / 3</p></td>
+<td><p>3</p></td>
+<td><p>0.9379</p></td>
+<td><p>751.04, 19821, 44474</p></td>
+<td><p>PASS</p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p>Apogee_PE_MESF_02.fcs</p></td>
+<td><p>488Org(Peak)</p></td>
+<td><p>3 / 3</p></td>
+<td><p>3</p></td>
+<td><p>0.9458</p></td>
+<td><p>527.23, 11079, 25421</p></td>
+<td><p>PASS</p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p>Apogee_PE_MESF_03.fcs</p></td>
+<td><p>488Org(Peak)</p></td>
+<td><p>3 / 3</p></td>
+<td><p>3</p></td>
+<td><p>0.9419</p></td>
+<td><p>453.97, 12765, 30337</p></td>
+<td><p>PASS</p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p>Apogee_Rainbow_AQ04_0.fcs</p></td>
+<td><p>638DRed(Peak)</p></td>
+<td><p>5 / 5</p></td>
+<td><p>5</p></td>
+<td><p>1.0000</p></td>
+<td><p>39842, 1.194e+05, 3.8562e+05, 1.0459e+06, 2.7668e+06</p></td>
+<td><p>PASS</p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p>Apogee_Rainbow_AQ04_0.fcs</p></td>
+<td><p>488Grn(Peak)</p></td>
+<td><p>5 / 5</p></td>
+<td><p>5</p></td>
+<td><p>0.9999</p></td>
+<td><p>42052, 96417, 2.6872e+05, 7.4897e+05, 1.988e+06</p></td>
+<td><p>PASS</p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p>Apogee_Rainbow_AQ04_0.fcs</p></td>
+<td><p>488Org(Peak)</p></td>
+<td><p>5 / 5</p></td>
+<td><p>5</p></td>
+<td><p>0.9996</p></td>
+<td><p>27478, 80348, 2.3495e+05, 6.8701e+05, 1.7732e+06</p></td>
+<td><p>PASS</p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p>Apogee_Rainbow_EAP01.fcs</p></td>
+<td><p>638DRed(Peak)</p></td>
+<td><p>6 / 6</p></td>
+<td><p>6</p></td>
+<td><p>0.9299</p></td>
+<td><p>588.93, 30360, 93318, 2.7977e+05, 9.5018e+05, 2.9206e+06</p></td>
+<td><p>PASS</p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p>Apogee_Rainbow_EAP01.fcs</p></td>
+<td><p>488Grn(Peak)</p></td>
+<td><p>6 / 6</p></td>
+<td><p>6</p></td>
+<td><p>0.8616</p></td>
+<td><p>1393.1, 50952, 99595, 2.3744e+05, 7.0778e+05, 2.0076e+06</p></td>
+<td><p>PASS</p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p>Apogee_Rainbow_EAP01.fcs</p></td>
+<td><p>488Org(Peak)</p></td>
+<td><p>6 / 6</p></td>
+<td><p>6</p></td>
+<td><p>0.9003</p></td>
+<td><p>545.42, 31001, 84068, 2.7831e+05, 8.5492e+05, 2.3183e+06</p></td>
+<td><p>PASS</p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p>Cytek_APC MESF_01.fcs</p></td>
+<td><p>R1-H</p></td>
+<td><p>3 / 3</p></td>
+<td><p>3</p></td>
+<td><p>0.8932</p></td>
+<td><p>332.67, 1.5714e+05, 4.8542e+05</p></td>
+<td><p>PASS</p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p>Cytek_FITC MESF_01.fcs</p></td>
+<td><p>B2-H</p></td>
+<td><p>4 / 4</p></td>
+<td><p>3</p></td>
+<td><p>0.9626</p></td>
+<td><p>441.19, 18962, 1.0031e+05, 5.7238e+05</p></td>
+<td><p>PASS</p></td>
+<td><p>First peak excluded from fit</p></td>
+</tr>
+<tr class="row-even"><td><p>Cytek_PE MESF_01.fcs</p></td>
+<td><p>B4-H</p></td>
+<td><p>3 / 3</p></td>
+<td><p>3</p></td>
+<td><p>0.9357</p></td>
+<td><p>366.52, 10739, 24156</p></td>
+<td><p>PASS</p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p>Cytek_AF647 MESF_01.fcs</p></td>
+<td><p>R2-H</p></td>
+<td><p>3 / 3</p></td>
+<td><p>3</p></td>
+<td><p>0.9599</p></td>
+<td><p>353.7, 8.1568e+05, 3.5239e+06</p></td>
+<td><p>PASS</p></td>
+<td><p>Only peak 1-3 are visible</p></td>
+</tr>
+<tr class="row-even"><td><p>Cytek_Rainbow_AQ04.fcs</p></td>
+<td><p>R1-H</p></td>
+<td><p>6 / 7</p></td>
+<td><p>0</p></td>
+<td><p>—</p></td>
+<td><p>4577, 35285, 96489, 2.8044e+05, 8.4032e+05, 4.1008e+06</p></td>
+<td><p>REVIEW</p></td>
+<td><p>Repeated assigned MESF values</p></td>
+</tr>
+<tr class="row-odd"><td><p>Cytek_Rainbow_AQ04.fcs</p></td>
+<td><p>B2-H</p></td>
+<td><p>7 / 7</p></td>
+<td><p>7</p></td>
+<td><p>0.9998</p></td>
+<td><p>10412, 30260, 87937, 2.5555e+05, 7.4266e+05, 1.9696e+06, 4.0934e+06</p></td>
+<td><p>PASS</p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p>Cytek_Rainbow_AQ04.fcs</p></td>
+<td><p>B4-H</p></td>
+<td><p>7 / 7</p></td>
+<td><p>0</p></td>
+<td><p>—</p></td>
+<td><p>9210.4, 26764, 80179, 2.3299e+05, 6.7702e+05, 1.9083e+06, 4.0883e+06</p></td>
+<td><p>REVIEW</p></td>
+<td><p>Repeated assigned MESF values</p></td>
+</tr>
+<tr class="row-odd"><td><p>Cytek_Rainbow_AQ04.fcs</p></td>
+<td><p>R2-H</p></td>
+<td><p>7 / 7</p></td>
+<td><p>7</p></td>
+<td><p>1.0000</p></td>
+<td><p>3931.6, 25246, 66967, 1.9465e+05, 5.6577e+05, 1.6445e+06, 4.1041e+06</p></td>
+<td><p>PASS</p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p>Cytek_Rainbow_AR01.fcs</p></td>
+<td><p>R1-H</p></td>
+<td><p>7 / 7</p></td>
+<td><p>0</p></td>
+<td><p>—</p></td>
+<td><p>4623, 36944, 1.0018e+05, 2.8716e+05, 8.4621e+05, 2.4936e+06, 4.1064e+06</p></td>
+<td><p>REVIEW</p></td>
+<td><p>Repeated assigned MESF values</p></td>
+</tr>
+<tr class="row-odd"><td><p>Cytek_Rainbow_AR01.fcs</p></td>
+<td><p>B2-H</p></td>
+<td><p>7 / 7</p></td>
+<td><p>7</p></td>
+<td><p>0.9992</p></td>
+<td><p>5958.6, 17454, 51128, 1.4559e+05, 4.2648e+05, 1.1476e+06, 2.6062e+06</p></td>
+<td><p>PASS</p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p>Cytek_Rainbow_AR01.fcs</p></td>
+<td><p>B4-H</p></td>
+<td><p>7 / 7</p></td>
+<td><p>0</p></td>
+<td><p>—</p></td>
+<td><p>6389.3, 18566, 55621, 1.6163e+05, 4.6966e+05, 1.2841e+06, 3.2039e+06</p></td>
+<td><p>REVIEW</p></td>
+<td><p>Repeated assigned MESF values</p></td>
+</tr>
+<tr class="row-odd"><td><p>Cytek_Rainbow beads_EAP01.fcs</p></td>
+<td><p>R1-H</p></td>
+<td><p>6 / 6</p></td>
+<td><p>6</p></td>
+<td><p>1.0000</p></td>
+<td><p>19773, 49345, 1.3494e+05, 4.5677e+05, 1.4998e+06, 4.1012e+06</p></td>
+<td><p>PASS</p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p>Cytek_Rainbow beads_EAP01.fcs</p></td>
+<td><p>B2-H</p></td>
+<td><p>7 / 7</p></td>
+<td><p>7</p></td>
+<td><p>1.0000</p></td>
+<td><p>10221, 21154, 49183, 1.4858e+05, 4.3598e+05, 1.3171e+06, 2.9744e+06</p></td>
+<td><p>PASS</p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p>Cytek_Rainbow beads_EAP01.fcs</p></td>
+<td><p>B4-H</p></td>
+<td><p>7 / 7</p></td>
+<td><p>7</p></td>
+<td><p>0.9999</p></td>
+<td><p>10309, 28736, 77910, 2.4943e+05, 7.7675e+05, 2.3527e+06, 4.0947e+06</p></td>
+<td><p>PASS</p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p>BD Canto_APC_MESF_01.fcs</p></td>
+<td><p>APC-A</p></td>
+<td><p>4 / 4</p></td>
+<td><p>4</p></td>
+<td><p>0.9920</p></td>
+<td><p>113.37, 733.94, 2082.8, 7907.4</p></td>
+<td><p>PASS</p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p>BD Canto_FITC_MESF_01.fcs</p></td>
+<td><p>FITC-A</p></td>
+<td><p>5 / 5</p></td>
+<td><p>5</p></td>
+<td><p>0.9984</p></td>
+<td><p>741.75, 1905.8, 8752.1, 30800, 66806</p></td>
+<td><p>PASS</p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p>BD Canto_PE_MESF_01.fcs</p></td>
+<td><p>PE-A</p></td>
+<td><p>4 / 4</p></td>
+<td><p>4</p></td>
+<td><p>0.8784</p></td>
+<td><p>129.87, 10361, 33095, 1.0319e+05</p></td>
+<td><p>PASS</p></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="scattering-calibration">
+<span id="scattering-validation-results"></span><h2>Scattering calibration<a class="headerlink" href="#scattering-calibration" title="Link to this heading">#</a></h2>
+<p>The Rosetta bead workflow detects scatter peaks and assigns reference
+diameters in nanometres. A question mark in the table denotes a detected
+population with no assigned diameter. R² describes the scattering calibration
+fit for the assigned sizes. The notes distinguish an unresolved assignment
+from a recording without an optical preset.</p>
+<figure class="align-default" id="id5">
+<img alt="Counts of detected and assigned scatter peaks alongside calibration R-squared for each recording." src="_images/scattering.png" />
+<figcaption>
+<p><span class="caption-text">The full bar gives the detected peak count. Its dark segment counts
+assigned diameters. Each dot shows one fitted R². Recordings without a fit
+retain their own row.</span><a class="headerlink" href="#id5" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+<div class="pst-scrollable-table-container"><table class="validation-results table" id="id6">
+<caption><span class="caption-text">Scattering results by recording</span><a class="headerlink" href="#id6" title="Link to this table">#</a></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>Status</p></th>
+<th class="head"><p>Recording</p></th>
+<th class="head"><p>Model</p></th>
+<th class="head"><p>Scatter</p></th>
+<th class="head"><p>Fluorescence</p></th>
+<th class="head"><p>Sizes (nm)</p></th>
+<th class="head"><p>R²</p></th>
+<th class="head"><p>Notes</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>PASS</p></td>
+<td><p>apogee_a50_micro_metves_19s1.fcs</p></td>
+<td><p>Apogee A50 Micro</p></td>
+<td><p>405-LALS(Peak)</p></td>
+<td><p>405-Grn(Peak)</p></td>
+<td><p>?, ?, ?, ?, 400, 600, 799, 994</p></td>
+<td><p>0.813610</p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p>PASS</p></td>
+<td><p>apogee_a60_micro_cal003_2022-01-31.fcs</p></td>
+<td><p>Apogee A60 Micro</p></td>
+<td><p>405LALS(Peak)</p></td>
+<td><p>405Grn(Peak)</p></td>
+<td><p>70, 100, 125, 147, 203, 296</p></td>
+<td><p>0.796623</p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p>PASS</p></td>
+<td><p>apogee_a60_micro_metves_22v1.fcs</p></td>
+<td><p>Apogee A60 Micro</p></td>
+<td><p>405LALS(Peak)</p></td>
+<td><p>405Grn(Peak)</p></td>
+<td><p>70, 100, 125, 147, 203, 296</p></td>
+<td><p>0.795784</p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p>PASS</p></td>
+<td><p>apogee_microplus_metves_04d1.fcs</p></td>
+<td><p>Apogee MicroPLUS</p></td>
+<td><p>LALS(Peak)</p></td>
+<td><p>405-Grn(Peak)</p></td>
+<td><p>?, 400, 600, 799, 994</p></td>
+<td><p>0.989953</p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p>FAIL</p></td>
+<td><p>apogee_microplus_metves_06f2.fcs</p></td>
+<td><p>Apogee MicroPLUS</p></td>
+<td><p>LALS(Peak)</p></td>
+<td><p>405-Grn(Peak)</p></td>
+<td><p>?, ?, ?, ?</p></td>
+<td><p>—</p></td>
+<td><p>Scatter peaks found/expected: 2/3 between the 140 nm and 380 nm markers, 0/3 below the 140 nm marker, 2/4 above the 380 nm marker.</p></td>
+</tr>
+<tr class="row-odd"><td><p>FAIL</p></td>
+<td><p>apogee_microplus_metves_07g1.fcs</p></td>
+<td><p>Apogee MicroPLUS</p></td>
+<td><p>405-LALS(Peak)</p></td>
+<td><p>488-Grn(Peak)</p></td>
+<td><p>?, ?, ?, ?, ?, ?</p></td>
+<td><p>—</p></td>
+<td><p>Scatter peaks found/expected: 2/3 between the 140 nm and 380 nm markers, 1/3 below the 140 nm marker, 3/4 above the 380 nm marker.</p></td>
+</tr>
+<tr class="row-even"><td><p>FAIL</p></td>
+<td><p>apogee_microplus_metves_07g2.fcs</p></td>
+<td><p>Apogee MicroPLUS</p></td>
+<td><p>LALS(Peak)</p></td>
+<td><p>488Grn(Peak)</p></td>
+<td><p>?, ?, ?, ?, ?, ?, ?, ?</p></td>
+<td><p>—</p></td>
+<td><p>1 usable marker at 1.381e+06 a.u.; 3 scatter peaks above it, 4 required for 400, 600, 799, 994 nm.</p></td>
+</tr>
+<tr class="row-odd"><td><p>FAIL</p></td>
+<td><p>bd_facscalibur_cal003_2023-02-08.fcs</p></td>
+<td><p>BD FACSCalibur</p></td>
+<td><p>SSC-H</p></td>
+<td><p>FL1-H</p></td>
+<td><p>none</p></td>
+<td><p>—</p></td>
+<td><p>0 fluorescent markers remained after baseline removal; 1 or 2 required for sizing.</p></td>
+</tr>
+<tr class="row-even"><td><p>PASS</p></td>
+<td><p>bd_facscelesta_sorp_metves_09i1.fcs</p></td>
+<td><p>BD FACSCelesta SORP</p></td>
+<td><p>SSC-H</p></td>
+<td><p>B530/30-A</p></td>
+<td><p>400, 600, 799, 994</p></td>
+<td><p>0.989216</p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p>FAIL</p></td>
+<td><p>bd_facslyric_metves_20t1.fcs</p></td>
+<td><p>BD FACSLyric</p></td>
+<td><p>SSC-H</p></td>
+<td><p>FITC-H</p></td>
+<td><p>?, ?, ?, ?, ?, ?, ?</p></td>
+<td><p>—</p></td>
+<td><p>1 usable marker at 4.428e+04 a.u.; 3 scatter peaks above it, 4 required for 400, 600, 799, 994 nm.</p></td>
+</tr>
+<tr class="row-even"><td><p>PASS</p></td>
+<td><p>bd_facsymphony_a1_cal003_2022-02-11.fcs</p></td>
+<td><p>BD FACSymphony A1</p></td>
+<td><p>SSC-H</p></td>
+<td><p>B530/30-A</p></td>
+<td><p>400, 600, 799, 994</p></td>
+<td><p>0.988895</p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p>PASS</p></td>
+<td><p>bd_facsymphony_a1_cal003_2022-02-18.fcs</p></td>
+<td><p>BD FACSymphony A1</p></td>
+<td><p>SSC-H</p></td>
+<td><p>B530/30-A</p></td>
+<td><p>400, 600, 799, 994</p></td>
+<td><p>0.989208</p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p>PASS</p></td>
+<td><p>bd_facsymphony_a1_cal003_2022-11-16.fcs</p></td>
+<td><p>BD FACSymphony A1</p></td>
+<td><p>SSC-H</p></td>
+<td><p>BB515-H</p></td>
+<td><p>400, 600, 799, 994</p></td>
+<td><p>0.985928</p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p>PASS</p></td>
+<td><p>bd_facsymphony_a1_metves_25y1.fcs</p></td>
+<td><p>BD FACSymphony A1</p></td>
+<td><p>SSC-H</p></td>
+<td><p>BB515-H</p></td>
+<td><p>400, 600, 799, 994</p></td>
+<td><p>0.987229</p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p>PASS</p></td>
+<td><p>bd_facsymphony_a1_metves_25y2.fcs</p></td>
+<td><p>BD FACSymphony A1</p></td>
+<td><p>SSC-H</p></td>
+<td><p>BB515-H</p></td>
+<td><p>400, 600, 799, 994</p></td>
+<td><p>0.985928</p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p>PASS</p></td>
+<td><p>bd_facsymphony_a5_metves_08h1.fcs</p></td>
+<td><p>BD FACSymphony A5</p></td>
+<td><p>SSC-H</p></td>
+<td><p>BB515-H</p></td>
+<td><p>?, 147, 203, 296, 400, 600, 799</p></td>
+<td><p>0.991048</p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p>PASS</p></td>
+<td><p>beckman_coulter_cytoflex_lx_metves_05e1.fcs</p></td>
+<td><p>Beckman Coulter CytoFLEX LX</p></td>
+<td><p>FL12-H</p></td>
+<td><p>FL1-H</p></td>
+<td><p>?, 147, 203, 296, 400, 600, 799, 994</p></td>
+<td><p>0.932175</p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p>FAIL</p></td>
+<td><p>beckman_coulter_cytoflex_lx_metves_14n1.fcs</p></td>
+<td><p>Beckman Coulter CytoFLEX LX</p></td>
+<td><p>SSC_1-H</p></td>
+<td><p>FL1-H</p></td>
+<td><p>?, ?, ?</p></td>
+<td><p>—</p></td>
+<td><p>1 usable marker at 6.456e+04 a.u.; 2 scatter peaks above it, 4 required for 400, 600, 799, 994 nm.</p></td>
+</tr>
+<tr class="row-even"><td><p>PASS</p></td>
+<td><p>beckman_coulter_cytoflex_lx_metves_16p2.fcs</p></td>
+<td><p>Beckman Coulter CytoFLEX LX</p></td>
+<td><p>SSC_1-H</p></td>
+<td><p>FL1-H</p></td>
+<td><p>147, 203, 296, 400, 600, 799, 994</p></td>
+<td><p>0.991740</p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p>PASS</p></td>
+<td><p>beckman_coulter_cytoflex_s_cal003_2023-01-05.fcs</p></td>
+<td><p>Beckman Coulter CytoFLEX S</p></td>
+<td><p>SSC_1-H</p></td>
+<td><p>FL1-H</p></td>
+<td><p>?, ?, 147, 203, 296, 400, 600, 799, 994</p></td>
+<td><p>0.983627</p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p>PASS</p></td>
+<td><p>beckman_coulter_cytoflex_s_metves_05e2.fcs</p></td>
+<td><p>Beckman Coulter CytoFLEX S</p></td>
+<td><p>SSC_1-H</p></td>
+<td><p>FL5-H</p></td>
+<td><p>400, 600, 799, 994</p></td>
+<td><p>0.953475</p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p>PASS</p></td>
+<td><p>beckman_coulter_cytoflex_s_metves_06f1.fcs</p></td>
+<td><p>Beckman Coulter CytoFLEX S</p></td>
+<td><p>SSC_1-H</p></td>
+<td><p>FL1-H</p></td>
+<td><p>400, 600, 799, 994</p></td>
+<td><p>0.969551</p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p>PASS</p></td>
+<td><p>beckman_coulter_cytoflex_s_metves_16p1.fcs</p></td>
+<td><p>Beckman Coulter CytoFLEX S</p></td>
+<td><p>SSC_1-H</p></td>
+<td><p>FL1-H</p></td>
+<td><p>400, 600, 799, 994</p></td>
+<td><p>0.973443</p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p>PASS</p></td>
+<td><p>beckman_coulter_cytoflex_s_metves_23w1.fcs</p></td>
+<td><p>Beckman Coulter CytoFLEX S</p></td>
+<td><p>SSC_1-H</p></td>
+<td><p>FL1-H</p></td>
+<td><p>?, 147, 203, 296, ?, ?</p></td>
+<td><p>0.954591</p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p>PASS</p></td>
+<td><p>beckman_coulter_moflo_astrios_metves_21u1.fcs</p></td>
+<td><p>Beckman Coulter MoFlo Astrios</p></td>
+<td><p>SSC1-Height</p></td>
+<td><p>FL12-Height</p></td>
+<td><p>400, 600, 799, 994</p></td>
+<td><p>—</p></td>
+<td><p>no optical preset</p></td>
+</tr>
+<tr class="row-odd"><td><p>PASS</p></td>
+<td><p>cytek_aurora_metves_11k2.fcs</p></td>
+<td><p>Cytek Aurora</p></td>
+<td><p>SSC-H</p></td>
+<td><p>B2-H</p></td>
+<td><p>?, ?, 147, 203, 296</p></td>
+<td><p>0.830969</p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p>FAIL</p></td>
+<td><p>cytek_aurora_metves_12l1.fcs</p></td>
+<td><p>Cytek Aurora</p></td>
+<td><p>SSC-H</p></td>
+<td><p>B2-H</p></td>
+<td><p>?, ?, ?, ?</p></td>
+<td><p>—</p></td>
+<td><p>Only the dim marker was usable; the bright marker gate yielded no usable marker.</p></td>
+</tr>
+<tr class="row-odd"><td><p>PASS</p></td>
+<td><p>cytek_aurora_metves_18r1.fcs</p></td>
+<td><p>Cytek Aurora</p></td>
+<td><p>SSC-H</p></td>
+<td><p>B2-A</p></td>
+<td><p>400, 600, 799, 994</p></td>
+<td><p>0.989452</p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p>PASS</p></td>
+<td><p>cytek_aurora_metves_23w2.fcs</p></td>
+<td><p>Cytek Aurora</p></td>
+<td><p>SSC-H</p></td>
+<td><p>B2-H</p></td>
+<td><p>?, ?, 147, 203, 296</p></td>
+<td><p>0.879949</p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p>FAIL</p></td>
+<td><p>cytek_northern_lights_metves_22v2.fcs</p></td>
+<td><p>Cytek Northern Lights</p></td>
+<td><p>SSC-H</p></td>
+<td><p>B2-H</p></td>
+<td><p>?, ?, ?, ?</p></td>
+<td><p>—</p></td>
+<td><p>Only the dim marker was usable; the bright marker gate yielded no usable marker.</p></td>
+</tr>
+<tr class="row-even"><td><p>PASS</p></td>
+<td><p>miltenyi_macsquant_cal003_2022-05-13.fcs</p></td>
+<td><p>Miltenyi Biotec MACSQuant Analyzer 16</p></td>
+<td><p>SSC-H</p></td>
+<td><p>FL6-H</p></td>
+<td><p>400, 600, 799, 994</p></td>
+<td><p>0.989987</p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p>PASS</p></td>
+<td><p>sony_id7000_experiment_1_beads.fcs</p></td>
+<td><p>Sony ID7000</p></td>
+<td><p>SSC-H</p></td>
+<td><p>FITC-H</p></td>
+<td><p>400, 600, 799, 994</p></td>
+<td><p>0.989676</p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p>PASS</p></td>
+<td><p>sony_id7000_experiment_2_beads.fcs</p></td>
+<td><p>Sony ID7000</p></td>
+<td><p>SSC-H</p></td>
+<td><p>FITC-H</p></td>
+<td><p>400, 600, 799, 994</p></td>
+<td><p>0.988980</p></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="reproduce-the-results">
+<h2>Reproduce the results<a class="headerlink" href="#reproduce-the-results" title="Link to this heading">#</a></h2>
+<p>From a RosettaX source checkout with the test dependencies installed, run:</p>
+<div class="highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="n">python</span> <span class="n">tools</span><span class="o">/</span><span class="n">scan_fcs</span><span class="o">.</span><span class="n">py</span> <span class="n">check</span><span class="o">-</span><span class="nb">all</span> <span class="o">--</span><span class="n">workflow</span> <span class="n">fluorescence</span> <span class="o">--</span><span class="n">markdown</span> <span class="n">FLUORESCENCE_VALIDATION</span><span class="o">.</span><span class="n">md</span>
+<span class="n">python</span> <span class="n">tools</span><span class="o">/</span><span class="n">scan_fcs</span><span class="o">.</span><span class="n">py</span> <span class="n">check</span><span class="o">-</span><span class="nb">all</span> <span class="o">--</span><span class="n">markdown</span> <span class="n">VALIDATION</span><span class="o">.</span><span class="n">md</span>
+</pre></div>
+</div>
+<p>Each command writes its report even when a scientific comparison fails.
+The repository also provides the
+<a class="reference external" href="https://github.com/MartinPdeS/RosettaX/blob/master/FLUORESCENCE_VALIDATION.md">fluorescence report</a>
+and <a class="reference external" href="https://github.com/MartinPdeS/RosettaX/blob/master/VALIDATION.md">scattering report</a>.</p>
+</section>
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="interface.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">Interface guide</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="theory.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">Implementation model</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> On this page
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#fluorescence-calibration">Fluorescence calibration</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#scattering-calibration">Scattering calibration</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#reproduce-the-results">Reproduce the results</a></li>
+</ul>
+  </nav></div>
+
+  <div class="sidebar-secondary-item">
+
+  
+  <div class="tocsection editthispage">
+    <a href="https://github.com/MartinPdeS/RosettaX/edit/v0.16.2/docs/source/validation.rst">
+      <i class="fa-solid fa-pencil"></i>
+      
+      
+        
+          Edit on GitHub
+        
+      
+    </a>
+  </div>
+</div>
+
+  <div class="sidebar-secondary-item">
+
+  <div class="tocsection sourcelink">
+    <a href="_sources/validation.rst.txt">
+      <i class="fa-solid fa-file-lines"></i> Show Source
+    </a>
+  </div>
+</div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
+<script defer src="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright Martin Poinsinet de Sivry-Houle.
+      <br/>
+    
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+</div>
+
+  </footer>
+  </body>
+</html>
