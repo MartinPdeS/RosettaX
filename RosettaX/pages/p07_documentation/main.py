@@ -1,7 +1,9 @@
 import dash
 import dash_bootstrap_components as dbc
 from .components import build_documentation_container
+from .validation import VALIDATION_PATH, WORKFLOWS, validation_detail_layout, validation_layout
 from dash import dcc, html
+from functools import partial
 
 DOCUMENTATION_TOPICS = (
     (
@@ -28,6 +30,8 @@ DOCUMENTATION_TOPICS = (
     (
         "Calibration files and validation",
         (
+            ("Fluorescence validation", f"{VALIDATION_PATH}/fluorescence", "Compare fluorescence peak counts and MESF calibration fits."),
+            ("Scattering validation", f"{VALIDATION_PATH}/scattering", "Review Rosetta bead size assignments and scattering fits."),
             ("Calibration file format", "/documentation/calibration-payload", "Inspect the fields saved in a calibration JSON file."),
             ("Apply calibration checks", "/documentation/apply-checks", "Check input compatibility and scattering limits."),
             ("Reports and provenance", "/documentation/reports", "See which settings and results are recorded in exports."),
@@ -97,4 +101,26 @@ dash.register_page(
     name="Documentation",
     order=5,
     layout=layout,
+)
+
+dash.register_page(
+    f"{__name__}.validation",
+    path=VALIDATION_PATH,
+    name="Calibration validation",
+    layout=validation_layout,
+)
+
+for workflow in WORKFLOWS:
+    dash.register_page(
+        f"{__name__}.validation_{workflow}",
+        path=f"{VALIDATION_PATH}/{workflow}",
+        name=f"{workflow.title()} validation",
+        layout=partial(validation_layout, workflow=workflow),
+    )
+
+dash.register_page(
+    f"{__name__}.validation_detail",
+    path_template=f"{VALIDATION_PATH}/<workflow>/<case>",
+    name="Validation recording plots",
+    layout=validation_detail_layout,
 )

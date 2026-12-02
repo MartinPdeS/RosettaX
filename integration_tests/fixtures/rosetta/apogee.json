@@ -41,7 +41,7 @@
       "rows": [
         {
           "measured_peak_position": 2241.0324348205727,
-          "particle_diameter_nm": 70.0
+          "particle_diameter_nm": ""
         },
         {
           "measured_peak_position": 5265.376774777295,
@@ -125,11 +125,6 @@
         ],
         "baseline_cutoff": 2710.8816535546434,
         "scatter_guide_annotations": [
-          {
-            "x": 2241.0324348205727,
-            "label": "70 nm",
-            "kind": "non_fluorescent"
-          },
           {
             "x": 5265.376774777295,
             "label": "100 nm",

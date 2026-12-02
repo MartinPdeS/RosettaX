@@ -103,7 +103,7 @@ class Test_PeakMutationStatus:
 
     def test_rosetta_preview_describes_candidates_without_claiming_table_updates(self) -> None:
         """Distinguish preview candidates from committed calibration rows."""
-        panel = build_rosetta_result_panel(
+        disclosure = build_rosetta_result_panel(
             status="",
             peak_lines_payload={
                 "rosetta_settings_preview": True,
@@ -111,6 +111,7 @@ class Test_PeakMutationStatus:
                 "rosetta_event_counts": {"retained": 24_000},
             },
         )
+        panel = disclosure.children[1]
         assert panel.children[0].children[0].children == "Rosetta preview"
         assert len(panel.children[0].children) == 1
         assert panel.children[2].children[1].children[0].children.startswith("Select Detect peaks to update the calibration table.")
@@ -119,7 +120,7 @@ class Test_PeakMutationStatus:
 
     def test_provisional_sizes_stay_visible_when_detection_completed_without_warning(self) -> None:
         """Show that successful detection may still leave provisional assignments."""
-        panel = build_rosetta_result_panel(
+        disclosure = build_rosetta_result_panel(
             status="",
             peak_lines_payload={
                 "rosetta_sizing": {"assigned_row_count": 5, "measured_row_count": 5, "needs_confirmation": True},
@@ -127,6 +128,7 @@ class Test_PeakMutationStatus:
                 "rosetta_lowest_peak_exclusion": {"position": 2241},
             },
         )
+        panel = disclosure.children[1]
         assert "app-diagnostics-inline" in panel.className
         assert panel.children[0].children[0].children == "Rosetta detection complete · 5 sizes assigned"
         assert len(panel.children[0].children) == 1
@@ -135,13 +137,14 @@ class Test_PeakMutationStatus:
     def test_ambiguous_gate_explanation_stays_in_fit_details(self) -> None:
         """Keep only the outcome outside the collapsed fit information."""
         reason = "The scatter peak assignments are sensitive to the fluorescence gate."
-        panel = build_rosetta_result_panel(
+        disclosure = build_rosetta_result_panel(
             status=reason,
             peak_lines_payload={
                 "rosetta_detection_issue": "gate_ambiguous",
                 "rosetta_gate_interval": [2500.0, 6600.0],
             },
         )
+        panel = disclosure.children[1]
         assert panel.children[0].children[0].children == "Rosetta detection stopped"
         assert len(panel.children[0].children) == 1
         details = panel.children[2]
@@ -153,17 +156,23 @@ class Test_PeakMutationStatus:
     def test_failed_assignment_shows_reason_above_collapsed_evidence(self) -> None:
         """Expose the failed sizing rule before opening the candidate tables."""
         diagnosis = "1 usable marker; 3 scatter peaks above it, 4 required."
-        panel = build_rosetta_result_panel(
+        disclosure = build_rosetta_result_panel(
             peak_lines_payload={"rosetta_sizing": {"summary": diagnosis, "measured_row_count": 8}},
         )
+        panel = disclosure.children[1]
         heading, explanation = panel.children[0].children
         assert heading.children == "Sizing failed · 0 diameters assigned"
         assert explanation.children == diagnosis
         assert panel.children[2].children[0].children == "Show evidence"
 
-    def test_rosetta_ready_keeps_all_metric_slots_visible(self) -> None:
-        """Reserve four visible metric slots before the first run."""
-        panel = build_rosetta_result_panel()
+    def test_rosetta_ready_collapses_the_entire_card(self) -> None:
+        """Keep the heading, four metrics, and fit details behind one disclosure."""
+        disclosure = build_rosetta_result_panel()
+        assert isinstance(disclosure, mutation.html.Details)
+        assert not getattr(disclosure, "open", False)
+        toggle, panel = disclosure.children
+        assert isinstance(toggle, mutation.html.Summary)
+        assert toggle.children == "Rosetta details"
         assert panel.children[0].children[0].children == "Rosetta ready"
         metric_values = [row.children[1].children for row in panel.children[1].children]
         assert metric_values == ["—"] * 4

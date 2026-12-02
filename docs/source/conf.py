@@ -24,3 +24,7 @@ globals().update(
         html_css_files=["layout.css"],
     )
 )
+
+# Refresh figures and table data from the same reports published in the repository.
+sys.path.insert(0, str(ROOT / "docs"))
+extensions = [*extensions, "validation_figures"]

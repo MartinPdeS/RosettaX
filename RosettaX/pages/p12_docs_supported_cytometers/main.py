@@ -53,7 +53,7 @@ def build_model_detail_page(*, model: str = "", **_kwargs) -> dbc.Container:
         }.get(display_name, {})
     detector_cards = []
     for preset_name, preset in load_detector_configuration_presets().items():
-        if preset["instrument"] != preset_model:
+        if preset.get("instrument") != preset_model:
             continue
         figure = ModelConfiguration.build_optical_configuration_preview_figure(
             detector_numerical_aperture=preset["detector_numerical_aperture"],

@@ -210,3 +210,21 @@
     padding: 0.65rem 0;
     font-weight: 650;
 }
+
+table.validation-table {
+    table-layout: auto;
+    width: max-content;
+    min-width: 100%;
+}
+
+.validation-table :is(th, td) {
+    white-space: nowrap;
+}
+
+.validation-table .validation-pass > td {
+    background-color: rgba(35, 150, 88, 0.12);
+}
+
+.validation-table .validation-fail > td {
+    background-color: rgba(205, 65, 65, 0.12);
+}

@@ -81,6 +81,8 @@ Supported cytometers
 The `cross-device validation report <https://github.com/MartinPdeS/RosettaX/blob/HEAD/VALIDATION.md>`_
 lists results for individual recordings from these instruments. Some recordings
 exercise warning behavior when too few peaks resolve for automatic sizing.
+The `fluorescence validation report <https://github.com/MartinPdeS/RosettaX/blob/HEAD/FLUORESCENCE_VALIDATION.md>`_
+reports Automatic 1D peak counts and fitted MESF calibration R² for each detector.
 
 .. supported-cytometers-start
 

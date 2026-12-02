@@ -850,7 +850,20 @@ def find_marker_scatter_points(
                     marker_peak["mean"] - settings.marker_gate_sigma_multiplier * marker_peak["std"]
                     > fluorescence.baseline_upper_gate
                     and gated_edge_count >= settings.minimum_events_per_peak
-                    and gated_edge_count >= 0.70 * edge_values.size
+                    # Other populations can share the ceiling. Accept a bright gate
+                    # dominated by clipped events if too few remain for a measured fit.
+                    and (
+                        gated_edge_count >= 0.70 * edge_values.size
+                        or (
+                            edge == "max"
+                            and gated_event_count < settings.minimum_events_per_peak
+                            and not np.any(edge_gate & build_sigma_gate_mask(
+                                values=edge_values, mean_value=dim["mean"], std_value=dim["std"],
+                                sigma_multiplier=settings.marker_gate_sigma_multiplier,
+                            ))
+                            and gate_overlap == 0
+                        )
+                    )
                     and gated_edge_count >= 0.70 * (gated_event_count + gated_edge_count)
                 ):
                     marker_scatter_diagnostics.append({
@@ -1140,6 +1153,9 @@ def build_rosetta_detection_result(
             )
         ),
         "marker_scatter_diagnostics": markers.diagnostics,
+        "lower_range_scatter_positions": [
+            peak["mean"] for peak in scatter.analysis.get("all_peaks", []) if peak.get("lower_range_truncation_only")
+        ],
         "rosetta_debug_diagnostics": build_rosetta_debug_diagnostics(
             fluorescence_analysis=fluorescence.analysis,
             fluorescence_baseline_peak=fluorescence.baseline_peak,

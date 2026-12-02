@@ -508,6 +508,8 @@ class Test_DocumentationPage:
         assert "/documentation/apply-checks" in hrefs
         assert "/documentation/regression-models" in hrefs
         assert "/documentation/reports" in hrefs
+        assert "/documentation/validation/fluorescence" in hrefs
+        assert "/documentation/validation/scattering" in hrefs
 
 
 class Test_DocumentationDeepDivePages:
@@ -602,7 +604,8 @@ class Test_DocumentationDeepDivePages:
             assert channels == metadata["detectors"]
             assert metadata["size_bytes"] == sample_path.stat().st_size
             assert format_upload_size(metadata["size_bytes"]) in text_nodes
-            assert ", ".join(metadata["detectors"]) in text_nodes
+            assert ", ".join(channels) not in text_nodes
+            assert all(channel in text_nodes for channel in channels)
         assert "15 May 2015" not in text_nodes
         assert "1 minute" not in text_nodes
 
@@ -619,6 +622,31 @@ class Test_DocumentationDeepDivePages:
             assert ", ".join(metadata["detectors"]) not in summer_school_text
         assert "/assets/sample-files/summer_school/apogee_rosetta_beads_1_min.fcs" in summer_school_hrefs
         assert "/assets/sample-files/summer_school/northern_lights_rosetta_beads_2_min.fcs" in summer_school_hrefs
+
+    def test_validation_results_link_to_recording_plots(self, monkeypatch) -> None:
+        """Every reported row links to its own event graph and any reported fit."""
+        from RosettaX.pages.p07_documentation import validation
+
+        monkeypatch.setattr(dash, "get_asset_url", lambda path: f"/assets/{path}")
+        landing_links = _collect_component_hrefs(validation.validation_layout())
+        for workflow in ("fluorescence", "scattering"):
+            assert f"{validation.VALIDATION_PATH}/{workflow}" in landing_links
+            layout = validation.validation_layout(workflow=workflow)
+            assert "Overview figures" not in _collect_text(layout)
+            links = _collect_component_hrefs(layout)
+            expected = set()
+            for row in validation.recording_rows(workflow=workflow):
+                case = validation.validation_case_slug(row=row)
+                href = f"{validation.VALIDATION_PATH}/{workflow}/{case}"
+                assert href not in expected
+                expected.add(href)
+                detail = validation.validation_detail_layout(workflow=workflow, case=case)
+                graphs = [child.figure for child in detail.children if getattr(child, "figure", None)]
+                has_fit = row.get("Fitted R²", row.get("R²")) != "—"
+                assert len(graphs) == 1 + has_fit
+                assert all(graph["data"] for graph in graphs)
+                assert f"{validation.VALIDATION_PATH}/{workflow}" in _collect_component_hrefs(detail)
+            assert expected == links
 
     def test_supported_cytometers_page_layout_contains_catalog_and_contact(
         self, monkeypatch
@@ -641,6 +669,14 @@ class Test_DocumentationDeepDivePages:
         assert "FACSymphony A5" in text_nodes
         assert "/documentation/supported-cytometers/bd-facsymphony-a1" in hrefs
         assert f"mailto:{page.contact_email}" in hrefs
+
+    def test_model_detail_ignores_generic_presets(self, monkeypatch) -> None:
+        """Model pages handle presets that have no associated instrument."""
+        monkeypatch.setattr(dash, "register_page", lambda *args, **kwargs: None)
+        page = importlib.import_module("RosettaX.pages.p12_docs_supported_cytometers.main")
+        monkeypatch.setattr(page.ModelConfiguration, "build_optical_configuration_preview_figure", lambda **_: {})
+        assert "Apogee A60-Micro Standard SALS" in _collect_text(page.build_model_detail_page(model="apogee-a60-micro"))
+        assert "BD FACSymphony A5" in _collect_text(page.build_model_detail_page(model="bd-facsymphony-a5"))
 
     def test_regression_models_page_layout_contains_fit_descriptions(
         self, monkeypatch

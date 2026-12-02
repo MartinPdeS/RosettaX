@@ -158,6 +158,22 @@ class Test_DetectorAutoDetect:
 
         assert resolved_preset == "Beckman Coulter CytoFLEX SSC"
 
+    @pytest.mark.parametrize(("channel", "expected"), [
+        ("SSC_1-H", "Beckman Coulter CytoFLEX SSC"),
+        ("FL1-H", "Beckman Coulter CytoFLEX Fluorescence"),
+        ("FSC-H", None),
+    ])
+    def test_cytoflex_s_preset_agrees_for_upload_and_model_selection(self, *, channel, expected):
+        """Use the same detector catalog for the uploaded and explicitly selected model."""
+        metadata = build_metadata(instrument_name="CytoFLEX S", column_names=["FSC-H", "SSC_1-H", "FL1-H"])
+        for source, key in [(metadata, None), (None, "beckman_coulter_cytoflex_s")]:
+            preset = detector_configuration.infer_detector_preset_from_metadata(
+                metadata=source, instrument_catalog_key=key, selected_detector_channel=channel,
+            )
+            assert preset == expected
+            if channel == "SSC_1-H":
+                assert detector_configuration.resolve_detector_preset_wavelength_nm(preset_name=preset) == 405
+
     def test_detect_detector_preset_from_uploaded_fcs_supports_cytek_aurora_aliases(
         self,
         monkeypatch: pytest.MonkeyPatch,

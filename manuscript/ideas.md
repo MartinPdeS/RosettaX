@@ -17,7 +17,7 @@ The proposed contribution is an open-source workflow that connects FCS data, bea
 | The resulting calibration predicts measurements outside the fitted standards. | Hold out standards or use an independent reference acquisition. Compare predicted and observed values with residuals, bias, and uncertainty. Report fitted-point agreement separately. |
 | Calibration improves agreement between instruments for EV measurements. | Use the same EV reference material or matched aliquots acquired on multiple instruments. Compare raw and calibrated signals over a shared measurable range. Report bias and agreement across replicates, and retain exclusions. Confirm dataset availability before making this the central result. |
 | Scatter-based size estimates depend on optical assumptions. | Report detector geometry, wavelength, and the assumed particle and medium refractive indices. Show how plausible parameter changes affect inferred size. Distinguish measured scatter from modeled diameter. |
-
+Ahah
 ## Methods to describe
 
 - Record instrument and channel identities, acquisition settings, bead material and lot, nominal reference values, and event filtering. Record whether optical geometry came from a preset, a measurement, or a modeling assumption.

@@ -98,6 +98,12 @@ def audit_inventory(*, args: argparse.Namespace) -> int:
     if args.path and args.update_readme:
         raise ValueError("--update-readme requires a full checkout scan")
     records = reviewed_recordings()
+    fluorescence_references = ROOT / "integration_tests/fixtures/fluorescence/mesf.json"
+    records.update({
+        f"fluorescence/{name}": record
+        for name, record in json.loads(fluorescence_references.read_text()).items()
+    })
+    reviewed_directories = [SAMPLE_DIRECTORY / name for name in ("cross_device", "fluorescence")]
     by_digest = {record["sha256"]: path for path, record in records.items()}
     expected = {SAMPLE_DIRECTORY / path: record for path, record in records.items()}
     if args.path:
@@ -114,7 +120,8 @@ def audit_inventory(*, args: argparse.Namespace) -> int:
         paths = {ROOT / path for path in os.fsdecode(tracked).split("\0") if path.lower().endswith(".fcs")}
         paths.update(expected)
         # Include incoming files in the review directory even when Git ignores their extension.
-        paths.update(path for path in (SAMPLE_DIRECTORY / "cross_device").rglob("*") if path.is_file() and path.suffix.lower() == ".fcs")
+        for directory in reviewed_directories:
+            paths.update(path for path in directory.rglob("*") if path.is_file() and path.suffix.lower() == ".fcs")
 
     counts = Counter()
     failed = False
@@ -130,7 +137,9 @@ def audit_inventory(*, args: argparse.Namespace) -> int:
             else:
                 status = "REVIEWED" if digest in by_digest else "UNREVIEWED"
         record = records[by_digest[digest]] if digest in by_digest and status == "REVIEWED" else None
-        detail = f"{record['manufacturer']} {record['model']}" if record else digest
+        detail = digest
+        if record:
+            detail = record.get("instrument") or f"{record['manufacturer']} {record['model']}"
         print(f"{status:10} {location}  {detail}")
         if args.inspect and path.is_file():
             try:
@@ -139,9 +148,10 @@ def audit_inventory(*, args: argparse.Namespace) -> int:
                 print(f"           Cannot inspect FCS header: {error}", file=sys.stderr)
                 failed = True
         counts[status] += 1
-        if status in {"MISSING", "CHANGED"} or (status == "UNREVIEWED" and (args.path or path.is_relative_to(SAMPLE_DIRECTORY / "cross_device"))):
+        in_review_directory = any(path.is_relative_to(directory) for directory in reviewed_directories)
+        if status in {"MISSING", "CHANGED"} or (status == "UNREVIEWED" and (args.path or in_review_directory)):
             failed = True
-        if path.is_relative_to(SAMPLE_DIRECTORY / "cross_device") and path not in expected:
+        if in_review_directory and path not in expected:
             if record is not None:
                 print(f"           Unregistered copy of {by_digest[digest]}")
             failed = True
@@ -389,8 +399,10 @@ def main() -> int:
     commands = parser.add_subparsers(dest="command", required=True)
     check_all = commands.add_parser("check-all", help="Run the real workflow tests for every registered recording.")
     check_all.add_argument("--markdown", type=Path, metavar="PATH", help="Write the same results as a Markdown report.")
+    check_all.add_argument("--workflow", choices=("scattering", "fluorescence"), default="scattering")
     single = commands.add_parser("check", help="Run one FCS and compare with its reviewed expectations when available.")
     single.add_argument("file", type=Path)
+    single.add_argument("--workflow", choices=("scattering", "fluorescence"), default="scattering")
     add = commands.add_parser("add", help="Run one FCS and register its reviewed outcome.")
     add.add_argument("file", type=Path)
     add.add_argument("--manufacturer", help="Override the displayed manufacturer.")
@@ -400,7 +412,7 @@ def main() -> int:
     audit = commands.add_parser("audit", help="Inspect file fingerprints and README consistency.")
     audit.add_argument("path", nargs="?", type=Path, help="Scan a file or directory recursively (default: source checkout).")
     audit.add_argument("--inspect", action="store_true", help="Read FCS headers and show instrument and channel suggestions (requires RosettaX dependencies).")
-    audit.add_argument("--check", action="store_true", help="Fail on fixture drift, missing reviews in cross_device, or a stale README. For an explicit path, require every input to be reviewed.")
+    audit.add_argument("--check", action="store_true", help="Fail on fixture drift, missing scattering or fluorescence reviews, or a stale README. For an explicit path, require every input to be reviewed.")
     audit.add_argument("--update-readme", action="store_true", help="Refresh only the supported cytometers table after checking the source fixtures.")
     arguments = sys.argv[1:]
     if not arguments or arguments[0] not in {"check-all", "check", "add", "audit", "-h", "--help"}:
@@ -409,6 +421,10 @@ def main() -> int:
     try:
         if args.command == "audit":
             return audit_inventory(args=args)
+        if getattr(args, "workflow", None) == "fluorescence":
+            from tools.fluorescence_validation import check_fluorescence
+
+            return check_fluorescence(path=getattr(args, "file", None), markdown=getattr(args, "markdown", None))
         if args.command == "check-all":
             return run_all_checks(markdown=args.markdown)
         return check_file(args=args)

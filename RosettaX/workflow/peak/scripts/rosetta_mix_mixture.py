@@ -28,6 +28,24 @@ from dataclasses import replace
 from typing import Any
 
 
+def _rank_below_dim_marker(
+    *, marker: float, scatter_positions: list[float], payload: dict[str, Any],
+) -> tuple[dict[float, int], dict[float, str]]:
+    """Rank accepted lower-scatter peaks outward, reserving the lowest observed population."""
+    positions = sorted((x for x in scatter_positions if x < marker), reverse=True)
+    if not positions:
+        return {}, {}
+    lowest = min([positions[-1], *payload.get("lower_range_scatter_positions", [])])
+    usable = [x for x in positions if x > lowest]
+    sizes = dict(zip(usable, (125, 100, 70)))
+    reasons = {
+        x: ("Lowest scatter population may contain unresolved bead sizes." if x == lowest
+            else "No smaller reference diameter is available.")
+        for x in positions if x not in sizes
+    }
+    return sizes, reasons
+
+
 class MixtureRosettaScatterPeakProcess(RosettaMixSizeAssignmentProcess):
     """Identify scatter populations with a joint model in log intensity.
 
@@ -126,12 +144,12 @@ class MixtureRosettaScatterPeakProcess(RosettaMixSizeAssignmentProcess):
         })
         regions = (
             ("between the 140 nm and 380 nm markers", [x for x in scatter_positions if lower < x < upper], (147, 203, 296)),
-            ("below the 140 nm marker", sorted((x for x in scatter_positions if x < lower), reverse=True), (125, 100, 70)),
             ("above the 380 nm marker", [x for x in scatter_positions if x > upper], (400, 600, 799, 994)),
         )
-        assignments = {}
+        assignments, unsized_reasons = _rank_below_dim_marker(
+            marker=lower, scatter_positions=scatter_positions, payload=result.peak_lines_payload,
+        )
         unresolved = []
-        unsized_reasons = {}
         for label, positions, diameters in regions:
             if len(positions) != len(diameters):
                 expected = ", ".join(str(size) for size in diameters)
@@ -145,6 +163,7 @@ class MixtureRosettaScatterPeakProcess(RosettaMixSizeAssignmentProcess):
                 (position, float(diameter)) for position, diameter in zip(positions, diameters)
             )
 
+        unresolved.extend(dict.fromkeys(reason for x, reason in unsized_reasons.items() if x < lower))
         if any(x == lower or x == upper for x in scatter_positions):
             unresolved.append("A scatter peak coincides with a marker anchor and was left unsized.")
             unsized_reasons.update(dict.fromkeys({lower, upper}.intersection(scatter_positions), unresolved[-1]))
@@ -326,6 +345,27 @@ class MixtureRosettaScatterPeakProcess(RosettaMixSizeAssignmentProcess):
         positions_above = [position for position in scatter_positions if position > marker_position]
         upper_sizes = (400, 600, 799, 994)
         if anchors[0]["marker_role"] != "Bright marker" and len(marker_diagnostics) != 1:
+            assignments, lower_reasons = _rank_below_dim_marker(
+                marker=marker_position, scatter_positions=scatter_positions, payload=payload,
+            )
+            if (
+                (assignments or lower_reasons)
+                and marker_position not in scatter_positions
+                and anchors[0].get("gate_overlap", 0) < 0.5
+                and any(item["marker_role"] == "Bright marker" for item in marker_diagnostics)
+            ):
+                for row in rows:
+                    row["particle_diameter_nm"] = assignments.get(row["measured_peak_position"], "")
+                reason = "The bright marker has no usable scatter boundary. Peaks above the 140 nm marker remain unsized."
+                result = self._record_size_assignments(
+                    result=result, rows=rows, method="Rank below the measured 140 nm marker",
+                    marker_diameters_nm=(DIM_MARKER_DIAMETER_NM,),
+                )
+                return result, RosettaSizeAssignment(
+                    rows=rows, state=RosettaAssignmentState.PARTIAL if assignments else RosettaAssignmentState.UNRESOLVED,
+                    detail=reason, notices=tuple(dict.fromkeys(lower_reasons.values())),
+                    unsized_reasons={**lower_reasons, **dict.fromkeys(positions_above, reason)},
+                )
             fallback_failure = "Only the dim marker was usable; the bright marker gate yielded no usable marker."
         elif marker_position in scatter_positions:
             fallback_failure = "The marker coincides with a scatter peak, so its position cannot establish the upper bead order."

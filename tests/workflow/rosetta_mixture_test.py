@@ -254,11 +254,47 @@ def complete_mixture_detection():
     )
 
 
+@pytest.mark.parametrize(("off_ceiling_count", "expect_boundary"), [(0, True), (1, True), (60, False)])
+def test_bright_marker_at_shared_scatter_ceiling(*, off_ceiling_count, expect_boundary):
+    """Recover a bright boundary even when most ceiling events belong to other populations."""
+    fluorescence = np.r_[np.linspace(950, 1050, 100), np.linspace(3980, 4020, off_ceiling_count), 7000]
+    edge_values = np.r_[np.full(60, 4000), np.full(100, 50)]
+    events = RosettaEventData(
+        scattering_values=np.linspace(100, 200, fluorescence.size), fluorescence_values=fluorescence,
+        scatter_edge_values={"max": 1000}, scatter_edge_fluorescence={"max": edge_values},
+        removed_saturated_event_count=edge_values.size,
+    )
+    analysis = rosetta_mix.RosettaFluorescenceAnalysis(
+        analysis={}, baseline_peak=None, marker_peaks=[{"mean": 1000, "std": 50}, {"mean": 4000, "std": 100}],
+        baseline_lower_gate=0, baseline_upper_gate=100, saturation_intensity=7000,
+    )
+    markers = rosetta_mix.find_marker_scatter_points(
+        events=events, fluorescence=analysis, recover_clipped_marker=True,
+        settings=rosetta_mix.RosettaRunSettings.from_raw_values(
+            peak_count=10, max_events_for_analysis=10000, process_settings={},
+        ),
+    )
+    bright = next(item for item in markers.diagnostics if item["marker_role"] == "Bright marker")
+    assert bright.get("scatter_boundary") == (1000 if expect_boundary else None)
+
+
+def test_truncated_leftmost_population_supports_order_only(complete_mixture_detection):
+    """Use a truncated low-end population as evidence below two accepted peaks."""
+    result = complete_mixture_detection
+    payload = result.peak_lines_payload
+    payload["points"].pop(0)
+    payload["labels"].pop(0)
+    payload["lower_range_scatter_positions"] = [100.0]
+    result = replace(result, peak_positions=result.peak_positions[1:], table_prefill_rows=result.table_prefill_rows[1:])
+    rows, _ = MixtureRosettaScatterPeakProcess().assign_particle_sizes(result=result)
+    assert [(row["measured_peak_position"], row["particle_diameter_nm"]) for row in rows[:2]] == [(200, 100), (300, 125)]
+
+
 def test_complete_mixture_is_assigned_by_region_and_order(complete_mixture_detection):
     """Assign all known sizes without moving a 400 nm label below its anchor."""
     rows, warning = MixtureRosettaScatterPeakProcess().assign_particle_sizes(result=complete_mixture_detection)
-    assert warning == ""
-    assert [row["particle_diameter_nm"] for row in rows] == [70, 100, 125, 147, 203, 296, 400, 600, 799, 994]
+    assert "Lowest scatter population" in warning
+    assert [row["particle_diameter_nm"] for row in rows] == ["", 100, 125, 147, 203, 296, 400, 600, 799, 994]
     assert rows[6]["measured_peak_position"] > 10000
 
 
@@ -276,7 +312,7 @@ def test_incomplete_or_extra_middle_populations_leave_outer_sizes(complete_mixtu
     payload["labels"] = [label for _point, label in retained] + ["Scatter"] * len(middle)
     result = replace(complete_mixture_detection, peak_lines_payload=payload)
     rows, warning = MixtureRosettaScatterPeakProcess().assign_particle_sizes(result=result)
-    assert [row["particle_diameter_nm"] for row in rows] == [70, 100, 125, "", "", "", 400, 600, 799, 994]
+    assert [row["particle_diameter_nm"] for row in rows] == ["", 100, 125, "", "", "", 400, 600, 799, 994]
     assert warning.startswith(f"Partial result: Found {len(middle)} validated scatter peak")
     assert "Expected 3 (147, 203, 296 nm)" in warning
 
@@ -298,8 +334,8 @@ def test_incomplete_outer_regions_stay_unsized(complete_mixture_detection, below
         table_prefill_rows=[{"measured_peak_position": x} for x in positions],
     )
     rows, warning = MixtureRosettaScatterPeakProcess().assign_particle_sizes(result=result)
-    assert bool(warning) == (below_count != 3 or above_count != 4)
-    expected_below = [70, 100, 125] if below_count == 3 else [""] * below_count
+    assert bool(warning) == (below_count > 0 or above_count != 4)
+    expected_below = {0: [], 1: [""], 2: ["", 125], 3: ["", 100, 125]}[below_count]
     expected_above = [400, 600, 799, 994] if above_count == 4 else [""] * above_count
     assert [row["particle_diameter_nm"] for row in rows] == [
         *expected_below, 147, 203, 296, *expected_above,
@@ -319,7 +355,7 @@ def test_partial_assignment_preserves_outer_rows_and_annotations(monkeypatch, co
         max_events_for_analysis=10000, process_settings={},
     )
     assert result.warning
-    assert [row["particle_diameter_nm"] for row in result.table_prefill_rows] == [70, 100, 125, "", "", "", 400, 600, 799, 994]
+    assert [row["particle_diameter_nm"] for row in result.table_prefill_rows] == ["", 100, 125, "", "", "", 400, 600, 799, 994]
     annotations = result.peak_lines_payload["scatter_guide_annotations"]
     assert all(entry["kind"] == "marker" or not 1000 < entry["x"] < 10000 for entry in annotations)
     assert result.status.startswith("Partial result: Found 2")
@@ -337,10 +373,10 @@ def test_complete_assignment_publishes_expected_size_annotations(monkeypatch, co
         backend=object(), detector_channels={}, peak_count=10,
         max_events_for_analysis=10000, process_settings={},
     )
-    assert not result.warning
+    assert result.warning
     assert len(result.table_prefill_rows) == 10
-    assert result.peak_lines_payload["rosetta_sizing"]["state"] == "assigned"
-    assert result.table_prefill_rows[0]["particle_diameter_nm"] == 70
+    assert result.peak_lines_payload["rosetta_sizing"]["state"] == "partial"
+    assert result.table_prefill_rows[0]["particle_diameter_nm"] == ""
     annotations = result.peak_lines_payload["scatter_guide_annotations"]
     assert [entry["label"] for entry in annotations if 1000 < entry["x"] < 10000] == ["147 nm", "203 nm", "296 nm"]
     assert all(entry["x"] > 10000 for entry in annotations if entry["label"] == "400 nm")
@@ -363,8 +399,8 @@ def test_successful_assignment_preserves_saturation_exclusion(monkeypatch, compl
         backend=object(), detector_channels={}, peak_count=10,
         max_events_for_analysis=10000, process_settings={},
     )
-    assert not result.warning
-    assert result.status == payload["saturation_guard_message"]
+    assert result.warning
+    assert payload["saturation_guard_message"] in result.status
     assert result.peak_lines_payload["saturation_guard_excluded_positions"] == [30000.0]
     assert all(
         entry["kind"] != "excluded"
@@ -431,8 +467,8 @@ def test_complete_scatter_ladder_identifies_single_marker_by_rank():
 
 
 @pytest.mark.parametrize("higher_peaks", [0, 2, 3, 4])
-def test_dim_marker_alone_leaves_peaks_unsized(*, higher_peaks):
-    """Leave sizes blank when only the dim marker has a usable scatter position."""
+def test_dim_marker_ranks_lower_peaks_only(*, higher_peaks):
+    """Rank outward below a confirmed dim marker and withhold the lowest peak."""
     scatter_positions = [12.5, 25.0, 50.0, 75.0, *[200.0 + 100.0 * index for index in range(higher_peaks)]]
     scatter_points = [{"x": position, "y": 20.0, "kind": "non_fluorescent"} for position in scatter_positions]
     detection = PeakProcessResult(
@@ -453,13 +489,13 @@ def test_dim_marker_alone_leaves_peaks_unsized(*, higher_peaks):
         },
     )
     _, rows, status = MixtureRosettaScatterPeakProcess().resolve_particle_sizes(result=detection)
-    assert [row["particle_diameter_nm"] for row in rows] == [""] * len(scatter_positions)
-    assert "Diameters are blank" in status
+    assert [row["particle_diameter_nm"] for row in rows] == ["", 70, 100, 125] + [""] * higher_peaks
+    assert "Lowest scatter population" in status
 
 
 @pytest.mark.parametrize(
     ("usable_marker", "removed_positions"),
-    [("Dim marker", {1100}), ("Bright marker", {9000}), ("Dim marker", {30000}),
+    [("Dim marker", {1100}), ("Bright marker", {9000}), ("Dim marker", {30000}), ("Dim marker", {200}),
      ("Bright marker", {100}), ("Bright marker", {15000})],
 )
 def test_single_marker_does_not_shift_bead_identities(
@@ -516,15 +552,22 @@ def test_single_marker_does_not_shift_bead_identities(
     bright_ladder_complete = usable_marker == "Bright marker" and not removed_positions.intersection(
         {11000, 15000, 20000, 30000},
     )
-    assert assigned_sizes == ([400, 600, 799, 994] if bright_ladder_complete else [])
+    dim_ladder_complete = usable_marker == "Dim marker"
+    expected_sizes = ([125] if 200 in removed_positions else [100, 125]) if dim_ladder_complete else []
+    if bright_ladder_complete:
+        expected_sizes = [400, 600, 799, 994]
+    assert assigned_sizes == expected_sizes
     assert all(
         diameter == reference_by_position[position]
         for position, diameter in assignments.items() if diameter
     )
     provenance = resolved.peak_lines_payload.get("rosetta_size_assignments", [])
     assert len(provenance) == len(assigned_sizes)
-    assert all(entry["marker_diameters_nm"] == [380.0] for entry in provenance)
-    assert ("dim fluorescent marker was not resolved" if bright_ladder_complete else "Diameters are blank") in status
+    assert all(entry["marker_diameters_nm"] == ([140.0] if dim_ladder_complete else [380.0]) for entry in provenance)
+    if dim_ladder_complete:
+        assert "above the 140 nm marker remain unsized" in status
+    else:
+        assert ("dim fluorescent marker was not resolved" if bright_ladder_complete else "Diameters are blank") in status
 
 
 @pytest.mark.parametrize(("dim_count", "overlap", "retained"), [(300, 0.0, ["Bright marker"]), (850, 0.0, []), (300, 0.7, [])])

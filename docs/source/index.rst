@@ -40,6 +40,7 @@ Choose your path
         - :doc:`workflows/scattering`
         - :doc:`workflows/peak_identification`
         - :doc:`workflows/apply`
+        - :doc:`validation`
 
     .. container:: rx-card
 
@@ -83,6 +84,7 @@ Full documentation map
 
     Start <quickstart>
     Guide <interface>
+    Validation <validation>
     Theory <theory>
     API <code>
     Resources <resources>
