@@ -33,8 +33,8 @@ def test_fcs_inspector_uses_one_open_card(monkeypatch) -> None:
     header, body = card.children
     assert isinstance(header.children, html.H1)
     assert isinstance(body, dbc.CardBody)
-    assert {getattr(child, "id", None) for child in body.children} >= {
-        "fcs-inspector-upload",
-        "fcs-inspector-status",
-        "fcs-inspector-report",
-    }
+    _, upload_panel, report = body.children
+    upload, loading = upload_panel.children
+    assert upload.id == "fcs-inspector-upload"
+    assert loading.children.id == "fcs-inspector-status"
+    assert report.id == "fcs-inspector-report"
