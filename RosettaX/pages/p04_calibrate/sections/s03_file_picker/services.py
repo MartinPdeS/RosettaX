@@ -10,7 +10,6 @@ from RosettaX.pages.p04_calibrate.sections.s02_calibration_picker import (
 from RosettaX.utils import checks, plottings
 from RosettaX.utils.reader import FCSFile
 from RosettaX.utils.runtime_config import RuntimeConfig
-from RosettaX.utils.upload_limits import format_upload_size
 from RosettaX.workflow.apply_calibration.fluorescence import (
     apply_legacy_calibration_to_series,
 )
@@ -24,13 +23,6 @@ logger = logging.getLogger(__name__)
 
 
 _SAVED_UPLOAD_TIMESTAMP = re.compile(r"_\d{8}_\d{6}_\d{6}$")
-
-
-def build_upload_prompt_text() -> str:
-    """
-    Build the default FCS upload prompt text.
-    """
-    return f"Upload one or more FCS files. Maximum file size: {format_upload_size()}."
 
 
 def build_upload_directory() -> Path:
@@ -536,10 +528,10 @@ def build_preview_histogram_payload(
 
     if selected_path is None:
         message = "Upload an FCS file to preview its histogram."
-        return "0", build_empty_preview_figure(message), graph_style, message
+        return "0", build_empty_preview_figure(""), {**graph_style, "display": "none"}, message
     if not channel:
-        message = "Select a calibration-affected channel to preview its histogram."
-        return "0", build_empty_preview_figure(message), graph_style, message
+        message = "Choose a calibration with a matching channel."
+        return "0", build_empty_preview_figure(""), {**graph_style, "display": "none"}, message
 
     use_log_x, use_log_y = Scatter2DGraph.axis_scale_from_toggle_values(
         axis_scale_toggle_values,
@@ -559,8 +551,8 @@ def build_preview_histogram_payload(
         )
 
         if calibration_summary is None:
-            message = "Select a calibration file to preview the calibrated channel."
-            return "0", build_empty_preview_figure(message), graph_style, message
+            message = "Select a calibration for this channel."
+            return "0", build_empty_preview_figure(""), {**graph_style, "display": "none"}, message
 
         calibration_payload = calibration_summary.get("calibration_payload", {})
         if not isinstance(calibration_payload, dict) or not calibration_payload:
@@ -665,11 +657,11 @@ def build_preview_histogram_payload(
             channel,
         )
         message = f"Could not render calibrated preview: {type(exception).__name__}: {exception}"
-        return "0", build_empty_preview_figure(message), graph_style, message
+        return "0", build_empty_preview_figure(""), {**graph_style, "display": "none"}, message
 
     return (
         str(int(histogram.values.size)),
         figure,
         graph_style,
-        f"Showing calibrated preview for {Path(selected_path).name} · {channel} -> {calibrated_channel_label}",
+        f"Calibrated channel: {calibrated_channel_label}",
     )

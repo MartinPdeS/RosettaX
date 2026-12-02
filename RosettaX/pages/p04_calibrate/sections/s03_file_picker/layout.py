@@ -3,6 +3,7 @@ import dash
 import dash_bootstrap_components as dbc
 import logging
 from . import services
+from .target_model import TargetModelLayout
 from RosettaX.ui import WorkflowStep
 from RosettaX.utils import ui_forms
 from RosettaX.workflow.plotting.scatter2d import Scatter2DGraph, Scatter2DGraphIds
@@ -12,16 +13,9 @@ logger = logging.getLogger(__name__)
 
 
 WORKFLOW_STEP = WorkflowStep(
-    title="Upload input FCS",
-    description=(
-        "Load one or more experimental FCS files that should receive the calibrated "
-        "output channels."
-    ),
-    hover_description=(
-        "Upload one or more FCS files to apply a saved calibration. When multiple files "
-        "are uploaded, RosettaX checks whether their channel structure is consistent "
-        "before continuing."
-    ),
+    title="Input files and preview",
+    description="Upload FCS files and preview the calibrated channel.",
+    hover_description="For scattering, choose a model preset to convert scatter to diameter.",
 )
 
 
@@ -86,168 +80,104 @@ class FilePickerLayout:
         """
         return dbc.CardBody(
             [
-                self._build_upload_panel(),
-                dash.html.Div(
-                    style={
-                        "height": "14px",
-                    },
+                ui_forms.build_upload_panel(
+                    upload_id=self.page.ids.FilePicker.upload,
+                    status_id=self.page.ids.FilePicker.column_consistency_alert,
+                    prompt_text="Select files",
+                    accepted_file_extensions=".fcs",
+                    multiple=True,
+                    initial_text="",
                 ),
-                dash.dcc.Loading(
-                    self._build_alert(),
-                    type="default",
-                ),
-                dash.html.Div(style={"height": "16px"}),
+                TargetModelLayout(ids=self.page.ids.CalibrationPicker).build_layout(),
                 self._build_preview_panel(),
             ],
             style=ui_forms.build_workflow_section_body_style(),
         )
 
-    def _build_upload_panel(self) -> dash.html.Div:
-        """
-        Build the upload panel.
-        """
+    def _build_preview_panel(self) -> dash.html.Div:
+        """Build the uploaded FCS histogram preview panel."""
+        defaults = services.resolve_preview_control_defaults()
+
         return dash.html.Div(
             [
                 dash.html.Div(
                     [
-                        self._build_upload_widget(),
-                    ]
-                ),
-            ]
-        )
-
-    def _build_upload_widget(self) -> dash.dcc.Upload:
-        """
-        Build the Dash upload widget.
-        """
-        return ui_forms.build_upload_widget(
-            upload_id=self.page.ids.FilePicker.upload,
-            prompt_text="Select one or more FCS files",
-            accepted_file_extensions=".fcs",
-            multiple=True,
-        )
-
-    def _build_alert(self) -> dbc.Alert:
-        """
-        Build the upload status alert.
-        """
-        return ui_forms.build_upload_status(
-            status_id=self.page.ids.FilePicker.column_consistency_alert,
-            initial_text=services.build_upload_prompt_text(),
-            class_name="mb-0",
-        )
-
-    def _build_preview_panel(self) -> dbc.Card:
-        """Build the uploaded FCS histogram preview panel."""
-        defaults = services.resolve_preview_control_defaults()
-
-        return dbc.Card(
-            dbc.CardBody(
-                [
-                    dash.html.Div(
-                        [
-                            dash.html.Div(
-                                [
-                                    dash.html.H5(
-                                        "Preview uploaded data",
-                                        style={"marginBottom": "4px"},
-                                    ),
-                                    dash.html.Div(
-                                        "Choose an uploaded file and one of the calibration-affected source channels to preview the calibrated values.",
-                                        style={"fontSize": "0.88rem", "opacity": 0.76},
-                                    ),
-                                ]
-                            ),
-                            dash.html.Div(
-                                [
-                                    dash.html.Div(
-                                        [
-                                            dash.html.Label("File", style={"fontWeight": "650"}),
-                                            ui_forms.persistent_dropdown(
-                                                id=self.page.ids.FilePicker.preview_file,
-                                                options=[],
-                                                value=None,
-                                                clearable=False,
-                                                placeholder="Upload an FCS file",
-                                            ),
-                                        ],
-                                        style={"minWidth": "260px", "flex": "1 1 320px"},
-                                    ),
-                                    dash.html.Div(
-                                        [
-                                            dash.html.Label("Channel", style={"fontWeight": "650"}),
-                                            ui_forms.persistent_dropdown(
-                                                id=self.page.ids.FilePicker.preview_channel,
-                                                options=[],
-                                                value=None,
-                                                clearable=False,
-                                                placeholder="Select an affected channel",
-                                            ),
-                                        ],
-                                        style={"minWidth": "240px", "flex": "1 1 280px"},
-                                    ),
-                                ],
-                                style={
-                                    "display": "flex",
-                                    "gap": "14px",
-                                    "flexWrap": "wrap",
-                                    "alignItems": "end",
-                                },
-                            ),
-                        ],
-                        style={
-                            "display": "flex",
-                            "flexDirection": "column",
-                            "gap": "14px",
-                        },
-                    ),
-                    dash.html.Div(
-                        id=self.page.ids.FilePicker.preview_status,
-                        children="Upload an FCS file to preview its histogram.",
-                        style={
-                            "minHeight": "22px",
-                            "marginTop": "12px",
-                            "fontSize": "0.88rem",
-                            "opacity": 0.78,
-                        },
-                    ),
-                    dash.dcc.Loading(
-                        Scatter2DGraph.build_component(
-                            component_ids=Scatter2DGraphIds(
-                                graph=self.page.ids.FilePicker.preview_graph,
-                                axis_scale_toggle=self.page.ids.FilePicker.preview_axis_scale_toggle,
-                            ),
-                            figure=services.build_empty_preview_figure(
-                                "Upload an FCS file to preview its histogram."
-                            ),
-                            x_log_enabled=bool(defaults["x_log_values"]),
-                            y_log_enabled=bool(defaults["y_log_values"]),
-                            graph_style={
-                                "height": defaults["graph_height"],
-                                "width": "100%",
-                            },
-                            bottom_controls=[
-                                self._build_preview_visibility_control(
-                                    input_id=self.page.ids.FilePicker.preview_graph_visibility_toggle,
-                                ),
-                                self._build_number_of_bins_control(
-                                    input_id=self.page.ids.FilePicker.preview_nbins_input,
-                                    value=defaults["n_bins_for_plots"],
-                                ),
-                                self._build_event_count_control(
-                                    input_id=self.page.ids.FilePicker.preview_event_count_input,
-                                    value="0",
+                        dash.html.Div(
+                            [
+                                dash.html.Label("File", style={"fontWeight": "650"}),
+                                ui_forms.persistent_dropdown(
+                                    id=self.page.ids.FilePicker.preview_file,
+                                    options=[],
+                                    value=None,
+                                    clearable=False,
+                                    placeholder="Select file",
                                 ),
                             ],
+                            style={"minWidth": "260px", "flex": "1 1 320px"},
                         ),
-                        type="default",
+                        dash.html.Div(
+                            [
+                                dash.html.Label("Channel", style={"fontWeight": "650"}),
+                                ui_forms.persistent_dropdown(
+                                    id=self.page.ids.FilePicker.preview_channel,
+                                    options=[],
+                                    value=None,
+                                    clearable=False,
+                                    placeholder="Select channel",
+                                ),
+                            ],
+                            style={"minWidth": "240px", "flex": "1 1 280px"},
+                        ),
+                    ],
+                    style={
+                        "display": "flex",
+                        "gap": "14px",
+                        "flexWrap": "wrap",
+                        "alignItems": "end",
+                    },
+                ),
+                dash.html.Div(
+                    id=self.page.ids.FilePicker.preview_status,
+                    style={
+                        "minHeight": "22px",
+                        "marginTop": "12px",
+                        "fontSize": "0.88rem",
+                        "opacity": 0.78,
+                    },
+                ),
+                dash.dcc.Loading(
+                    Scatter2DGraph.build_component(
+                        component_ids=Scatter2DGraphIds(
+                            graph=self.page.ids.FilePicker.preview_graph,
+                            axis_scale_toggle=self.page.ids.FilePicker.preview_axis_scale_toggle,
+                        ),
+                        figure=services.build_empty_preview_figure(""),
+                        x_log_enabled=bool(defaults["x_log_values"]),
+                        y_log_enabled=bool(defaults["y_log_values"]),
+                        graph_style={
+                            "height": defaults["graph_height"],
+                            "width": "100%",
+                        },
+                        bottom_controls=[
+                            self._build_preview_visibility_control(
+                                input_id=self.page.ids.FilePicker.preview_graph_visibility_toggle,
+                            ),
+                            self._build_number_of_bins_control(
+                                input_id=self.page.ids.FilePicker.preview_nbins_input,
+                                value=defaults["n_bins_for_plots"],
+                            ),
+                            self._build_event_count_control(
+                                input_id=self.page.ids.FilePicker.preview_event_count_input,
+                                value="0",
+                            ),
+                        ],
                     ),
-                ],
-                style=ui_forms.build_workflow_panel_body_style(),
-            ),
-            style=ui_forms.build_workflow_subpanel_card_style(
-                color_name=self.card_color,
-            ),
+                    type="default",
+                ),
+            ],
+            id=self.page.ids.FilePicker.preview_panel,
+            hidden=True,
+            className="mt-3",
         )
 
     def _build_number_of_bins_control(self, *, input_id: str, value: int) -> dash.html.Div:

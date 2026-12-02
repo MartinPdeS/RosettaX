@@ -298,8 +298,13 @@ class Test_ApplyCalibrationPage:
         text_nodes = _collect_text(layout)
 
         assert "Target particle model" not in text_nodes
-        assert "Model parameters" in text_nodes
-        assert "Target Mie relation preview" in text_nodes
+        assert "Calibration preview" not in text_nodes
+        assert "Model parameters" not in text_nodes
+        first_card = _find_component_by_id(layout, "apply_calibration-workflow-section-1")
+        second_card = _find_component_by_id(layout, "apply_calibration-workflow-section-2")
+        assert "Model preset" not in _collect_text(first_card)
+        assert "Model preset" in _collect_text(second_card)
+        assert "Target Mie relation preview" in _collect_text(second_card)
 
     def test_layout_starts_with_custom_preset_and_hidden_target_model_boxes(
         self,

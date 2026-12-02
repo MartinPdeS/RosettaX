@@ -37,13 +37,11 @@ class CalibrationPicker:
         self.page = page
         self.section_number = section_number
         self.card_color = card_color
-        self.secondary_card_color = "gray"
 
         self.layout_builder = CalibrationPickerLayout(
             page=self.page,
             section_number=self.section_number,
             card_color=self.card_color,
-            secondary_card_color=self.secondary_card_color,
         )
 
         self.callback_registrar = CalibrationPickerCallbacks(
@@ -52,11 +50,10 @@ class CalibrationPicker:
 
         logger.debug(
             "Initialized CalibrationPicker section with page=%s section_number=%r "
-            "card_color=%r secondary_card_color=%r",
+            "card_color=%r",
             self.page.__class__.__name__,
             self.section_number,
             self.card_color,
-            self.secondary_card_color,
         )
 
     def get_layout(self) -> dbc.Card:

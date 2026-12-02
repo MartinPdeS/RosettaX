@@ -107,9 +107,8 @@ class FilePickerCallbacks:
 
                 return FilePickerResult(
                     uploaded_fcs_path_store=None,
-                    alert_children=services.build_upload_prompt_text(),
-                    alert_color="danger",
-                    alert_is_open=True,
+                    alert_children="",
+                    alert_is_open=False,
                 ).to_tuple()
 
             try:
@@ -190,6 +189,7 @@ class FilePickerCallbacks:
         @dash.callback(
             dash.Output(self.page.ids.FilePicker.preview_file, "options"),
             dash.Output(self.page.ids.FilePicker.preview_file, "value"),
+            dash.Output(self.page.ids.FilePicker.preview_panel, "hidden"),
             dash.Input(self.page.ids.Stores.uploaded_fcs_path_store, "data"),
             dash.Input(self.page.ids.Stores.selected_calibration_summary_store, "data"),
             dash.State(self.page.ids.FilePicker.preview_file, "value"),
@@ -199,11 +199,12 @@ class FilePickerCallbacks:
             uploaded_fcs_paths: Any,
             selected_calibration_summary: Any,
             current_file: Any,
-        ) -> tuple[list[dict[str, str]], str | None]:
-            return services.build_preview_file_selection(
+        ) -> tuple[list[dict[str, str]], str | None, bool]:
+            options, value = services.build_preview_file_selection(
                 uploaded_fcs_paths,
                 current_value=current_file,
             )
+            return options, value, not bool(options)
 
         @dash.callback(
             dash.Output(self.page.ids.FilePicker.preview_channel, "options"),

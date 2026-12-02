@@ -210,7 +210,7 @@ class Test_FilePickerPreview:
         assert captured.detector_column == "FSC-A"
         assert figure.layout.xaxis.type == "log"
         assert style == {"height": "420px"}
-        assert "calibrated preview" in status
+        assert status == "Calibrated channel: FSC-A"
 
     def test_histogram_can_hide_preview_graph(self, monkeypatch) -> None:
         """Check histogram can hide preview graph."""

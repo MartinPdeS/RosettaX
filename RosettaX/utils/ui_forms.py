@@ -196,8 +196,48 @@ def build_upload_status(
         id=status_id,
         color=color,
         is_open=True,
-        className=class_name,
-        style={"borderRadius": styling.get_radius_token("sm", "8px")},
+        className=f"{class_name} p-0 border-0 bg-transparent",
+    )
+
+
+def build_upload_panel(
+    *,
+    upload_id: Any,
+    status_id: Any,
+    prompt_text: str,
+    accepted_file_extensions: str,
+    multiple: bool,
+    initial_text: str,
+) -> html.Div:
+    """Build the file selector and its loading and status feedback.
+
+    Parameters
+    ----------
+    upload_id, status_id : str or dict
+        Dash component IDs used by the page's upload callbacks.
+    prompt_text, initial_text : str
+        Selector label and initial status message, respectively.
+    accepted_file_extensions : str
+        Comma-separated extensions accepted by the file selector.
+    multiple : bool
+        Whether a selection may contain multiple files.
+
+    Returns
+    -------
+    html.Div
+        Upload panel for embedding in a workflow card.
+    """
+    return html.Div(
+        [
+            build_upload_widget(
+                upload_id=upload_id,
+                prompt_text=prompt_text,
+                accepted_file_extensions=accepted_file_extensions,
+                multiple=multiple,
+            ),
+            dcc.Loading(build_upload_status(status_id=status_id, initial_text=initial_text), type="default"),
+        ],
+        className="rosettax-upload-panel",
     )
 
 
@@ -784,7 +824,7 @@ def build_section_intro(
         )
 
     heading_style = styling.merge_style(default_title_style, title_style_overrides)
-    if title_tooltip_target_id and title_tooltip_id:
+    if title_tooltip_target_id and title_tooltip_id and (title_tooltip_text or description):
         title_content: Any = html.Div(
             [
                 heading_factory(title, style={**heading_style, "margin": "0"}),

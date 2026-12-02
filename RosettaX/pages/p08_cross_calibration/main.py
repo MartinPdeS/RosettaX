@@ -24,10 +24,7 @@ class CrossCalibrationPage:
         self.style = styling.PAGE
         self.workflow_header = WorkflowHeader(
             title="Cross calibration",
-            description=(
-                "Create a transfer calibration from a primary reference bead set used less often to a cheaper routine bead set measured more often. "
-                "This workflow is experimental and may change as transfer-calibration support develops."
-            ),
+            description="",
             steps=[self.upload_step, self.result_step, self.export_step],
             column_kwargs={"xl": True},
         )
@@ -207,18 +204,13 @@ class CrossCalibrationPage:
                         title,
                         style={"marginBottom": "10px"},
                     ),
-                    ui_forms.build_upload_widget(
+                    ui_forms.build_upload_panel(
                         upload_id=upload_id,
                         prompt_text=button_text,
                         accepted_file_extensions=".json",
                         multiple=False,
-                    ),
-                    dcc.Loading(
-                        ui_forms.build_upload_status(
-                            status_id=feedback_id,
-                            initial_text="No file loaded.",
-                        ),
-                        type="default",
+                        status_id=feedback_id,
+                        initial_text="No file loaded.",
                     ),
                     html.Hr(),
                     html.Div(

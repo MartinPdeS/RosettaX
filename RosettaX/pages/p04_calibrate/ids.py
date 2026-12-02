@@ -129,6 +129,7 @@ class Ids:
         upload = f"{page_name}-upload"
         upload_status = f"{page_name}-upload-status"
         column_consistency_alert = f"{page_name}-column-consistency-alert"
+        preview_panel = f"{page_name}-file-picker-preview-panel"
         preview_file = f"{page_name}-preview-file"
         preview_channel = f"{page_name}-preview-channel"
         preview_axis_scale_toggle = f"{page_name}-preview-axis-scale-toggle"
