@@ -83,18 +83,13 @@ class FCSSlicerPage:
         return self._build_section_card(
             workflow_step=self.workflow_header.get_workflow_step(workflow_step=self.upload_step),
             children=[
-                ui_forms.build_upload_widget(
+                ui_forms.build_upload_panel(
                     upload_id=self.ids.upload,
                     prompt_text="Select one or more FCS files",
                     accepted_file_extensions=".fcs",
                     multiple=True,
-                ),
-                dcc.Loading(
-                    ui_forms.build_upload_status(
-                        status_id=self.ids.upload_feedback,
-                        initial_text="No files loaded.",
-                    ),
-                    type="default",
+                    status_id=self.ids.upload_feedback,
+                    initial_text="No files loaded.",
                 ),
             ],
         )

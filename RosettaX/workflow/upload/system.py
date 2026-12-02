@@ -41,7 +41,7 @@ def register_system_detection(*, ids) -> None:
     def detect_system(page_state, previous_file):
         file_path = (page_state or {}).get("uploaded_fcs_path")
         if not file_path:
-            return None, None, "Upload a bead FCS file to identify the cytometer."
+            return None, None, ""
         if file_path == previous_file:
             return dash.no_update, dash.no_update, dash.no_update
         try:

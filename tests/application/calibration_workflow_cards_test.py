@@ -115,7 +115,9 @@ def test_calibration_workflow_cards_have_expected_open_state_and_tooltips(
         page.workflow_header if page_name == "cross-calibration"
         else page.sections[0].workflow_header
     )
-    overview_text = _collect_text(workflow_header.build_header())
+    overview = workflow_header.build_header()
+    overview_text = _collect_text(overview)
+    assert (_find_component_by_type(overview, dbc.Tooltip) is None) == (page_name == "cross-calibration")
 
     for section_key, step in zip(section_keys, workflow_header.steps, strict=True):
         card = _find_component_by_id(

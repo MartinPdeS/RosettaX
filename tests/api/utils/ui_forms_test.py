@@ -60,4 +60,4 @@ def test_upload_status_uses_the_standard_alert_format() -> None:
     if status_properties is None:
         status_properties = status.to_plotly_json()["props"]
     assert status_properties["is_open"] is True
-    assert status_properties["className"] == "mb-0 mt-3"
+    assert status_properties["className"] == "mb-0 mt-3 p-0 border-0 bg-transparent"

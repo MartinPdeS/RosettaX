@@ -2,7 +2,11 @@ Apply-calibration workflow
 ==========================
 
 Use the apply workflow to add calibrated outputs to one or more experimental
-FCS files using an existing saved calibration.
+FCS files using an existing saved calibration. In **Select calibration**, upload
+the calibration JSON and confirm its source channel. In **Input files and
+preview**, upload the FCS files. For scattering, choose a **Model preset** above
+the histogram, or select **Custom** to edit the particle model and inspect its
+Mie relation.
 
 
 Request validation
