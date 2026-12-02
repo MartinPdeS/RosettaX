@@ -154,12 +154,15 @@ def main() -> None:
         if arguments.sample_file:
             for path in ["/fluorescence", "/scattering"]:
                 measure_navigation(f"before upload {path}", path)
-                measure(
-                    f"upload {path}",
-                    lambda: page.locator(
-                        'input[type="file"][accept=".fcs"]'
-                    ).first.set_input_files(arguments.sample_file),
-                )
+                with page.expect_response(lambda response: response.url.endswith("/api/uploads/stream")) as upload:
+                    measure(
+                        f"upload {path}",
+                        lambda: page.locator(
+                            'input[type="file"][accept=".fcs"]'
+                        ).first.set_input_files(arguments.sample_file),
+                    )
+                if not upload.value.ok:
+                    raise RuntimeError(f"Streaming upload failed on {path}: HTTP {upload.value.status}")
                 if (
                     f"Loaded file: {arguments.sample_file.name}"
                     not in page.locator("#page-content").text_content()

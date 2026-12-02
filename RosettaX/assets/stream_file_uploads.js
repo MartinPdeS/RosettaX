@@ -134,7 +134,9 @@
             return;
         }
 
-        var uploadRoot = input.closest(UPLOAD_SELECTOR);
+        // Dash renders the styled drop zone inside the component that owns the ID.
+        var dropZone = input.closest(UPLOAD_SELECTOR);
+        var uploadRoot = dropZone && dropZone.closest("[id]");
         if (!uploadRoot || !uploadRoot.id) {
             return;
         }
