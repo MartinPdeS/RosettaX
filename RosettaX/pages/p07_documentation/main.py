@@ -1,7 +1,12 @@
 import dash
 import dash_bootstrap_components as dbc
 from .components import build_documentation_container
-from .validation import VALIDATION_PATH, WORKFLOWS, validation_detail_layout, validation_layout
+from .validation import (
+    VALIDATION_PATH,
+    WORKFLOWS,
+    validation_detail_layout,
+    validation_layout,
+)
 from dash import dcc, html
 from functools import partial
 
