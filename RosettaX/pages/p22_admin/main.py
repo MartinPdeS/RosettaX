@@ -349,6 +349,7 @@ class AdminPage:
                         columns=[
                             {"name": "Time (UTC)", "id": "visited_at"},
                             {"name": "Location", "id": "location"},
+                            {"name": "IP address", "id": "ip_address"},
                             {"name": "Page", "id": "path"},
                             {"name": "Details", "id": "details"},
                         ],
