@@ -23,6 +23,7 @@
 !LICENSE
 !meta.yaml
 !pyproject.toml
+!/ruff.toml
 !README.rst
 !/readme.yml
 !/VALIDATION.md
