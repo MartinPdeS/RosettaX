@@ -102,14 +102,14 @@ no-sections = true
 "RosettaX/_version.py" = ["UP006", "UP007", "UP035"]
 
 [project.optional-dependencies]
-release = ["martinpdes-maintenance==0.2.3"]
-testing = ["martinpdes-maintenance[testing]==0.2.3", "pytest-json-report ~=1.5", "coverage ~=7.6", "pytest-cov<8"]
+release = ["martinpdes-maintenance==0.2.4"]
+testing = ["martinpdes-maintenance[testing]==0.2.4", "pytest-json-report ~=1.5", "coverage ~=7.6", "pytest-cov<8"]
 
 documentation = [
-    "MartinPdeS-docs>=0.4.0,<0.5",
+    "MartinPdeS-docs==0.6.1",
 ]
 
-dev = ["martinpdes-maintenance[quality]==0.2.3", "flake8 ==7.4.1"]
+dev = ["martinpdes-maintenance[quality]==0.2.4", "flake8 ==7.4.1"]
 
 bundling = [
     "pyinstaller >=6.14,<7",
@@ -117,7 +117,7 @@ bundling = [
 
 # Keep the unreleased README pilot out of distribution metadata.
 [dependency-groups]
-readme = ["martinpdes-maintenance @ git+https://github.com/MartinPdeS/MartinPdeS-maintenance.git@1f47c0ca92f8d6fd7440190aa16c7bea662cd26d"]
+readme = ["martinpdes-maintenance==0.2.4"]
 
 [tool.mps-maintenance]
 version-file = "RosettaX/_version.py"
