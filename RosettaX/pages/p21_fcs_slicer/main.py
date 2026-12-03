@@ -3,15 +3,7 @@ import dash_bootstrap_components as dbc
 from . import services
 from .ids import Ids
 from dash import dcc, html
-from RosettaX.ui import (
-    WorkflowHeader,
-    WorkflowStep,
-)
 from RosettaX.utils import styling, ui_forms
-from RosettaX.workflow.calibration_cards import (
-    build_calibration_workflow_section_card,
-    build_fcs_tool_card_stack,
-)
 from RosettaX.workflow.file_selection import UploadedFile, UploadedFileBatch
 from typing import Any
 
@@ -21,46 +13,53 @@ class FCSSlicerPage:
 
     def __init__(self) -> None:
         self.ids = Ids()
-        self.workflow_header = WorkflowHeader(
-            title="Slicing",
-            description=(
-                "Upload a compatible batch, choose the detector channels to keep, "
-                "and download sliced FCS copies with every event preserved."
-            ),
-            steps=[self.upload_step, self.selection_step],
-            column_kwargs={"xl": True},
-        )
-
-    upload_step = WorkflowStep(
-        title="Upload compatible files",
-        description=(
-            "Load one or more FCS files. RosettaX checks that their channels, FCS "
-            "versions, and detector voltages match."
-        ),
-        hover_description=(
-            "Files must have the same channels, FCS version, and detector voltages."
-        ),
-    )
-
-    selection_step = WorkflowStep(
-        title="Choose channels and download",
-        description="Select the detector channels to keep and download the sliced files in one ZIP.",
-        hover_description="Sliced files preserve every event, the selected channel metadata, and the original channel order.",
-    )
 
     def layout(self) -> dbc.Container:
+        """Build the upload and download controls in one card."""
         return dbc.Container(
             [
-                build_fcs_tool_card_stack(
-                    [
-                        dcc.Store(
-                            id=self.ids.file_store, data=None, storage_type="session"
+                dcc.Store(id=self.ids.file_store, data=None, storage_type="session"),
+                dcc.Download(id=self.ids.download),
+                ui_forms.build_fcs_tool_card(
+                    title="Slicing",
+                    children=[
+                        html.P(
+                            "Upload FCS files with matching channels, FCS versions, and detector voltages. "
+                            "Choose the channels to keep. Sliced files preserve every event and the original channel order.",
+                            className="mb-0",
                         ),
-                        dcc.Download(id=self.ids.download),
-                        self._build_header_card(),
-                        self._build_upload_card(),
-                        self._build_selection_card(),
-                    ]
+                        ui_forms.build_upload_panel(
+                            upload_id=self.ids.upload,
+                            prompt_text="Select one or more FCS files",
+                            accepted_file_extensions=".fcs",
+                            multiple=True,
+                            status_id=self.ids.upload_feedback,
+                            initial_text="No files loaded.",
+                        ),
+                        dcc.Dropdown(
+                            id=self.ids.channels,
+                            options=[],
+                            value=[],
+                            multi=True,
+                            placeholder="Upload a compatible FCS batch first",
+                        ),
+                        html.Div(
+                            "No channels available.",
+                            id=self.ids.selection_feedback,
+                            style={"opacity": 0.76},
+                        ),
+                        dbc.Button(
+                            "Download sliced FCS files",
+                            id=self.ids.export_button,
+                            color="primary",
+                            disabled=True,
+                            className="align-self-start",
+                        ),
+                        html.Div(
+                            id=self.ids.export_feedback,
+                            style={"opacity": 0.76},
+                        ),
+                    ],
                 ),
             ],
             fluid=True,
@@ -70,70 +69,6 @@ class FCSSlicerPage:
                 "paddingRight": "0px",
                 "paddingBottom": "48px",
             },
-        )
-
-    def _build_header_card(self) -> dbc.Card:
-        return self.workflow_header.build_header(
-            step_target_page_name=self.ids.page_prefix,
-            style_overrides={"marginBottom": "0px"},
-        )
-
-
-    def _build_upload_card(self) -> dbc.Card:
-        return self._build_section_card(
-            workflow_step=self.workflow_header.get_workflow_step(workflow_step=self.upload_step),
-            children=[
-                ui_forms.build_upload_panel(
-                    upload_id=self.ids.upload,
-                    prompt_text="Select one or more FCS files",
-                    accepted_file_extensions=".fcs",
-                    multiple=True,
-                    status_id=self.ids.upload_feedback,
-                    initial_text="No files loaded.",
-                ),
-            ],
-        )
-
-    def _build_selection_card(self) -> dbc.Card:
-        return self._build_section_card(
-            workflow_step=self.workflow_header.get_workflow_step(workflow_step=self.selection_step),
-            children=[
-                dcc.Dropdown(
-                    id=self.ids.channels,
-                    options=[],
-                    value=[],
-                    multi=True,
-                    placeholder="Upload a compatible FCS batch first",
-                ),
-                html.Div(
-                    "No channels available.",
-                    id=self.ids.selection_feedback,
-                    style={"marginTop": "10px", "opacity": 0.76},
-                ),
-                dbc.Button(
-                    "Download sliced FCS files",
-                    id=self.ids.export_button,
-                    color="primary",
-                    disabled=True,
-                    className="mt-3",
-                ),
-                html.Div(
-                    id=self.ids.export_feedback,
-                    style={"marginTop": "10px", "opacity": 0.76},
-                ),
-            ],
-        )
-
-    def _build_section_card(
-        self,
-        *,
-        workflow_step: WorkflowStep,
-        children: list[Any],
-    ) -> dbc.Card:
-        return build_calibration_workflow_section_card(
-            page_name=self.ids.page_prefix,
-            workflow_step=workflow_step,
-            body_children=children,
         )
 
     def register_callbacks(self) -> "FCSSlicerPage":

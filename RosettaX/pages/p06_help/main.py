@@ -1,7 +1,7 @@
 import dash
 import dash_bootstrap_components as dbc
 from dash import html
-from RosettaX.utils import ui_forms
+from RosettaX.utils import styling, ui_forms
 
 
 class HelpPage:
@@ -32,6 +32,9 @@ class HelpPage:
                         className="p-4",
                     ),
                     className="bg-body-tertiary",
+                    style=ui_forms.build_workflow_section_card_style(
+                        color_name=styling.get_workflow_page_header_color(),
+                    ),
                 ),
                 html.Section(
                     [

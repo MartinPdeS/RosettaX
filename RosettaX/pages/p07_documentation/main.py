@@ -4,6 +4,7 @@ from .components import build_documentation_container
 from .validation import VALIDATION_PATH, WORKFLOWS, validation_detail_layout, validation_layout
 from dash import dcc, html
 from functools import partial
+from RosettaX.utils import styling, ui_forms
 
 DOCUMENTATION_TOPICS = (
     (
@@ -53,12 +54,22 @@ class DocumentationPage:
         """Build the documentation index with guides grouped by topic."""
         return build_documentation_container(
             [
-                html.Header(
-                    [
-                        html.H1("Documentation", id=self._id("hero")),
-                        html.P("Guides for setting up, building, and applying a calibration."),
-                    ],
-                    className="rosettax-docs-intro",
+                dbc.Card(
+                    dbc.CardBody(
+                        html.Header(
+                            [
+                                html.H1("Documentation", id=self._id("hero")),
+                                html.P("Guides for setting up, building, and applying a calibration."),
+                            ],
+                            className="rosettax-docs-intro",
+                            style={"padding": "0"},
+                        ),
+                        style=ui_forms.build_workflow_section_body_style(),
+                    ),
+                    style=ui_forms.build_workflow_section_card_style(
+                        color_name=styling.get_workflow_page_header_color(),
+                        style_overrides={"marginBottom": "16px"},
+                    ),
                 ),
                 html.Nav(
                     [

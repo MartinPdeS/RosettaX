@@ -17,21 +17,6 @@ from RosettaX.workflow import calibration_cards
 from typing import Any
 
 
-def _collect_pattern_ids(component: Any) -> list[dict[str, str]]:
-    """Collect pattern-matching identifiers from the test layout."""
-    component_id = getattr(component, "id", None)
-    pattern_ids = [component_id] if isinstance(component_id, dict) else []
-    children = getattr(component, "children", None)
-
-    if isinstance(children, (list, tuple)):
-        for child in children:
-            pattern_ids.extend(_collect_pattern_ids(child))
-    elif children is not None:
-        pattern_ids.extend(_collect_pattern_ids(children))
-
-    return pattern_ids
-
-
 def _find_component_by_id(component: Any, component_id: Any) -> Any | None:
     """Find a component by its identifier in the test layout."""
     if getattr(component, "id", None) == component_id:
@@ -89,103 +74,35 @@ def _callback_input_id_types(callback: dict[str, Any]) -> set[str]:
 
 
 @pytest.mark.parametrize(
-    (
-        "module_name",
-        "page_class_name",
-        "page_name",
-        "section_keys",
-        "step_section_keys",
-    ),
+    ("module_name", "page_class_name", "title", "action_id_name"),
     [
-        (
-            "RosettaX.pages.p10_visualization.main",
-            "VisualizationPage",
-            "visualization",
-            ("1", "2"),
-            ("1", "2"),
-        ),
-        (
-            "RosettaX.pages.p21_fcs_slicer.main",
-            "FCSSlicerPage",
-            "fcs-slicer",
-            ("1", "2"),
-            ("1", "2"),
-        ),
-        (
-            "RosettaX.pages.p24_fcs_merge.main",
-            "FCSMergePage",
-            "fcs-merge",
-            ("1", "2"),
-            ("1", "2"),
-        ),
+        ("RosettaX.pages.p10_visualization.main", "VisualizationPage", "Visualization", "graph"),
+        ("RosettaX.pages.p21_fcs_slicer.main", "FCSSlicerPage", "Slicing", "export_button"),
+        ("RosettaX.pages.p24_fcs_merge.main", "FCSMergePage", "FCS Merge", "export_button"),
     ],
 )
-def test_fcs_tool_layouts_include_collapsible_cards_with_uniform_gaps(
+def test_fcs_tool_layouts_group_controls_in_one_card(
     monkeypatch,
     module_name: str,
     page_class_name: str,
-    page_name: str,
-    section_keys: tuple[str, ...],
-    step_section_keys: tuple[str, ...],
+    title: str,
+    action_id_name: str,
 ) -> None:
-    """Check FCS tool layouts include collapsible cards with uniform gaps."""
+    """Check that the page heading, upload, and action are in one open card."""
     monkeypatch.setattr(dash, "register_page", lambda *args, **kwargs: None)
     page_module = importlib.import_module(module_name)
     page = getattr(page_module, page_class_name)()
     layout = page.layout()
-    overview_text = _collect_text(page.workflow_header.build_header())
-    pattern_ids = _collect_pattern_ids(layout)
-    card_stack = (
-        layout
-        if page_name == "visualization"
-        else layout.children[0]
-    )
 
-    assert card_stack.style == {
-        "display": "flex",
-        "flexDirection": "column",
-        "gap": calibration_cards.FCS_TOOL_CARD_GAP,
-    }
-    for section_key, step in zip(section_keys, page.workflow_header.steps, strict=True):
-        assert {
-            "type": calibration_cards.TOGGLE_ID_TYPE,
-            "page": page_name,
-            "section": section_key,
-        } in pattern_ids
-        assert {
-            "type": calibration_cards.COLLAPSE_ID_TYPE,
-            "page": page_name,
-            "section": section_key,
-        } in pattern_ids
-        section_card = _find_component_by_id(
-            layout,
-            calibration_cards.workflow_section_dom_id(
-                page_name=page_name,
-                section_key=section_key,
-            ),
-        )
-        assert section_card is not None
-        assert "marginBottom" not in section_card.style
-        assert section_card.children[1].kwargs["is_open"] is False
-        tooltip = _find_component_by_type(section_card.children[0], dbc.Tooltip)
-        assert tooltip is not None
-        assert step.tooltip_text in _collect_text(tooltip)
-        assert f"{section_key}. {step.title}" in _collect_text(section_card.children[0])
-        assert step.number == section_key
-        assert step.title in overview_text
-        assert step.description in overview_text
-
-    direct_cards = [
-        child for child in card_stack.children if isinstance(child, dbc.Card)
-    ]
-    assert direct_cards[0].style["marginBottom"] == "0px"
-
-    for section_key in step_section_keys:
-        assert {
-            "type": calibration_cards.WORKFLOW_STEP_CARD_ID_TYPE,
-            "page": page_name,
-            "section": section_key,
-        } in pattern_ids
+    card, = [child for child in layout.children if isinstance(child, dbc.Card)]
+    header, body = card.children
+    assert isinstance(header, dbc.CardHeader)
+    assert _collect_text(header) == [title]
+    assert _find_component_by_type(header, dbc.Tooltip) is None
+    assert isinstance(body, dbc.CardBody)
+    assert _find_component_by_type(body, dbc.Collapse) is None
+    assert _find_component_by_id(body, page.ids.upload) is not None
+    assert _find_component_by_id(body, getattr(page.ids, action_id_name)) is not None
 
 
 def test_card_toggle_callback_uses_one_writer_for_workflow_step_actions() -> None:

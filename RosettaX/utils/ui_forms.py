@@ -574,6 +574,31 @@ def build_metric_box_style(
     )
 
 
+def build_fcs_tool_card(*, title: str, children: list[Any]) -> dbc.Card:
+    """Build an FCS tool's card with a page heading and accessible controls.
+
+    Parameters
+    ----------
+    title : str
+        Page heading.
+    children : list[Any]
+        Card body components in workflow order.
+
+    Returns
+    -------
+    dbc.Card
+        Styled tool card.
+    """
+    return apply_workflow_section_card_style(
+        dbc.Card(
+            [
+                dbc.CardHeader(html.H1(title, className="h4 mb-0")),
+                dbc.CardBody(children, className="d-flex flex-column gap-3"),
+            ],
+        ),
+    )
+
+
 def apply_workflow_section_card_style(
     card: Any,
     *,

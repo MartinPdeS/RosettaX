@@ -61,6 +61,8 @@ class WorkflowHeader:
         Responsive column settings used to lay out the step cards.
     compact_steps : bool, optional
         Keep step cards in one row and scroll horizontally when space is limited.
+    show_description_tooltip : bool, optional
+        Show an info icon for the description beside the workflow title.
     """
 
     title: str
@@ -69,6 +71,7 @@ class WorkflowHeader:
     card_color: str | None = None
     column_kwargs: dict[str, Any] | None = None
     compact_steps: bool = False
+    show_description_tooltip: bool = field(default=True, kw_only=True)
     _source_steps: list[WorkflowStep] = field(default_factory=list, init=False, repr=False)
 
     def __post_init__(self) -> None:
@@ -129,7 +132,7 @@ class WorkflowHeader:
         """Render the workflow title, description hover, and step cards."""
         return build_workflow_page_header(
             title=self.title,
-            description=self.description,
+            description=self.description if self.show_description_tooltip else "",
             steps=self.steps,
             card_color=card_color or self.card_color,
             alert=alert,
