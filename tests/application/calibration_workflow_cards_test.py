@@ -98,7 +98,7 @@ def test_calibration_workflow_cards_have_expected_open_state_and_tooltips(
     page_name: str,
     section_keys: tuple[str, ...],
 ) -> None:
-    """Check each calibration upload opens as intended and each card has a tooltip."""
+    """Check overview titles, section tooltips, and initial open states."""
     monkeypatch.setattr(dash, "register_page", lambda *args, **kwargs: None)
     sections_callback_module_name = module_name.rsplit(".", 1)[0] + ".sections.callbacks"
     if page_name != "cross-calibration":
@@ -117,7 +117,7 @@ def test_calibration_workflow_cards_have_expected_open_state_and_tooltips(
     )
     overview = workflow_header.build_header()
     overview_text = _collect_text(overview)
-    assert (_find_component_by_type(overview, dbc.Tooltip) is None) == (page_name == "cross-calibration")
+    assert _find_component_by_type(overview, dbc.Tooltip) is None
 
     for section_key, step in zip(section_keys, workflow_header.steps, strict=True):
         card = _find_component_by_id(

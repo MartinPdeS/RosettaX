@@ -28,6 +28,7 @@ class Header:
             steps=workflow_steps,
             card_color=card_color,
             column_kwargs={"lg": 4},
+            show_description_tooltip=False,
         )
 
     def get_layout(self) -> dbc.Card:

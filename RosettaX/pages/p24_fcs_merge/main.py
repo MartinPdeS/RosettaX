@@ -3,15 +3,7 @@ import dash_bootstrap_components as dbc
 from . import services
 from .ids import Ids
 from dash import dcc, html
-from RosettaX.ui import (
-    WorkflowHeader,
-    WorkflowStep,
-)
 from RosettaX.utils import styling, ui_forms
-from RosettaX.workflow.calibration_cards import (
-    build_calibration_workflow_section_card,
-    build_fcs_tool_card_stack,
-)
 from RosettaX.workflow.file_selection import UploadedFile, UploadedFileBatch
 from RosettaX.workflow.upload import services as upload_services
 from typing import Any
@@ -22,51 +14,42 @@ class FCSMergePage:
 
     def __init__(self) -> None:
         self.ids = Ids()
-        self.workflow_header = WorkflowHeader(
-            title="FCS Merge",
-            description=(
-                "Upload compatible FCS files and download one file containing all "
-                "events in the uploaded order."
-            ),
-            steps=[self.upload_step, self.export_step],
-            column_kwargs={"xl": True},
-        )
-
-    upload_step = WorkflowStep(
-        title="Upload compatible files",
-        description=(
-            "RosettaX checks the FCS revision, detector settings, marker labels, instrument, and compensation."
-        ),
-        hover_description=(
-            "Select at least two compatible acquisitions. Detectors can appear in a different "
-            "column order."
-        ),
-    )
-
-    export_step = WorkflowStep(
-        title="Download merged file",
-        description=(
-            "All events are concatenated in input order, using the first file as the "
-            "metadata template."
-        ),
-        hover_description=(
-            "The output uses the first file's detector order and FCS revision. Unsupported vendor keywords are omitted."
-        ),
-    )
 
     def layout(self) -> dbc.Container:
+        """Build the upload and download controls in one card."""
         return dbc.Container(
             [
-                build_fcs_tool_card_stack(
-                    [
-                        dcc.Store(
-                            id=self.ids.file_store, data=None, storage_type="session"
+                dcc.Store(id=self.ids.file_store, data=None, storage_type="session"),
+                dcc.Download(id=self.ids.download),
+                ui_forms.build_fcs_tool_card(
+                    title="FCS Merge",
+                    children=[
+                        html.P(
+                            "Upload at least two compatible FCS files. RosettaX checks the FCS revision, detector settings, "
+                            "marker labels, instrument, and compensation. The merged file keeps events in upload order "
+                            "and uses the first file’s detector order and FCS revision.",
+                            className="mb-0",
                         ),
-                        dcc.Download(id=self.ids.download),
-                        self._build_header_card(),
-                        self._build_upload_card(),
-                        self._build_export_card(),
-                    ]
+                        ui_forms.build_upload_panel(
+                            upload_id=self.ids.upload,
+                            prompt_text="Select FCS files to merge",
+                            accepted_file_extensions=".fcs",
+                            multiple=True,
+                            status_id=self.ids.upload_feedback,
+                            initial_text="No files loaded.",
+                        ),
+                        dbc.Button(
+                            "Download merged FCS file",
+                            id=self.ids.export_button,
+                            color="primary",
+                            disabled=True,
+                            className="align-self-start",
+                        ),
+                        html.Div(
+                            id=self.ids.export_feedback,
+                            style={"opacity": 0.76},
+                        ),
+                    ],
                 ),
             ],
             fluid=True,
@@ -76,57 +59,6 @@ class FCSMergePage:
                 "paddingRight": "0px",
                 "paddingBottom": "48px",
             },
-        )
-
-    def _build_header_card(self) -> dbc.Card:
-        return self.workflow_header.build_header(
-            step_target_page_name=self.ids.page_prefix,
-            style_overrides={"marginBottom": "0px"},
-        )
-
-
-    def _build_upload_card(self) -> dbc.Card:
-        return self._build_section_card(
-            workflow_step=self.workflow_header.get_workflow_step(workflow_step=self.upload_step),
-            children=[
-                ui_forms.build_upload_panel(
-                    upload_id=self.ids.upload,
-                    prompt_text="Select FCS files to merge",
-                    accepted_file_extensions=".fcs",
-                    multiple=True,
-                    status_id=self.ids.upload_feedback,
-                    initial_text="No files loaded.",
-                ),
-            ],
-        )
-
-    def _build_export_card(self) -> dbc.Card:
-        return self._build_section_card(
-            workflow_step=self.workflow_header.get_workflow_step(workflow_step=self.export_step),
-            children=[
-                dbc.Button(
-                    "Download merged FCS file",
-                    id=self.ids.export_button,
-                    color="primary",
-                    disabled=True,
-                ),
-                html.Div(
-                    id=self.ids.export_feedback,
-                    style={"marginTop": "10px", "opacity": 0.76},
-                ),
-            ],
-        )
-
-    def _build_section_card(
-        self,
-        *,
-        workflow_step: WorkflowStep,
-        children: list[Any],
-    ) -> dbc.Card:
-        return build_calibration_workflow_section_card(
-            page_name=self.ids.page_prefix,
-            workflow_step=workflow_step,
-            body_children=children,
         )
 
     def register_callbacks(self) -> "FCSMergePage":
