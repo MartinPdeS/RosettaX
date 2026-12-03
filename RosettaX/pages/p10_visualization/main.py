@@ -1,17 +1,8 @@
 import dash
-import dash_bootstrap_components as dbc
 from . import services
 from .ids import Ids
 from dash import dcc, html
-from RosettaX.ui import (
-    WorkflowHeader,
-    WorkflowStep,
-)
 from RosettaX.utils import styling, ui_forms
-from RosettaX.workflow.calibration_cards import (
-    build_calibration_workflow_section_card,
-    build_fcs_tool_card_stack,
-)
 from RosettaX.workflow.file_selection import UploadedFileBatch
 from RosettaX.workflow.file_selection.services import (
     build_file_options,
@@ -29,49 +20,21 @@ class VisualizationPage:
 
     def __init__(self) -> None:
         self.ids = Ids()
-        self.workflow_header = WorkflowHeader(
-            title="Visualization",
-            description=(
-                "Upload compatible FCS files, choose one to inspect, and view it "
-                "with a 1D histogram or a 2D scatter colored by local event density."
-            ),
-            steps=[self.upload_step, self.plot_step],
-            column_kwargs={"xl": True},
-        )
-
-    upload_step = WorkflowStep(
-        title="Upload FCS file",
-        description=(
-            "Load one or more compatible FCS files so RosettaX can read their channels "
-            "and metadata for plotting."
-        ),
-        hover_description=(
-            "Upload one or more FCS files with matching channels, FCS versions, and "
-            "detector voltages. The file selector in the plot settings lets you choose "
-            "which compatible file to inspect."
-        ),
-    )
-
-    plot_step = WorkflowStep(
-        title="Show data",
-        description="Choose a file and channels, then adjust the plot axes and display settings.",
-        hover_description="View a histogram or scatter plot and adjust its axes and display parameters.",
-    )
 
     def layout(self) -> html.Div:
+        """Build the upload and plotting workspace in one card."""
         default_controls = services.resolve_visualization_control_defaults()
-
-        return build_fcs_tool_card_stack(
+        return html.Div(
             [
-                dcc.Store(
-                    id=self.ids.file_store,
-                    data=None,
-                    storage_type="session",
-                ),
-                self._build_header_card(),
-                self._build_section_card(
-                    workflow_step=self.workflow_header.get_workflow_step(workflow_step=self.upload_step),
-                    body_children=[
+                dcc.Store(id=self.ids.file_store, data=None, storage_type="session"),
+                ui_forms.build_fcs_tool_card(
+                    title="Visualization",
+                    children=[
+                        html.P(
+                            "Upload FCS files with matching channels, FCS versions, and detector voltages. "
+                            "Then select a file and channels to plot.",
+                            className="mb-0",
+                        ),
                         ui_forms.build_upload_panel(
                             upload_id=self.ids.upload,
                             prompt_text="Select one or more compatible FCS files",
@@ -80,21 +43,20 @@ class VisualizationPage:
                             status_id=self.ids.upload_feedback,
                             initial_text="No file loaded.",
                         ),
+                        self._build_plot_workspace(default_controls=default_controls),
                     ],
                 ),
-                self._build_plot_workspace(
-                    default_controls=default_controls,
-                ),
-            ]
+            ],
         )
 
-    def _build_plot_workspace(self, *, default_controls: dict[str, Any]) -> dbc.Card:
+    def _build_plot_workspace(self, *, default_controls: dict[str, Any]) -> html.Div:
+        """Build the file selector, plot settings, and graph."""
         field_label_style = {
             "display": "block",
             "marginBottom": styling.get_spacing_token("xs"),
         }
 
-        workspace = html.Div(
+        return html.Div(
             [
                 html.Div(
                     [
@@ -227,29 +189,6 @@ class VisualizationPage:
                 "minWidth": 0,
             },
         )
-        return self._build_section_card(
-            workflow_step=self.workflow_header.get_workflow_step(workflow_step=self.plot_step),
-            body_children=[workspace],
-        )
-
-    def _build_header_card(self) -> dbc.Card:
-        return self.workflow_header.build_header(
-            step_target_page_name=self.ids.page_prefix,
-            style_overrides={"marginBottom": "0px"},
-        )
-
-    def _build_section_card(
-        self,
-        *,
-        workflow_step: WorkflowStep,
-        body_children: list[Any],
-    ) -> dbc.Card:
-        return build_calibration_workflow_section_card(
-            page_name=self.ids.page_prefix,
-            workflow_step=workflow_step,
-            body_children=body_children,
-        )
-
 
     def register_callbacks(self) -> "VisualizationPage":
         @dash.callback(

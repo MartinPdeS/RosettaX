@@ -44,6 +44,7 @@ class Header:
             steps=workflow_steps,
             card_color=card_color,
             compact_steps=True,
+            show_description_tooltip=False,
         )
 
         logger.debug(
@@ -60,12 +61,6 @@ class Header:
         return self.workflow_header.build_header(
             progress_id=getattr(state_ids, "workflow_progress", None),
             step_target_page_name=getattr(page_ids, "page_name", None),
-            description_tooltip_target_id=getattr(
-                state_ids,
-                "description_tooltip_target",
-                None,
-            ),
-            description_tooltip_id=getattr(state_ids, "description_tooltip", None),
         )
 
     def register_callbacks(self) -> None:

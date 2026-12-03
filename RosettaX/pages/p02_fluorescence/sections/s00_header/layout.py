@@ -12,6 +12,7 @@ def build_workflow(*, workflow_steps: list[WorkflowStep]) -> WorkflowHeader:
         ),
         steps=workflow_steps,
         column_kwargs={"xl": True},
+        show_description_tooltip=False,
     )
 
 def get_layout(section) -> dbc.Card:
@@ -29,10 +30,4 @@ def get_layout(section) -> dbc.Card:
         progress_id=getattr(state_ids, "workflow_progress", None),
         step_target_page_name=getattr(page_ids, "page_name", None),
         card_color=section.card_color,
-        description_tooltip_target_id=getattr(
-            state_ids,
-            "description_tooltip_target",
-            None,
-        ),
-        description_tooltip_id=getattr(state_ids, "description_tooltip", None),
     )

@@ -54,28 +54,6 @@ def _collect_component_ids(component) -> set[str]:
     return collected_ids
 
 
-def _collect_text(component) -> list[str]:
-    """Collect text recursively from the test component tree."""
-    if component is None:
-        return []
-
-    if isinstance(component, str):
-        return [component]
-
-    children = getattr(component, "children", None)
-
-    if children is None:
-        return []
-
-    if isinstance(children, (list, tuple)):
-        collected: list[str] = []
-        for child in children:
-            collected.extend(_collect_text(child))
-        return collected
-
-    return _collect_text(children)
-
-
 class Test_VisualizationPage:
     """Regression checks for visualization page."""
 
@@ -109,11 +87,11 @@ class Test_VisualizationPage:
         assert graph_component is not None
         assert getattr(graph_component, "style", {}) == services.resolve_visualization_control_defaults()["graph_style"]
 
-    def test_layout_groups_controls_and_plot_into_workflow_sections(
+    def test_plot_controls_keep_their_axis_options(
         self,
         monkeypatch,
     ) -> None:
-        """Check layout groups controls and plot into workflow sections."""
+        """Check that the plotting workspace keeps all axis options."""
         monkeypatch.setattr(dash, "register_page", lambda *args, **kwargs: None)
 
         visualization_main = importlib.import_module(
@@ -122,16 +100,5 @@ class Test_VisualizationPage:
         page = visualization_main.VisualizationPage()
 
         layout = page.layout()
-        text_nodes = _collect_text(layout)
-
-        assert "Upload FCS file" in text_nodes
-        assert "Show data" in text_nodes
-        assert "2. Show data" in text_nodes
-        show_data = _find_component_by_id(layout, "visualization-workflow-section-2")
-        show_data_ids = _collect_component_ids(show_data)
-        assert {page.ids.plot_type, page.ids.graph, page.ids.axis_scale_toggle, page.ids.max_events} <= show_data_ids
-        axis_control = _find_component_by_id(show_data, page.ids.axis_scale_toggle)
+        axis_control = _find_component_by_id(layout, page.ids.axis_scale_toggle)
         assert [option["label"] for option in axis_control.kwargs["options"]] == ["X axis", "Y axis", "Color"]
-        assert "Configure plot" not in text_nodes
-        assert "Inspect metadata and plot" not in text_nodes
-        assert "File summary" not in text_nodes
