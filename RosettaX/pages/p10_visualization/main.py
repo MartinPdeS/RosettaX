@@ -1,5 +1,4 @@
 import dash
-import dash_bootstrap_components as dbc
 from . import services
 from .ids import Ids
 from dash import dcc, html
