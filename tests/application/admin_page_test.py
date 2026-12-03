@@ -20,22 +20,22 @@ from RosettaX.workflow.sidebar.services import (
 )
 
 
-def _collect_component_ids(component) -> set[str]:
-    """Collect component identifiers from the test layout."""
+def _collect_components_by_id(*, component) -> dict[str, object]:
+    """Index components in the test layout by their identifiers."""
     component_id = getattr(component, "id", None)
-    collected_ids = {component_id} if isinstance(component_id, str) else set()
+    components = {component_id: component} if isinstance(component_id, str) else {}
     children = getattr(component, "children", None)
 
     if children is None:
-        return collected_ids
+        return components
 
     if isinstance(children, (list, tuple)):
         for child in children:
-            collected_ids.update(_collect_component_ids(child))
-        return collected_ids
+            components.update(_collect_components_by_id(component=child))
+        return components
 
-    collected_ids.update(_collect_component_ids(children))
-    return collected_ids
+    components.update(_collect_components_by_id(component=children))
+    return components
 
 
 def _import_admin_main(monkeypatch: pytest.MonkeyPatch):
@@ -84,7 +84,7 @@ class Test_AdminPage:
 
         layout = admin_main.layout(token="anything")
 
-        assert "admin-visits-over-time-graph" not in _collect_component_ids(layout)
+        assert "admin-visits-over-time-graph" not in _collect_components_by_id(component=layout)
 
     def test_layout_denies_access_with_wrong_or_missing_token(
         self,
@@ -103,8 +103,8 @@ class Test_AdminPage:
         missing_token_layout = admin_main.layout()
         wrong_token_layout = admin_main.layout(token="not-the-token")
 
-        assert "admin-visits-over-time-graph" not in _collect_component_ids(missing_token_layout)
-        assert "admin-visits-over-time-graph" not in _collect_component_ids(wrong_token_layout)
+        assert "admin-visits-over-time-graph" not in _collect_components_by_id(component=missing_token_layout)
+        assert "admin-visits-over-time-graph" not in _collect_components_by_id(component=wrong_token_layout)
 
     def test_layout_grants_access_with_signed_session(
         self,
@@ -144,17 +144,19 @@ class Test_AdminPage:
         assert all(flag in cookie for flag in ("Secure", "HttpOnly", "SameSite=Strict"))
         with flask_app.test_request_context("/admin", headers={"Cookie": cookie.split(";", 1)[0]}):
             layout = admin_main.layout()
-        component_ids = _collect_component_ids(layout)
+        components_by_id = _collect_components_by_id(component=layout)
 
-        assert "admin-visits-over-time-graph" in component_ids
-        assert "admin-page-breakdown-graph" in component_ids
-        assert "admin-recent-visits-table" in component_ids
-        assert "admin-stat-total-visits" in component_ids
-        assert "admin-stat-unique-visitors" in component_ids
-        assert "admin-stat-visits-today" in component_ids
-        assert "admin-stat-unique-visitors-today" in component_ids
-        assert "admin-stat-apply-clicks" in component_ids
-        assert "admin-stat-calibrated-files" in component_ids
+        assert "admin-visits-over-time-graph" in components_by_id
+        assert "admin-page-breakdown-graph" in components_by_id
+        recent_visits_table = components_by_id["admin-recent-visits-table"]
+        assert {"name": "IP address", "id": "ip_address"} in recent_visits_table.columns
+        assert recent_visits_table.data[0]["ip_address"] == "8.8.8.8"
+        assert "admin-stat-total-visits" in components_by_id
+        assert "admin-stat-unique-visitors" in components_by_id
+        assert "admin-stat-visits-today" in components_by_id
+        assert "admin-stat-unique-visitors-today" in components_by_id
+        assert "admin-stat-apply-clicks" in components_by_id
+        assert "admin-stat-calibrated-files" in components_by_id
 
     def test_layout_denies_token_in_request_query_string(
         self,
@@ -178,7 +180,7 @@ class Test_AdminPage:
         with flask_app.test_request_context("/admin?token=secret-token"):
             layout = admin_main.layout()
 
-        assert "admin-visits-over-time-graph" not in _collect_component_ids(layout)
+        assert "admin-visits-over-time-graph" not in _collect_components_by_id(component=layout)
 
 
 class Test_AdminServices:
@@ -372,7 +374,7 @@ def test_hosted_settings_and_profiles_use_server_policy(monkeypatch):
     editor_id = "settings-values-profile-dropdown"
 
     with flask_app.test_request_context("/settings"):
-        assert editor_id not in _collect_component_ids(settings.layout())
+        assert editor_id not in _collect_components_by_id(component=settings.layout())
         library = get_available_profiles(browser_payload=browser_payload)
         assert "Custom.json" not in library.profiles
         assert "Minimal.json" in library.profiles
@@ -386,19 +388,19 @@ def test_hosted_settings_and_profiles_use_server_policy(monkeypatch):
     login = client.post("/admin/login", data={"token": "server-qa-token"})
     headers = {"Cookie": login.headers["Set-Cookie"].split(";", 1)[0]}
     with flask_app.test_request_context("/settings", headers=headers):
-        assert editor_id in _collect_component_ids(settings.layout())
+        assert editor_id in _collect_components_by_id(component=settings.layout())
         assert "Custom.json" in get_available_profiles(browser_payload=browser_payload).profiles
 
     with monkeypatch.context() as expired_session:
         expired_session.setattr(access, "ADMIN_SESSION_SECONDS", -1)
         with flask_app.test_request_context("/settings", headers=headers):
-            assert editor_id not in _collect_component_ids(settings.layout())
+            assert editor_id not in _collect_components_by_id(component=settings.layout())
 
     monkeypatch.setenv(access.ADMIN_TOKEN_ENV_VAR, "replacement-qa-token")
     with flask_app.test_request_context("/settings", headers=headers):
-        assert editor_id not in _collect_component_ids(settings.layout())
+        assert editor_id not in _collect_components_by_id(component=settings.layout())
 
     flask_app.config[access.HOSTED_CONFIG_KEY] = False
     with flask_app.test_request_context("/settings"):
-        assert editor_id in _collect_component_ids(settings.layout())
+        assert editor_id in _collect_components_by_id(component=settings.layout())
         assert "Custom.json" in get_available_profiles(browser_payload=browser_payload).profiles
