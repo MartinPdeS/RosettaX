@@ -40,10 +40,7 @@ test:
     - RosettaX
 
   requires:
-    - pytest >=7
-    - pytest-cov >=4
-    - pytest-json-report >=1.5
-    - coverage >=7
+    - martinpdes::martinpdes-maintenance-testing 0.2.4
 
   source_files:
     - tests
