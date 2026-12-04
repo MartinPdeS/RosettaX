@@ -33,7 +33,7 @@ Use `make tag VERSION=vX.Y.Z` for a local-only release tag.
 
 Edit `readme.yml` for scientific prose, links and extra sections. The summary
 comes from `[project].description` in `pyproject.toml`. The quick-start guide and its worked examples live
-under `docs/`. Install the pinned generator with
+under `docs/`. Install the generator with
 pip 25.1 or later in your development environment:
 
 ```sh
@@ -83,10 +83,10 @@ any required calibration or profile migration.
 ## Shared release versioning
 
 Versions are explicit in `[project].version`; builds never derive versions from
-Git. Install the pinned release tool in the interpreter used by Make:
+Git. Install the release tool in the interpreter used by Make:
 
 ```sh
-python -m pip install "martinpdes-maintenance==0.2.4"
+python -m pip install "martinpdes-maintenance"
 make release-check PYTHON=python
 ```
 
