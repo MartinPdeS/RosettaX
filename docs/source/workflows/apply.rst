@@ -57,3 +57,10 @@ the output artifact is consistent. The final export can include calibrated FCS
 files, extra selected columns, warnings, and a PDF report. When the export is a
 ZIP bundle, the PDF is placed inside that ZIP so the provenance stays attached
 to the calibrated files.
+
+After a successful export, select **Download MIFlowCyt-EV draft** next to
+**Download report (PDF)**. The editable Word document uses the numbered
+components of the 2020 MIFlowCyt-EV framework. It fills rows 4.3 and 4.4 when
+the corresponding calibration was applied and includes the diameter conversion
+method in row 5.1 when applicable. Other rows are blank. Use the accompanying
+PDF for the calibration plots and run details.

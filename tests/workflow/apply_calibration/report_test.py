@@ -7,8 +7,11 @@ if __name__ == "__main__":
     raise SystemExit(pytest.main([__file__, "-o", "addopts=", "-v"]))
 
 
+import io
 import sys
 import types
+import xml.etree.ElementTree as ET
+import zipfile
 
 
 class _DashBootstrapComponentsSentinel:
@@ -56,6 +59,7 @@ sys.modules.setdefault(
     _PyMieSimUnitsStub("PyMieSim.units"),
 )
 
+from RosettaX.workflow.apply_calibration.miflowcyt_ev import build_draft_docx
 from RosettaX.workflow.apply_calibration.report import (
     apply_report_matches_request,
     build_apply_report_download_filename,
@@ -74,6 +78,77 @@ from RosettaX.workflow.apply_calibration.services import (
 
 class Test_ApplyCalibrationReport:
     """Regression checks for apply calibration report."""
+
+    def test_miflowcyt_ev_draft_uses_only_recorded_calibration_evidence(self) -> None:
+        """Check editable rows, legacy fluorescence fits, and per-channel target models."""
+        calibrations = [
+            CalibrationApplication(
+                selected_calibration="fluorescence.json",
+                calibration_payload={
+                    "calibration_type": "fluorescence",
+                    "source_channel": "FL1 & FL2",
+                    "scale": 2.0,
+                    "gating_threshold": 778,
+                },
+            ),
+            *[
+                CalibrationApplication(
+                    selected_calibration=f"{channel}.json",
+                    calibration_payload={
+                        "calibration_type": "scattering",
+                        "source_channel": channel,
+                        "version": 2,
+                        "metadata": {"calibration_standard_parameters": {"wavelength_nm": 405}},
+                    },
+                    scattering_target_model_parameters=ScatteringTargetModelParameters.from_raw_values(
+                        target_mie_model="Solid Sphere",
+                        target_medium_refractive_index=1.33,
+                        target_particle_refractive_index=refractive_index,
+                        target_diameter_min_nm=100,
+                        target_diameter_max_nm=500,
+                        target_diameter_count=41,
+                    ),
+                )
+                for channel, refractive_index in (("SSC-A", 1.39), ("FSC-A", 1.42))
+            ],
+        ]
+        request = ApplyCalibrationRequest(
+            uploaded_fcs_paths=["samples.fcs"],
+            calibrations=calibrations,
+            export_columns=[],
+        )
+        result = ApplyCalibrationFilesResult(
+            payload_bytes=b"",
+            download_filename="samples_calibrated.fcs",
+            source_channel="FL1 & FL2, SSC-A, FSC-A",
+            output_channels=["calibrated fluorescence", "SSC equivalent diameter", "FSC equivalent diameter"],
+            file_count=1,
+            warnings=[],
+            status="Export completed",
+        )
+        payload = build_apply_report_payload(request=request, result=result)
+
+        with zipfile.ZipFile(io.BytesIO(build_draft_docx(report_payload=payload, pdf_filename="report.pdf"))) as document:
+            assert document.testzip() is None
+            document_xml = ET.fromstring(document.read("word/document.xml"))
+
+        namespace = {"w": "http://schemas.openxmlformats.org/wordprocessingml/2006/main"}
+        answers = {}
+        for row in document_xml.findall(".//w:tr", namespace)[1:]:
+            criterion, response = row.findall("w:tc", namespace)
+            number = criterion.find(".//w:t", namespace).text.split()[0]
+            answers[number] = [entry.text for entry in response.findall(".//w:t", namespace)]
+
+        assert len(answers) == 25
+        assert {number for number, response in answers.items() if response} == {"4.3", "4.4", "5.1"}
+        assert "FL1 & FL2" in answers["4.3"][0]
+        assert "2 × measured intensity" in answers["4.3"][0]
+        assert "MESF" not in answers["4.3"][0]
+        assert "778" not in answers["4.3"][0]
+        assert "detector coupling (W)" in answers["4.4"][0]
+        assert "Wavelength (nm): 405" in answers["4.4"][0]
+        assert "SSC equivalent diameter" in answers["5.1"][0] and "1.39" in answers["5.1"][0]
+        assert "FSC equivalent diameter" in answers["5.1"][1] and "1.42" in answers["5.1"][1]
 
     def test_build_apply_report_payload_serializes_request_result_and_summary(self) -> None:
         """Check build apply report payload serializes request result and summary."""
