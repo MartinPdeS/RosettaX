@@ -4,6 +4,7 @@ from . import services
 from .models import ApplyCalibrationControls
 from dataclasses import dataclass
 from RosettaX.pages.p04_calibrate.state import ApplyCalibrationPageState
+from RosettaX.workflow.apply_calibration import miflowcyt_ev
 from RosettaX.workflow.apply_calibration import report as apply_report
 from typing import Any
 
@@ -281,7 +282,7 @@ class ApplyCallbacks:
 
     def _register_report_button_state_callback(self) -> None:
         """
-        Keep the report button enabled only for the current successful apply request.
+        Keep both report buttons enabled only for the current successful apply request.
         """
 
         @dash.callback(
@@ -289,89 +290,93 @@ class ApplyCallbacks:
                 self.page.ids.Export.generate_report_button,
                 "disabled",
             ),
+            dash.Output(
+                self.page.ids.Export.download_miflowcyt_ev_button,
+                "disabled",
+            ),
             dash.Input(
                 self.page.ids.State.page_state_store,
                 "data",
             ),
-            dash.State(
+            dash.Input(
                 self.page.ids.Stores.uploaded_fcs_path_store,
                 "data",
             ),
-            dash.State(
+            dash.Input(
                 self.page.ids.Export.export_columns_dropdown,
                 "value",
             ),
-            dash.State(
+            dash.Input(
                 self.page.ids.Stores.selected_calibration_summary_store,
                 "data",
             ),
-            dash.State(
+            dash.Input(
                 self.page.ids.CalibrationPicker.target_model_preset,
                 "value",
             ),
-            dash.State(
+            dash.Input(
                 self.page.ids.CalibrationPicker.target_monotonic_advanced_toggle,
                 "value",
             ),
-            dash.State(
+            dash.Input(
                 self.page.ids.CalibrationPicker.target_monotonic_smoothing_toggle,
                 "value",
             ),
-            dash.State(
+            dash.Input(
                 self.page.ids.CalibrationPicker.target_monotonic_smoothing_sigma_points,
                 "value",
             ),
-            dash.State(
+            dash.Input(
                 self.page.ids.CalibrationPicker.target_mie_model,
                 "value",
             ),
-            dash.State(
+            dash.Input(
                 self.page.ids.CalibrationPicker.target_medium_refractive_index,
                 "value",
             ),
-            dash.State(
+            dash.Input(
                 self.page.ids.CalibrationPicker.target_particle_refractive_index,
                 "value",
             ),
-            dash.State(
+            dash.Input(
                 self.page.ids.CalibrationPicker.target_solid_sphere_diameter_min_nm,
                 "value",
             ),
-            dash.State(
+            dash.Input(
                 self.page.ids.CalibrationPicker.target_solid_sphere_diameter_max_nm,
                 "value",
             ),
-            dash.State(
+            dash.Input(
                 self.page.ids.CalibrationPicker.target_solid_sphere_diameter_count,
                 "value",
             ),
-            dash.State(
+            dash.Input(
                 self.page.ids.CalibrationPicker.target_core_refractive_index,
                 "value",
             ),
-            dash.State(
+            dash.Input(
                 self.page.ids.CalibrationPicker.target_shell_refractive_index,
                 "value",
             ),
-            dash.State(
+            dash.Input(
                 self.page.ids.CalibrationPicker.target_shell_thickness_nm,
                 "value",
             ),
-            dash.State(
+            dash.Input(
                 self.page.ids.CalibrationPicker.target_core_shell_core_diameter_min_nm,
                 "value",
             ),
-            dash.State(
+            dash.Input(
                 self.page.ids.CalibrationPicker.target_core_shell_core_diameter_max_nm,
                 "value",
             ),
-            dash.State(
+            dash.Input(
                 self.page.ids.CalibrationPicker.target_core_shell_core_diameter_count,
                 "value",
             ),
             prevent_initial_call=False,
         )
-        def sync_generate_report_button_disabled(
+        def sync_report_buttons_disabled(
             page_state_data: Any,
             uploaded_fcs_path: Any,
             export_columns: Any,
@@ -392,7 +397,7 @@ class ApplyCallbacks:
             target_core_shell_core_diameter_min_nm: Any,
             target_core_shell_core_diameter_max_nm: Any,
             target_core_shell_core_diameter_count: Any,
-        ) -> bool:
+        ) -> tuple[bool, bool]:
             page_state = ApplyCalibrationPageState.from_dict(
                 page_state_data,
             )
@@ -400,7 +405,7 @@ class ApplyCallbacks:
             report_payload = page_state.apply_result_payload
 
             if not isinstance(report_payload, dict):
-                return True
+                return True, True
 
             try:
                 request = services.build_apply_calibration_request(
@@ -425,16 +430,17 @@ class ApplyCallbacks:
                     target_core_shell_core_diameter_count=target_core_shell_core_diameter_count,
                 )
             except Exception:
-                return True
+                return True, True
 
-            return not apply_report.apply_report_matches_request(
+            disabled = not apply_report.apply_report_matches_request(
                 report_payload=report_payload,
                 request=request,
             )
+            return disabled, disabled
 
     def _register_generate_report_callback(self) -> None:
         """
-        Register the PDF report download callback.
+        Register downloads for the PDF report and editable MIFlowCyt-EV draft.
         """
 
         @dash.callback(
@@ -449,6 +455,10 @@ class ApplyCallbacks:
             ),
             dash.Input(
                 self.page.ids.Export.generate_report_button,
+                "n_clicks",
+            ),
+            dash.Input(
+                self.page.ids.Export.download_miflowcyt_ev_button,
                 "n_clicks",
             ),
             dash.State(
@@ -533,8 +543,9 @@ class ApplyCallbacks:
             ),
             prevent_initial_call=True,
         )
-        def generate_report_pdf(
-            n_clicks: int,
+        def download_report(
+            pdf_clicks: int | None,
+            draft_clicks: int | None,
             page_state_data: Any,
             uploaded_fcs_path: Any,
             export_columns: Any,
@@ -556,7 +567,9 @@ class ApplyCallbacks:
             target_core_shell_core_diameter_max_nm: Any,
             target_core_shell_core_diameter_count: Any,
         ) -> tuple:
-            del n_clicks
+            is_draft = dash.ctx.triggered_id == self.page.ids.Export.download_miflowcyt_ev_button
+            if not (draft_clicks if is_draft else pdf_clicks):
+                raise dash.exceptions.PreventUpdate
 
             page_state = ApplyCalibrationPageState.from_dict(
                 page_state_data,
@@ -565,7 +578,7 @@ class ApplyCallbacks:
 
             if not isinstance(report_payload, dict):
                 return (
-                    "Run Apply & export successfully before generating a report PDF.",
+                    "Run Apply & export successfully before downloading a report.",
                     dash.no_update,
                 )
 
@@ -609,6 +622,19 @@ class ApplyCallbacks:
             pdf_filename = apply_report.build_apply_report_download_filename(
                 report_payload=report_payload,
             )
+            if is_draft:
+                draft_filename = pdf_filename.removesuffix(".pdf").replace(
+                    "rosettax_apply_report_", "rosettax_miflowcyt_ev_draft_", 1,
+                ) + ".docx"
+                draft_bytes = miflowcyt_ev.build_draft_docx(
+                    report_payload=report_payload,
+                    pdf_filename=pdf_filename,
+                )
+                return (
+                    f"Generated MIFlowCyt-EV draft: {draft_filename}",
+                    dash.dcc.send_bytes(draft_bytes, draft_filename, type=miflowcyt_ev.DOCX_MEDIA_TYPE),
+                )
+
             pdf_bytes = apply_report.build_apply_report_pdf_bytes(
                 report_payload=report_payload,
             )
