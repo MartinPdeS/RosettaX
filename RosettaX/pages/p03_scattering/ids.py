@@ -212,8 +212,12 @@ class CalibrationSectionIds:
         return f"{self.prefix}-coupling-tabs"
 
     @property
-    def coupling_results_tab(self) -> str:
-        return f"{self.prefix}-coupling-results-tab"
+    def coupling_results_empty(self) -> str:
+        return f"{self.prefix}-coupling-results-empty"
+
+    @property
+    def coupling_results_content(self) -> str:
+        return f"{self.prefix}-coupling-results-content"
 
     @property
     def instrument_response_plot_options(self) -> str:

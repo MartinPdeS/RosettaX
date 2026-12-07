@@ -257,7 +257,11 @@ def test_compute_coupling_action_follows_the_standards_table() -> None:
     results_props = results.to_plotly_json()["props"] if hasattr(results, "to_plotly_json") else results.kwargs
     assert tabs_props["active_tab"] == setup_props["tab_id"] == "setup"
     assert results_props["tab_id"] == "results"
-    assert results_props["disabled"]
+    assert not results_props.get("disabled", False)
+    empty_results, results_content = results.children
+    assert empty_results.id == section.ids.coupling_results_empty
+    assert results_content.id == section.ids.coupling_results_content
+    assert results_content.hidden
     children_ids = [_collect_component_ids(child) for child in setup.children]
     table_position = next(index for index, ids in enumerate(children_ids) if section.ids.bead_table in ids)
     action_position = next(index for index, ids in enumerate(children_ids) if section.ids.compute_model_btn in ids)

@@ -627,12 +627,13 @@
     border: 1px solid color-mix(in srgb, var(--coupling-tab-accent) 24%, var(--bs-border-color));
     border-radius: 6px;
     background: color-mix(in srgb, var(--coupling-tab-accent) 14%, var(--bs-body-bg));
+    transform: translateX(var(--coupling-tab-position, 0%));
     transition: transform 190ms ease;
     pointer-events: none;
 }
 
-.scattering-coupling-tabs.nav-tabs:has(> .nav-item:nth-child(2) > .nav-link.active)::before {
-    transform: translateX(100%);
+.scattering-coupling-tabs.nav-tabs:has(> .nav-item:nth-child(2) > .nav-link.active) {
+    --coupling-tab-position: 100%;
 }
 
 .scattering-coupling-tabs.nav-tabs .nav-link {
@@ -653,10 +654,6 @@
 .scattering-coupling-tabs.nav-tabs .nav-link.active {
     background: transparent;
     color: color-mix(in srgb, var(--coupling-tab-accent) 48%, var(--bs-body-color));
-}
-
-.scattering-coupling-tabs.nav-tabs .nav-link.disabled {
-    color: var(--bs-secondary-color);
 }
 
 @media (pointer: coarse) {

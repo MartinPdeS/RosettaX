@@ -158,11 +158,20 @@ class ReferenceTable:
                     tab_id="setup",
                 ),
                 dbc.Tab(
-                    self._build_mie_relation_graph_panel(),
-                    id=self.ids.coupling_results_tab,
+                    [
+                        dash.html.P(
+                            "Compute coupling in Setup to see results here.",
+                            id=self.ids.coupling_results_empty,
+                            className="text-body-secondary mb-0",
+                        ),
+                        dash.html.Div(
+                            self._build_mie_relation_graph_panel(),
+                            id=self.ids.coupling_results_content,
+                            hidden=True,
+                        ),
+                    ],
                     label="Results",
                     tab_id="results",
-                    disabled=True,
                 ),
             ],
             id=self.ids.coupling_tabs,
@@ -252,7 +261,7 @@ class ReferenceTable:
         self._register_add_row_callback()
         self._register_compute_model_callback()
         self._register_post_compute_cleanup_callback()
-        self._register_coupling_results_tab_callback()
+        self._register_coupling_results_visibility_callback()
 
     @staticmethod
     def _has_coupling_plot(*, page_state: ScatteringPageState) -> bool:
@@ -260,18 +269,20 @@ class ReferenceTable:
         figure = page_state.calibration_model_graph_payload or {}
         return bool(figure.get("data"))
 
-    def _register_coupling_results_tab_callback(self) -> None:
-        """Enable Results for completed and restored computations."""
+    def _register_coupling_results_visibility_callback(self) -> None:
+        """Show the empty state until a completed or restored result is available."""
 
         @dash.callback(
-            dash.Output(self.ids.coupling_results_tab, "disabled"),
+            dash.Output(self.ids.coupling_results_empty, "hidden"),
+            dash.Output(self.ids.coupling_results_content, "hidden"),
             dash.Input(self.page.ids.State.page_state_store, "data"),
         )
-        def update_results_availability(page_state_payload: Any) -> bool:
+        def update_results_visibility(page_state_payload: Any) -> tuple[bool, bool]:
             page_state = ScatteringPageState.from_dict(
                 page_state_payload if isinstance(page_state_payload, dict) else None
             )
-            return not self._has_coupling_plot(page_state=page_state)
+            has_plot = self._has_coupling_plot(page_state=page_state)
+            return has_plot, not has_plot
 
     def _register_add_row_callback(self) -> None:
         """Append a blank row using the current particle model."""
