@@ -38,11 +38,12 @@ def registered_callbacks(monkeypatch):
 
 
 def test_preset_changes_with_same_brand_still_update_model_and_type(
-    registered_callbacks,
+    registered_callbacks, monkeypatch,
 ):
     """Check preset changes with same brand still update model and type."""
     callbacks, specifications, section = registered_callbacks
     configuration = section.model_configuration
+    monkeypatch.setattr(dash, "ctx", SimpleNamespace(triggered_id=section.ids.detector_configuration_preset))
     configuration.resolve_detector_preset_brand = lambda _: "Brand"
     configuration.resolve_detector_preset_model = lambda _: "New model"
     configuration.build_detector_preset_model_options = lambda _: [
@@ -54,13 +55,12 @@ def test_preset_changes_with_same_brand_still_update_model_and_type(
         {"label": "Old preset", "value": "Old preset"},
     ]
     assert (
-        callbacks["sync_detector_configuration_brand_from_preset"](
-            "New preset", "Brand"
-        )
-        is dash.no_update
+        callbacks["sync_detector_configuration_brand"](
+            "New preset", None, "Brand"
+        )[1] is dash.no_update
     )
     model = callbacks["sync_detector_configuration_models_for_brand"](
-        "Brand", "New preset", "Old model", [], False
+        "Brand", "New preset", None, "Old model", [], False
     )
     assert model[1] == "New model"
     types = callbacks["sync_detector_configuration_types_for_model"](
@@ -84,6 +84,26 @@ def test_preset_changes_with_same_brand_still_update_model_and_type(
         )
 
 
+def test_new_recording_prefills_the_detector_model(registered_callbacks, monkeypatch):
+    """Use a new detection in place of the previously selected model for the same brand."""
+    callbacks, _, section = registered_callbacks
+    system_id = section.page.ids.State.system_detection
+    monkeypatch.setattr(dash, "ctx", SimpleNamespace(
+        triggered_id=system_id, triggered_prop_ids={f"{system_id}.data": system_id},
+    ))
+    detection = {"brand": "Apogee", "model": "A60-Micro Standard"}
+    preset = "Apogee A50-Micro Standard LALS"
+
+    _, brand = callbacks["sync_detector_configuration_brand"](preset, detection, "BD Biosciences")
+    _, model, disabled = callbacks["sync_detector_configuration_models_for_brand"](
+        "Apogee", preset, detection, "A50-Micro Standard", [], False,
+    )
+
+    assert brand == "Apogee"
+    assert model == "A60-Micro Standard"
+    assert disabled is dash.no_update
+
+
 def test_settled_and_empty_selectors_skip_unchanged_values(registered_callbacks):
     """Check settled and empty selectors skip unchanged values."""
     callbacks, _, section = registered_callbacks
@@ -92,13 +112,13 @@ def test_settled_and_empty_selectors_skip_unchanged_values(registered_callbacks)
     configuration.resolve_detector_preset_model = lambda _: "Only model"
     configuration.build_detector_preset_model_options = lambda _: options
     model_callback = callbacks["sync_detector_configuration_models_for_brand"]
-    assert model_callback("Brand", "Preset", "Only model", options, False) == (
+    assert model_callback("Brand", "Preset", None, "Only model", options, False) == (
         dash.no_update,
         dash.no_update,
         dash.no_update,
     )
     configuration.build_detector_preset_model_options = lambda _: []
-    assert model_callback("Brand", "Preset", None, [], True) == (
+    assert model_callback("Brand", "Preset", None, None, [], True) == (
         dash.no_update,
         dash.no_update,
         dash.no_update,
@@ -132,6 +152,7 @@ def test_detector_auto_detect_handles_channels_without_optical_preset(
         1,
         "Rosetta Script",
         [channel],
+        "",
         "",
         {"uploaded_fcs_path": "sample.fcs"},
         [{"process": "Rosetta Script", "channel": "scattering"}],

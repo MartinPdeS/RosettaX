@@ -36,7 +36,7 @@ def check_navigation_budgets(measurements: list[dict], budgets: dict) -> None:
 
 
 def main() -> None:
-    from playwright.sync_api import sync_playwright
+    from playwright.sync_api import expect, sync_playwright
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--url", default="http://127.0.0.1:8050")
@@ -152,6 +152,7 @@ def main() -> None:
                 measure_navigation(f"empty {repeat + 1} {path}", path)
 
         if arguments.sample_file:
+            filename_status = page.locator("#page-content .rosettax-upload-panel .alert")
             for path in ["/fluorescence", "/scattering"]:
                 measure_navigation(f"before upload {path}", path)
                 with page.expect_response(lambda response: response.url.endswith("/api/uploads/stream")) as upload:
@@ -163,20 +164,12 @@ def main() -> None:
                     )
                 if not upload.value.ok:
                     raise RuntimeError(f"Streaming upload failed on {path}: HTTP {upload.value.status}")
-                if (
-                    f"Loaded file: {arguments.sample_file.name}"
-                    not in page.locator("#page-content").text_content()
-                ):
-                    raise RuntimeError(f"Uploaded filename missing on {path}")
+                expect(filename_status).to_have_text(arguments.sample_file.name)
             for repeat in range(arguments.repeats):
                 for path in ["/", "/fluorescence", "/scattering"]:
                     measure_navigation(f"loaded {repeat + 1} {path}", path)
-                    if (
-                        path != "/"
-                        and f"Loaded file: {arguments.sample_file.name}"
-                        not in page.locator("#page-content").text_content()
-                    ):
-                        raise RuntimeError(f"Uploaded filename not restored on {path}")
+                    if path != "/":
+                        expect(filename_status).to_have_text(arguments.sample_file.name)
             # Preset changes must synchronize even when the brand/model stay unchanged.
             prefix = "scattering_calibration-"
             for preset, brand, model, detector_type_label in (
