@@ -165,6 +165,7 @@ def main() -> None:
                 if not upload.value.ok:
                     raise RuntimeError(f"Streaming upload failed on {path}: HTTP {upload.value.status}")
                 expect(filename_status).to_have_text(arguments.sample_file.name)
+                expect(page.locator("#page-content .rosettax-stream-upload-progress")).to_have_text("Completed")
             for repeat in range(arguments.repeats):
                 for path in ["/", "/fluorescence", "/scattering"]:
                     measure_navigation(f"loaded {repeat + 1} {path}", path)

@@ -16,8 +16,8 @@
         return false;
     }
 
-    function findOrCreateProgress(uploadRoot) {
-        var progress = uploadRoot.querySelector(".rosettax-stream-upload-progress");
+    function findOrCreateProgress(uploadRoot, compactPanel) {
+        var progress = (compactPanel || uploadRoot).querySelector(".rosettax-stream-upload-progress");
         if (progress) {
             return progress;
         }
@@ -31,7 +31,7 @@
         return progress;
     }
 
-    function uploadFile(file, progress, fileIndex, fileCount) {
+    function uploadFile(file, progress, fileIndex, fileCount, compact) {
         return new Promise(function (resolve, reject) {
             var request = new XMLHttpRequest();
             request.open("POST", "/api/uploads/stream", true);
@@ -43,7 +43,7 @@
 
             request.upload.addEventListener("progress", function (event) {
                 if (!event.lengthComputable) {
-                    progress.textContent = "Uploading " + file.name + "…";
+                    progress.textContent = compact ? "Uploading…" : "Uploading " + file.name + "…";
                     return;
                 }
 
@@ -51,7 +51,9 @@
                 var prefix = fileCount > 1
                     ? "File " + fileIndex + " of " + fileCount + ": "
                     : "";
-                progress.textContent = prefix + file.name + " — " + percentage + "%";
+                progress.textContent = compact
+                    ? "Uploading… " + percentage + "%"
+                    : prefix + file.name + " — " + percentage + "%";
             });
 
             request.addEventListener("load", function () {
@@ -86,13 +88,17 @@
         }
 
         uploadRoot.dataset.rosettaxUploading = "true";
-        var progress = findOrCreateProgress(uploadRoot);
+        var compactPanel = uploadRoot.closest(".rosettax-upload-panel--compact");
+        var progress = findOrCreateProgress(uploadRoot, compactPanel);
+        if (compactPanel) {
+            progress.textContent = "Uploading… 0%";
+        }
         var uploaded = [];
 
         try {
             for (var index = 0; index < files.length; index += 1) {
                 uploaded.push(
-                    await uploadFile(files[index], progress, index + 1, files.length)
+                    await uploadFile(files[index], progress, index + 1, files.length, Boolean(compactPanel))
                 );
             }
 
@@ -107,9 +113,13 @@
                 throw new Error("Dash upload bridge is unavailable.");
             }
 
-            progress.textContent = uploaded.length === 1
-                ? "Upload complete."
-                : uploaded.length + " uploads complete.";
+            if (compactPanel) {
+                progress.textContent = "Completed";
+            } else {
+                progress.textContent = uploaded.length === 1
+                    ? "Upload complete."
+                    : uploaded.length + " uploads complete.";
+            }
         } catch (error) {
             var message = error && error.message ? error.message : "Upload failed.";
             var errorToken = ERROR_PREFIX + message;
@@ -121,7 +131,7 @@
                     ? files.map(function (file) { return file.name; })
                     : files[0].name
             });
-            progress.textContent = message;
+            progress.textContent = compactPanel ? "Upload failed" : message;
         } finally {
             uploadRoot.dataset.rosettaxUploading = "false";
             input.value = "";

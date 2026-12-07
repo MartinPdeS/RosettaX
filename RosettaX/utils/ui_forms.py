@@ -246,6 +246,7 @@ def build_upload_panel(
                 multiple=multiple,
                 compact=compact,
             ),
+            *([html.Div(className="rosettax-stream-upload-progress", role="status")] if compact else []),
             dcc.Loading(
                 build_upload_status(
                     status_id=status_id,
