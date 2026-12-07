@@ -1,3 +1,19 @@
+/* Keep the theme-specific colors in the wordmark. */
+#pst-header .navbar-brand img.logo__image {
+    filter: none;
+}
+
+/* Keep the homepage title available to assistive technology. */
+.bd-article #rosettax-documentation > h1 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
 html {
     --documentation-sidebar-width: 16rem;
     --pst-sidebar-secondary: 15rem;
@@ -76,14 +92,9 @@ html {
     }
 
     #pst-header .navbar-brand img.logo__image {
-        width: 4rem;
-        height: 4rem;
+        width: 12rem !important;
+        max-width: 100% !important;
+        height: auto !important;
         object-fit: contain;
-    }
-
-    #pst-header .navbar-brand .logo__title {
-        font-size: 2rem;
-        line-height: 1;
-        letter-spacing: -0.035em;
     }
 }

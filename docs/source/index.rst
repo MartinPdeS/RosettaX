@@ -1,10 +1,22 @@
 RosettaX documentation
 ======================
 
+.. image:: _static/logo.svg
+   :alt: RosettaX
+   :align: center
+   :width: 420px
+   :class: only-light
+
+.. image:: _static/logo-dark.svg
+   :alt: RosettaX
+   :align: center
+   :width: 420px
+   :class: only-dark
+
 .. container:: rx-hero
 
-    RosettaX calibrates exported FCS data for fluorescence and scattering
-    workflows and then reapplies saved calibrations to experimental files.
+    Calibrate exported FCS data for fluorescence and scattering workflows
+    and reapply saved calibrations to experimental files.
     This reference focuses on practical workflow guidance and the modeling
     details behind each output.
 
