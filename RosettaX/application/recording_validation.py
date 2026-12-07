@@ -151,7 +151,12 @@ def check_outcome(*, result: dict, record: dict, fixture_name: str) -> None:
     expected_curve = record.get("expected_curve_r_squared")
     if expected_curve is not None and (r_squared is None or not math.isclose(r_squared, expected_curve, abs_tol=0.001)):
         raise ValueError(f"Expected calibration-curve R² {expected_curve} ± 0.001, observed {r_squared}.")
-    if record["fit_calibration"] and rows and not warning_fragment and not result["provisional"]:
+    expected_fit_note = record.get("expected_fit_note")
+    if expected_fit_note is not None:
+        fit_note = result["fit_note"]
+        if fit_note != expected_fit_note or r_squared is not None:
+            raise ValueError(f"Expected no fit with note {expected_fit_note!r}, observed {fit_note!r} and R² {r_squared}.")
+    elif record["fit_calibration"] and rows and not warning_fragment and not result["provisional"]:
         if r_squared is None or not math.isfinite(r_squared) or r_squared <= 0.90:
             raise ValueError(f"Expected a finite calibration R² above 0.90, observed {r_squared}.")
     elif r_squared is not None:

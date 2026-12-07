@@ -16,7 +16,7 @@
       "fit_calibration": true,
       "expected_diameters_nm": [
         "",
-        "",
+        125,
         "",
         "",
         400,
@@ -43,7 +43,7 @@
       "fluorescence": "405Grn(Peak)",
       "fit_calibration": true,
       "expected_diameters_nm": [
-        70,
+        "",
         100,
         125,
         147,
@@ -69,7 +69,7 @@
       "fluorescence": "405Grn(Peak)",
       "fit_calibration": true,
       "expected_diameters_nm": [
-        70,
+        "",
         100,
         125,
         147,
@@ -391,7 +391,7 @@
       "fluorescence": "BB515-H",
       "fit_calibration": true,
       "expected_diameters_nm": [
-        "",
+        125,
         147,
         203,
         296,
@@ -399,7 +399,7 @@
         600,
         799
       ],
-      "expected_warning": "Partial result: Found"
+      "expected_warning": ""
     }
   },
   "cross_device/beckman_coulter_cytoflex_lx_metves_05e1.fcs": {
@@ -418,7 +418,7 @@
       "fluorescence": "FL1-H",
       "fit_calibration": true,
       "expected_diameters_nm": [
-        "",
+        125,
         147,
         203,
         296,
@@ -427,7 +427,8 @@
         799,
         994
       ],
-      "expected_warning": "Partial result: Found"
+      "expected_warning": "",
+      "expected_fit_note": "no optical preset"
     }
   },
   "cross_device/beckman_coulter_cytoflex_lx_metves_14n1.fcs": {
@@ -477,7 +478,8 @@
         799,
         994
       ],
-      "expected_warning": "Partial result: Found"
+      "expected_warning": "",
+      "expected_fit_note": "no optical preset"
     }
   },
   "cross_device/beckman_coulter_cytoflex_s_cal003_2023-01-05.fcs": {
@@ -497,7 +499,7 @@
       "fit_calibration": true,
       "expected_diameters_nm": [
         "",
-        "",
+        125,
         147,
         203,
         296,
@@ -506,7 +508,7 @@
         799,
         994
       ],
-      "expected_warning": "Partial result: Found"
+      "expected_warning": "Lowest scatter population may contain unresolved bead sizes"
     }
   },
   "cross_device/beckman_coulter_cytoflex_s_metves_05e2.fcs": {
@@ -647,8 +649,8 @@
       "fluorescence": "B2-H",
       "fit_calibration": true,
       "expected_diameters_nm": [
-        "",
-        "",
+        100,
+        125,
         147,
         203,
         296
@@ -672,12 +674,12 @@
       "fluorescence": "B2-H",
       "fit_calibration": true,
       "expected_diameters_nm": [
-        "",
-        "",
-        "",
-        ""
+        100,
+        125,
+        147,
+        203
       ],
-      "expected_warning": "Diameters are blank"
+      "expected_warning": "Partial result: Found"
     }
   },
   "cross_device/cytek_aurora_metves_18r1.fcs": {
@@ -720,8 +722,8 @@
       "fluorescence": "B2-H",
       "fit_calibration": true,
       "expected_diameters_nm": [
-        "",
-        "",
+        100,
+        125,
         147,
         203,
         296
@@ -745,12 +747,12 @@
       "fluorescence": "B2-H",
       "fit_calibration": true,
       "expected_diameters_nm": [
-        "",
-        "",
-        "",
-        ""
+        100,
+        125,
+        147,
+        203
       ],
-      "expected_warning": "Diameters are blank"
+      "expected_warning": "Partial result: Found"
     }
   },
   "cross_device/miltenyi_macsquant_cal003_2022-05-13.fcs": {
