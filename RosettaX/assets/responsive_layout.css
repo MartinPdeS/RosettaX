@@ -601,6 +601,43 @@
 .peak-result tr:has(.peak-position-button) { cursor: pointer; }
 .peak-result tr:has([aria-pressed="true"]) > td { --bs-table-bg-state: var(--bs-warning-bg-subtle, #fff0ca); }
 
+.scattering-coupling-tabs.nav-tabs {
+    display: flex;
+    width: max-content;
+    gap: 3px;
+    padding: 3px;
+    margin-bottom: 16px;
+    border: 0;
+    border-radius: 9px;
+    background: var(--bs-tertiary-bg);
+}
+
+.scattering-coupling-tabs.nav-tabs .nav-link {
+    margin: 0;
+    padding: 5px 14px;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    color: var(--bs-body-color);
+    font-weight: 500;
+}
+
+.scattering-coupling-tabs.nav-tabs .nav-link.active {
+    border-color: var(--bs-border-color);
+    background: var(--bs-body-bg);
+    color: var(--bs-body-color);
+}
+
+.scattering-coupling-tabs.nav-tabs .nav-link.disabled {
+    color: var(--bs-secondary-color);
+}
+
+.scattering-coupling-geometry {
+    margin: 8px 0 16px;
+}
+
+.scattering-coupling-geometry summary { cursor: pointer; }
+.scattering-coupling-standards-title { margin: 0 0 8px; }
+
 /* Anchor the portal to Dash's field wrapper and retain its choice of vertical side. */
 .scattering-coupling-card .dash-dropdown-wrapper > [data-radix-popper-content-wrapper] {
     position: absolute !important;

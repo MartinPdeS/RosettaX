@@ -248,16 +248,24 @@ class Test_ScatteringModelLayout:
 
 
 def test_compute_coupling_action_follows_the_standards_table() -> None:
-    """Keep the required action between the standards table and the plots."""
+    """Keep the action below the standards and isolate the plots in Results."""
     section = ReferenceTable(page=SimpleNamespace(ids=ScatteringIds()), section_number=3)
-    body = section.get_layout().children[1]
-    children_ids = [_collect_component_ids(child) for child in body.children]
+    tabs = section.get_layout().children[1].children
+    setup, results = tabs.children
+    tabs_props = tabs.to_plotly_json()["props"] if hasattr(tabs, "to_plotly_json") else tabs.kwargs
+    setup_props = setup.to_plotly_json()["props"] if hasattr(setup, "to_plotly_json") else setup.kwargs
+    results_props = results.to_plotly_json()["props"] if hasattr(results, "to_plotly_json") else results.kwargs
+    assert tabs_props["active_tab"] == setup_props["tab_id"] == "setup"
+    assert results_props["tab_id"] == "results"
+    assert results_props["disabled"]
+    children_ids = [_collect_component_ids(child) for child in setup.children]
     table_position = next(index for index, ids in enumerate(children_ids) if section.ids.bead_table in ids)
     action_position = next(index for index, ids in enumerate(children_ids) if section.ids.compute_model_btn in ids)
-    plot_position = next(index for index, ids in enumerate(children_ids) if section.ids.graph_model in ids)
-    assert table_position < action_position < plot_position
-    assert "Compute coupling" in _collect_text(body.children[action_position])
+    assert table_position < action_position
+    assert "Compute coupling" in _collect_text(setup.children[action_position])
     assert section.ids.compute_model_status in children_ids[action_position]
+    assert section.ids.graph_model not in _collect_component_ids(setup)
+    assert {section.ids.graph_model, section.ids.graph_diameter_peak_position} <= _collect_component_ids(results)
     for columns in (section.sphere_table_columns, section.core_shell_table_columns):
         assert columns[-1]["name"] == "Cross section [nm²]"
 

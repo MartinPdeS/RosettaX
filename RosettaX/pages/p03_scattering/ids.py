@@ -208,6 +208,14 @@ class CalibrationSectionIds:
         return f"{self.prefix}-calibration-standard-diameter-peak-position-graph"
 
     @property
+    def coupling_tabs(self) -> str:
+        return f"{self.prefix}-coupling-tabs"
+
+    @property
+    def coupling_results_tab(self) -> str:
+        return f"{self.prefix}-coupling-results-tab"
+
+    @property
     def instrument_response_plot_options(self) -> str:
         return f"{self.prefix}-instrument-response-plot-options"
 

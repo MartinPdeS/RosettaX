@@ -138,15 +138,37 @@ class ReferenceTable:
         card = self.layout_builder.get_layout()
         card.class_name = "scattering-coupling-card"
         body = card.children[1]
-        table_body_children = list(body.children)
-        body.children = [
-            model_layout.build_detector_geometry_section(self.model_section),
-            dash.html.Hr(className="my-3"),
-            model_layout.build_particle_configuration_section(self.model_section),
-            *table_body_children,
-            dash.html.Hr(className="my-3"),
-            self._build_mie_relation_graph_panel(),
-        ]
+        body.children = dbc.Tabs(
+            [
+                dbc.Tab(
+                    [
+                        model_layout.build_optical_configuration_controls(self.model_section),
+                        dash.html.Details(
+                            [
+                                dash.html.Summary("Detector geometry"),
+                                model_layout.build_optical_configuration_visualization(self.model_section),
+                            ],
+                            className="scattering-coupling-geometry",
+                        ),
+                        model_layout.build_particle_configuration_section(self.model_section),
+                        dash.html.H4("Bead standards", className="scattering-coupling-standards-title"),
+                        *body.children,
+                    ],
+                    label="Setup",
+                    tab_id="setup",
+                ),
+                dbc.Tab(
+                    self._build_mie_relation_graph_panel(),
+                    id=self.ids.coupling_results_tab,
+                    label="Results",
+                    tab_id="results",
+                    disabled=True,
+                ),
+            ],
+            id=self.ids.coupling_tabs,
+            active_tab="setup",
+            class_name="scattering-coupling-tabs",
+        )
 
         return card
 
@@ -230,6 +252,26 @@ class ReferenceTable:
         self._register_add_row_callback()
         self._register_compute_model_callback()
         self._register_post_compute_cleanup_callback()
+        self._register_coupling_results_tab_callback()
+
+    @staticmethod
+    def _has_coupling_plot(*, page_state: ScatteringPageState) -> bool:
+        """Check whether the saved Mie relation contains plotted values."""
+        figure = page_state.calibration_model_graph_payload or {}
+        return bool(figure.get("data"))
+
+    def _register_coupling_results_tab_callback(self) -> None:
+        """Enable Results for completed and restored computations."""
+
+        @dash.callback(
+            dash.Output(self.ids.coupling_results_tab, "disabled"),
+            dash.Input(self.page.ids.State.page_state_store, "data"),
+        )
+        def update_results_availability(page_state_payload: Any) -> bool:
+            page_state = ScatteringPageState.from_dict(
+                page_state_payload if isinstance(page_state_payload, dict) else None
+            )
+            return not self._has_coupling_plot(page_state=page_state)
 
     def _register_add_row_callback(self) -> None:
         """Append a blank row using the current particle model."""
@@ -466,6 +508,7 @@ class ReferenceTable:
             dash.Output(self.ids.rosetta_validation_review, "data"),
             dash.Output(self.ids.rosetta_apply_btn, "disabled"),
             dash.Output(self.ids.compute_model_status, "children"),
+            dash.Output(self.ids.coupling_tabs, "active_tab"),
             dash.Input(self.ids.compute_model_btn, "n_clicks"),
             dash.Input(self.ids.rosetta_validate_btn, "n_clicks"),
             dash.Input(self.ids.rosetta_apply_btn, "n_clicks"),
@@ -536,6 +579,7 @@ class ReferenceTable:
                 return (
                     *(dash.no_update,) * 6,
                     "Enter a positive whole number for Detector sampling, then click Compute coupling again.",
+                    dash.no_update,
                 )
 
             resolved_mie_model = parameters.table.resolve_mie_model(
@@ -622,7 +666,7 @@ class ReferenceTable:
                 )
                 validation_plot = build_validation_results(figure=figure)
                 if suggestions is not None:
-                    return dash.no_update, page_state.to_dict(), sizing_status, validation_plot, suggestions, False, ""
+                    return dash.no_update, page_state.to_dict(), sizing_status, validation_plot, suggestions, False, "", dash.no_update
             else:
                 evidence = page_state.rosetta_assignment_evidence
                 model_settings = {field: compute_coupling.keywords[field] for field in VALIDATION_MODEL_FIELDS}
@@ -673,7 +717,13 @@ class ReferenceTable:
                 len(computed_rows),
             )
 
-            return computed_rows, page_state.to_dict(), sizing_status, validation_plot, None, True, ""
+            status, active_tab = "", dash.no_update
+            if triggered_id == self.ids.compute_model_btn:
+                if self._has_coupling_plot(page_state=page_state):
+                    active_tab = "results"
+                else:
+                    status = "Check the detector and bead standards, then compute again."
+            return computed_rows, page_state.to_dict(), sizing_status, validation_plot, None, True, status, active_tab
 
     def _register_post_compute_cleanup_callback(self) -> None:
         """
