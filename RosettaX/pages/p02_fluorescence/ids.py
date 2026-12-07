@@ -97,7 +97,7 @@ class Ids:
 
     class State:
         system_model = SYSTEM_MODEL_ID
-        system_file = f"{PAGE_NAME}-system-file"
+        system_detection = f"{PAGE_NAME}-system-detection"
         system_status = f"{PAGE_NAME}-system-status"
         page_state_store = f"{PAGE_NAME}-page-state-store"
         workflow_progress = f"{PAGE_NAME}-workflow-progress"

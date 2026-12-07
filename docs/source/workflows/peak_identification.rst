@@ -224,8 +224,8 @@ substantially stronger scatter support and is separated from the other gate.
 The peak table can keep the measured positions while marker identity is
 unresolved.
 
-Select **Compute model** to calculate the expected coupling for the diameters
-in the table. **Create calibration** uses the diameters currently in the table.
+Select **Compute coupling** below the standards table to calculate the expected
+coupling for the diameters in the table. **Create calibration** uses the diameters currently in the table.
 
 Purple dotted guides identify fluorescent markers. Teal dashed guides identify
 non-fluorescent peaks. The angled size labels sit above their guides. The legend

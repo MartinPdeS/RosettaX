@@ -129,12 +129,20 @@ def build_upload_widget(
     accepted_file_extensions: str,
     multiple: bool,
     max_size_bytes: int | None = None,
+    compact: bool = False,
 ) -> dcc.Upload:
     """Build the standard RosettaX file upload control and information text."""
     resolved_max_size = (
         get_max_upload_bytes() if max_size_bytes is None else int(max_size_bytes)
     )
     selection_text = "Multiple files allowed" if multiple else "One file"
+    formatted_limit = format_upload_size(resolved_max_size)
+    if compact:
+        file_information = f"{accepted_file_extensions} · {formatted_limit} max"
+        if multiple:
+            file_information += " per file"
+    else:
+        file_information = f"{selection_text} · Accepted: {accepted_file_extensions} · Maximum file size: {formatted_limit}"
 
     return dcc.Upload(
         id=upload_id,
@@ -148,23 +156,22 @@ def build_upload_widget(
                     },
                 ),
                 html.Div(
-                    (
-                        f"{selection_text} · Accepted: {accepted_file_extensions} · "
-                        f"Maximum file size: {format_upload_size(resolved_max_size)}"
-                    ),
+                    file_information,
                     style={
                         "fontSize": "0.82rem",
-                        "marginTop": "4px",
+                        "marginTop": "0" if compact else "4px",
                         "opacity": 0.72,
                     },
                 ),
-            ]
+            ],
+            className="rosettax-compact-upload-copy" if compact else None,
         ),
         style=styling.merge_style(
             styling.UPLOAD,
             {
                 "lineHeight": "1.35",
-                "padding": "14px 16px",
+                "padding": "8px 12px" if compact else "14px 16px",
+                "minHeight": "48px" if compact else styling.UPLOAD["minHeight"],
                 "display": "flex",
                 "flexDirection": "column",
                 "alignItems": "center",
@@ -208,6 +215,7 @@ def build_upload_panel(
     accepted_file_extensions: str,
     multiple: bool,
     initial_text: str,
+    compact: bool = False,
 ) -> html.Div:
     """Build the file selector and its loading and status feedback.
 
@@ -221,6 +229,8 @@ def build_upload_panel(
         Comma-separated extensions accepted by the file selector.
     multiple : bool
         Whether a selection may contain multiple files.
+    compact : bool, optional
+        Use a compact selector and status spacing.
 
     Returns
     -------
@@ -234,10 +244,18 @@ def build_upload_panel(
                 prompt_text=prompt_text,
                 accepted_file_extensions=accepted_file_extensions,
                 multiple=multiple,
+                compact=compact,
             ),
-            dcc.Loading(build_upload_status(status_id=status_id, initial_text=initial_text), type="default"),
+            dcc.Loading(
+                build_upload_status(
+                    status_id=status_id,
+                    initial_text=initial_text,
+                    class_name="mb-0" if compact else "mb-0 mt-3",
+                ),
+                type="default",
+            ),
         ],
-        className="rosettax-upload-panel",
+        className="rosettax-upload-panel rosettax-upload-panel--compact" if compact else "rosettax-upload-panel",
     )
 
 
@@ -279,7 +297,6 @@ def build_title_with_info(
     subtitle: str | None = None,
     placement: str = "right",
     title_style_overrides: dict[str, Any] | None = None,
-    badge_style_overrides: dict[str, Any] | None = None,
 ) -> html.Div:
     """
     Build a compact title with a hover help tooltip.
@@ -287,11 +304,7 @@ def build_title_with_info(
     tooltip_content = _merge_tooltip_text(tooltip_text, subtitle)
     return html.Div(
         [
-            html.Span(title),
-            build_info_badge(
-                tooltip_target_id=tooltip_target_id,
-                style_overrides=badge_style_overrides,
-            ),
+            html.Span(title, id=tooltip_target_id, tabIndex=0, **{"aria-describedby": tooltip_id}),
             dbc.Tooltip(
                 tooltip_content,
                 id=tooltip_id,
@@ -852,8 +865,13 @@ def build_section_intro(
     if title_tooltip_target_id and title_tooltip_id and (title_tooltip_text or description):
         title_content: Any = html.Div(
             [
-                heading_factory(title, style={**heading_style, "margin": "0"}),
-                build_info_badge(tooltip_target_id=title_tooltip_target_id),
+                heading_factory(
+                    title,
+                    id=title_tooltip_target_id,
+                    style={**heading_style, "margin": "0"},
+                    tabIndex=0,
+                    **{"aria-describedby": title_tooltip_id},
+                ),
                 dbc.Tooltip(
                     title_tooltip_text or description or "",
                     id=title_tooltip_id,

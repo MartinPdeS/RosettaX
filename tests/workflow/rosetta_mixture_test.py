@@ -597,4 +597,4 @@ def test_reversed_marker_candidates_preserve_measured_peaks(
             if item["validated"]] == retained
     assert all(row["particle_diameter_nm"] == "" for row in rows)
     assert "1e+04 a.u. scatter" in status and "1000 a.u." in status
-    assert "Compute model" in status
+    assert "Compute coupling" in status

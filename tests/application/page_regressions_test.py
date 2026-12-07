@@ -20,6 +20,7 @@ from RosettaX.pages.p03_scattering.ids import Ids as ScatteringIds
 from RosettaX.pages.p03_scattering.sections.s03_model.main import (
     Model as ScatteringModel,
 )
+from RosettaX.pages.p03_scattering.sections.s04_table.main import ReferenceTable
 from RosettaX.pages.p03_scattering.sections.s05_calibration import (
     services as scattering_services,
 )
@@ -202,6 +203,9 @@ class Test_ScatteringModelLayout:
         assert section.ids.detector_configuration_model in component_ids
         assert section.ids.detector_configuration_type in component_ids
         assert section.ids.detector_configuration_preset in component_ids
+        heading = _find_component_by_id(layout, section.ids.detector_configuration_heading)
+        assert heading.children == "Detector preset"
+        assert {"Brand", "Model", "Detector", "Auto-detect"}.issubset(_collect_text(layout))
 
         custom_values_container = _find_component_by_id(
             layout,
@@ -241,6 +245,21 @@ class Test_ScatteringModelLayout:
             decimal_input = _find_component_by_id(custom_values_container, component_id)
             assert decimal_input.type == "text"
             assert decimal_input.inputMode is None
+
+
+def test_compute_coupling_action_follows_the_standards_table() -> None:
+    """Keep the required action between the standards table and the plots."""
+    section = ReferenceTable(page=SimpleNamespace(ids=ScatteringIds()), section_number=3)
+    body = section.get_layout().children[1]
+    children_ids = [_collect_component_ids(child) for child in body.children]
+    table_position = next(index for index, ids in enumerate(children_ids) if section.ids.bead_table in ids)
+    action_position = next(index for index, ids in enumerate(children_ids) if section.ids.compute_model_btn in ids)
+    plot_position = next(index for index, ids in enumerate(children_ids) if section.ids.graph_model in ids)
+    assert table_position < action_position < plot_position
+    assert "Compute coupling" in _collect_text(body.children[action_position])
+    assert section.ids.compute_model_status in children_ids[action_position]
+    for columns in (section.sphere_table_columns, section.core_shell_table_columns):
+        assert columns[-1]["name"] == "Cross section [nm²]"
 
 
 class Test_ScatteringCalibrationCallbackOutputs:

@@ -39,7 +39,7 @@ class ReferenceTable:
     - Populate the table from the default runtime profile at layout creation.
     - Rebuild the table from runtime profile values when a profile is loaded.
     - Synchronize table schema with the selected Mie model.
-    - Compute modeled coupling values from the current calibration standard
+    - Compute couplinged coupling values from the current calibration standard
       optical and particle parameters.
     - Store the calibration standard parameter payload in the scattering page state.
 
@@ -61,7 +61,7 @@ class ReferenceTable:
             "This section defines the calibration standard used to infer the instrument "
             "response. Set the particle model and medium refractive index above, then "
             "add standards with the form below the table. You can edit their measured "
-            "peak positions in the table. Click Compute model to fill the modeled "
+            "peak positions in the table. Click Compute coupling to fill the modeled "
             "coupling column, then fit the instrument response."
         ),
     )
@@ -109,14 +109,10 @@ class ReferenceTable:
 
         self.action_config = ReferenceTableActionConfig(
             button_id=self.ids.compute_model_btn,
-            button_label="Compute model",
+            button_label="Compute coupling",
             description=None,
             button_color="primary",
-            button_style={
-                "marginTop": "0px",
-                "marginBottom": "20px",
-            },
-            position="before",
+            button_style={},
             status_id=self.ids.compute_model_status,
         )
 
@@ -140,6 +136,7 @@ class ReferenceTable:
         logger.debug("Building Scattering ReferenceTable layout.")
 
         card = self.layout_builder.get_layout()
+        card.class_name = "scattering-coupling-card"
         body = card.children[1]
         table_body_children = list(body.children)
         body.children = [
@@ -538,7 +535,7 @@ class ReferenceTable:
             if not valid_sampling:
                 return (
                     *(dash.no_update,) * 6,
-                    "Enter a positive whole number for Detector sampling, then click Compute model again.",
+                    "Enter a positive whole number for Detector sampling, then click Compute coupling again.",
                 )
 
             resolved_mie_model = parameters.table.resolve_mie_model(
@@ -694,7 +691,7 @@ class ReferenceTable:
         ) -> tuple[None, list]:
             logger.debug(
                 "Clearing scattering calibration standard table selection after "
-                "Compute model."
+                "Compute coupling."
             )
 
             return None, []

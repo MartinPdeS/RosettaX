@@ -834,7 +834,7 @@ class Calibration:
 
             if not stored_figure:
                 figure = plottings._make_info_figure(
-                    "Click Compute model to generate the instrument response graph."
+                    "Click Compute coupling to generate the instrument response graph."
                 )
 
             else:

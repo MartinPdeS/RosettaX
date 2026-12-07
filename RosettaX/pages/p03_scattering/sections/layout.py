@@ -16,7 +16,7 @@ def build_page_layout(page, sections) -> dash.html.Div:
                 data=ScatteringPageState.empty().to_dict(),
                 storage_type="session",
             ),
-            # Compute model shares a callback with validation. Keep its
+            # Compute coupling shares a callback with validation. Keep its
             # dependencies mounted while the validation card is disabled.
             dash.html.Div(
                 RosettaValidation(page=page, section_number=0, card_color="gray").get_layout(),

@@ -6,10 +6,7 @@ from collections.abc import Sequence
 from dash import html
 from dataclasses import dataclass, field
 from RosettaX.utils import styling, ui_forms
-from RosettaX.workflow.calibration_cards import (
-    WORKFLOW_STEP_CARD_ID_TYPE,
-    workflow_section_dom_id,
-)
+from RosettaX.workflow.calibration_cards import WORKFLOW_STEP_CARD_ID_TYPE
 from typing import Any
 
 
@@ -500,13 +497,7 @@ def _build_step_card(
             "textAlign": "left",
             "cursor": "pointer",
         },
-        **{
-            "data-target-section": workflow_section_dom_id(
-                page_name=page_name,
-                section_key=section_key,
-            ),
-            "aria-label": f"Toggle step {step.number}: {step.title}",
-        },
+        **{"aria-label": f"Toggle step {step.number}: {step.title}"},
     )
 
 

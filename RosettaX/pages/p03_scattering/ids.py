@@ -33,8 +33,13 @@ class ParameterSectionIds:
         return f"{self.prefix}-detector-configuration-preset"
 
     @property
-    def detector_configuration_summary(self) -> str:
-        return f"{self.prefix}-detector-configuration-summary"
+    def detector_configuration_heading(self) -> str:
+        """Return the accessible heading ID for the detector preset editor."""
+        return f"{self.prefix}-detector-configuration-heading"
+
+    @property
+    def detector_configuration_preset_detail(self) -> str:
+        return f"{self.prefix}-detector-configuration-preset-detail"
 
     @property
     def detector_configuration_brand(self) -> str:
@@ -294,7 +299,7 @@ class Ids:
 
     class State:
         system_model = SYSTEM_MODEL_ID
-        system_file = f"{PAGE_NAME}-system-file"
+        system_detection = f"{PAGE_NAME}-system-detection"
         system_status = f"{PAGE_NAME}-system-status"
         page_state_store = f"{PAGE_NAME}-page-state-store"
         workflow_progress = f"{PAGE_NAME}-workflow-progress"

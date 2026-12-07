@@ -14,6 +14,7 @@ import pytest
 from dash.development.base_component import Component
 from plotly.utils import PlotlyJSONEncoder
 from RosettaX.application.pages import PAGE_MODULES
+from RosettaX.utils import ui_forms
 
 
 @pytest.mark.parametrize("module", PAGE_MODULES)
@@ -36,3 +37,30 @@ def test_real_dash_application_endpoints(application, path):
     assert response.status_code == 200
     if path != "/":
         assert response.is_json
+
+
+
+@pytest.mark.parametrize("section_intro", [False, True])
+def test_card_tooltip_targets_the_title(section_intro):
+    """Expose the help tooltip through the title text and keyboard focus."""
+    title = "Upload bead FCS"
+    if section_intro:
+        header = ui_forms.build_section_intro(
+            title=title,
+            title_tooltip_target_id="card-title",
+            title_tooltip_id="card-help",
+            title_tooltip_text="Select an FCS file.",
+        ).children[0]
+    else:
+        header = ui_forms.build_title_with_info(
+            title=title,
+            tooltip_target_id="card-title",
+            tooltip_id="card-help",
+            tooltip_text="Select an FCS file.",
+        )
+    heading, tooltip = header.children
+    assert heading.children == title
+    assert heading.tabIndex == 0
+    assert getattr(heading, "aria-describedby") == tooltip.id
+    assert tooltip.target == heading.id
+    assert tooltip.children == "Select an FCS file."

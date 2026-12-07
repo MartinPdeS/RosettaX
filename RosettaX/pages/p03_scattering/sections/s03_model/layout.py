@@ -95,95 +95,86 @@ def build_optical_configuration_controls(section: Model) -> dash.html.Div:
     """
     Build optical configuration controls.
     """
+    control_ids = section.ids
     return dash.html.Div(
         [
             dash.html.Div(
                 [
-                    dbc.Button(
-                        "Auto-detect detector",
-                        id=section.ids.detector_configuration_auto_detect_button,
-                        n_clicks=0,
-                        color="light",
-                        size="sm",
-                        className="peak-action-button peak-action-button--auto",
-                        style={"whiteSpace": "nowrap", "flexShrink": 0},
-                    ),
-                    dash.html.Span(id=section.ids.detector_configuration_auto_detect_status,
-                                   role="status", className="small ms-2"),
-                ],
-                style={
-                    "display": "flex",
-                    "alignItems": "center",
-                    "marginBottom": styling.get_spacing_token("xs"),
-                },
-            ),
-            dash.html.Details([
-                dash.html.Summary([
-                    dash.html.Strong("No preset selected", id=section.ids.detector_configuration_summary),
-                    dash.html.Span("Change preset", className="detector-preset-action"),
-                ]),
-                dash.html.Div([
-                    dash.dcc.Dropdown(
-                        id=section.ids.detector_configuration_brand,
-                        options=[
-                            {
-                                "label": "No preset",
-                                "value": "",
-                            },
-                            *section.model_configuration.build_detector_preset_brand_options(),
+                    dash.html.Div(
+                        [
+                            dash.html.H4("Detector preset", id=control_ids.detector_configuration_heading),
+                            dbc.Button(
+                                "Auto-detect",
+                                id=control_ids.detector_configuration_auto_detect_button,
+                                n_clicks=0,
+                                color="light",
+                                size="sm",
+                                className="peak-action-button peak-action-button--auto",
+                            ),
                         ],
-                        value="",
-                        placeholder="Select brand",
-                        clearable=False,
-                        searchable=False,
-                        persistence=True,
-                        persistence_type="session",
-                        style={
-                            "width": "min(220px, 100%)",
-                        },
+                        className="detector-preset-header",
+                    ),
+                    dash.html.Div(
+                        [
+                            dash.html.Div([
+                                dash.html.Label("Brand", htmlFor=control_ids.detector_configuration_brand),
+                                dash.dcc.Dropdown(
+                                    id=control_ids.detector_configuration_brand,
+                                    options=section.model_configuration.build_detector_preset_brand_options(),
+                                    placeholder="Select brand",
+                                    clearable=True,
+                                    persistence=True,
+                                    persistence_type="session",
+                                ),
+                            ]),
+                            dash.html.Div([
+                                dash.html.Label("Model", htmlFor=control_ids.detector_configuration_model),
+                                dash.dcc.Dropdown(
+                                    id=control_ids.detector_configuration_model,
+                                    options=[],
+                                    placeholder="Select model",
+                                    clearable=False,
+                                    searchable=False,
+                                    disabled=True,
+                                    persistence=True,
+                                    persistence_type="session",
+                                ),
+                            ]),
+                            dash.html.Div([
+                                dash.html.Label("Detector", htmlFor=control_ids.detector_configuration_type),
+                                dash.dcc.Dropdown(
+                                    id=control_ids.detector_configuration_type,
+                                    options=[],
+                                    placeholder="Select",
+                                    clearable=False,
+                                    searchable=False,
+                                    disabled=True,
+                                    persistence=True,
+                                    persistence_type="session",
+                                ),
+                            ]),
+                        ],
+                        className="detector-preset-selectors",
+                    ),
+                    dash.html.Div(id=control_ids.detector_configuration_preset_detail, className="detector-preset-detail"),
+                    dash.html.Div(
+                        id=control_ids.detector_configuration_auto_detect_status,
+                        role="status",
+                        className="detector-preset-feedback",
                     ),
                     dash.dcc.Dropdown(
-                        id=section.ids.detector_configuration_model,
-                        options=[],
-                        value=None,
-                        placeholder="Select model",
-                        clearable=True,
-                        searchable=False,
-                        disabled=True,
-                        persistence=True,
-                        persistence_type="session",
-                        style={
-                            "width": "min(220px, 100%)",
-                        },
-                    ),
-                    dash.dcc.Dropdown(
-                        id=section.ids.detector_configuration_type,
-                        options=[],
-                        value=None,
-                        placeholder="Select detector type",
-                        clearable=True,
-                        searchable=False,
-                        disabled=True,
-                        persistence=True,
-                        persistence_type="session",
-                        style={
-                            "width": "min(220px, 100%)",
-                        },
-                    ),
-                    dash.dcc.Dropdown(
-                        id=section.ids.detector_configuration_preset,
+                        id=control_ids.detector_configuration_preset,
                         options=[
-                            {
-                                "label": "No preset",
-                                "value": "",
-                            },
+                            {"label": "No preset", "value": ""},
                             *section.model_configuration.build_detector_preset_options(),
                         ],
                         value="", clearable=True, searchable=False, persistence=True,
                         persistence_type="session", style={"display": "none"},
                     ),
-                ], className="detector-preset-selectors"),
-            ], className="detector-preset-picker"),
+                ],
+                role="group",
+                **{"aria-labelledby": control_ids.detector_configuration_heading},
+            ),
             dash.html.Div(
                 dash.html.Div(
                     [

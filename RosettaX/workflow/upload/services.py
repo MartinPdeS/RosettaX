@@ -48,6 +48,8 @@ def clean_optional_string(
 
 def build_loaded_filename_text(
     filename: str | None,
+    *,
+    compact: bool = False,
 ) -> str:
     """
     Build the displayed uploaded filename text.
@@ -56,6 +58,8 @@ def build_loaded_filename_text(
         filename,
     )
 
+    if compact:
+        return clean_filename or ""
     if clean_filename is None:
         return "No file loaded."
 

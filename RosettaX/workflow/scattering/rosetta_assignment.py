@@ -356,7 +356,7 @@ def resolve_rosetta_model_rows(
     ):
         return initial_rows, (
             "Could not compute positive coupling for all CAL003 reference sizes. "
-            "Check the detector geometry, wavelength, and solid-sphere material settings, then run Compute model again."
+            "Check the detector geometry, wavelength, and solid-sphere material settings, then run Compute coupling again."
         ), dict(evidence, confirmed=False)
 
     peak_samples = [

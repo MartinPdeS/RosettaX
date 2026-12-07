@@ -215,15 +215,21 @@ class ReferenceTableLayout:
             }
         )
 
-        children: list[Any] = [
-            dbc.Button(
-                self.action_config.button_label,
-                id=self.action_config.button_id,
-                n_clicks=0,
-                color=self.action_config.button_color,
-                style=button_style,
-            ),
-        ]
+        children: list[Any] = []
+        if self.action_config.status_id:
+            children.append(dash.html.Span(
+                id=self.action_config.status_id,
+                role="status",
+                className="small text-warning-emphasis",
+            ))
+
+        children.append(dbc.Button(
+            self.action_config.button_label,
+            id=self.action_config.button_id,
+            n_clicks=0,
+            color=self.action_config.button_color,
+            style=button_style,
+        ))
 
         if self.action_config.description is not None:
             info_target_id = f"{self.action_config.button_id}-info-target"
@@ -243,20 +249,7 @@ class ReferenceTableLayout:
                 ]
             )
 
-        if self.action_config.status_id:
-            children.append(dash.html.Span(
-                id=self.action_config.status_id,
-                role="status",
-                className="small text-warning-emphasis ms-3",
-            ))
-
-        return dash.html.Div(
-            children,
-            style={
-                "display": "flex",
-                "alignItems": "center",
-            },
-        )
+        return dash.html.Div(children, className="rosettax-reference-table-action")
 
     def _build_info_badge(
         self,

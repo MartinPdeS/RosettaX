@@ -6,7 +6,7 @@ from RosettaX.ui import WorkflowStep
 from RosettaX.workflow.upload.adapters import FluorescenceUploadAdapter
 from RosettaX.workflow.upload.layout import UploadLayout
 from RosettaX.workflow.upload.models import UploadConfig
-from RosettaX.workflow.upload.system import register_system_detection
+from RosettaX.workflow.upload.system import register_detected_system_summary
 from typing import Any
 
 logger = logging.getLogger(__name__)
@@ -31,7 +31,7 @@ class Upload:
     initially_open = True
 
     workflow_step = WorkflowStep(
-        title="Upload bead FCS file",
+        title="Upload bead FCS",
         description=(
             "Load the FCS file of fluorescent reference beads. This FCS file becomes "
             "the source for parameter selection and detection of fluorescence peaks."
@@ -59,12 +59,13 @@ class Upload:
 
         self.config = UploadConfig(
             card_title=layout.build_card_title(self),
-            upload_link_text="Select bead FCS file",
+            upload_link_text="Choose file",
             initial_runtime_config_path="files.fluorescence_fcs_file_path",
             runtime_config_output_path="files.fluorescence_fcs_file_path",
             accepted_file_extensions=".fcs",
             runtime_config_store_id="runtime-config-store",
-            body_style_key="body_scroll",
+            body_style_key="card_body_scroll",
+            compact=True,
         )
 
         self.adapter = FluorescenceUploadAdapter()
@@ -89,5 +90,5 @@ class Upload:
         """
         Register callbacks for the fluorescence upload section.
         """
-        register_system_detection(ids=self.page.ids.State)
+        register_detected_system_summary(ids=self.page.ids.State)
         callbacks.register_callbacks(self)

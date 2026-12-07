@@ -58,7 +58,7 @@ sphere_table_columns = [
         "editable": False,
     },
     {
-        "name": "Cross section [nm^2]",
+        "name": "Cross section [nm²]",
         "id": COLUMN_EXPECTED_CROSS_SECTION_NM2,
         "editable": False,
     },
@@ -113,7 +113,7 @@ core_shell_table_columns = [
         "editable": False,
     },
     {
-        "name": "Cross section [nm^2]",
+        "name": "Cross section [nm²]",
         "id": COLUMN_EXPECTED_CROSS_SECTION_NM2,
         "editable": False,
     },

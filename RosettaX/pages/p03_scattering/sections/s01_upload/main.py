@@ -11,8 +11,8 @@ from RosettaX.workflow.upload.callbacks import register_upload_callbacks
 from RosettaX.workflow.upload.layout import UploadLayout
 from RosettaX.workflow.upload.models import UploadConfig
 from RosettaX.workflow.upload.system import (
-    build_system_selector,
-    register_system_detection,
+    build_detected_system_summary,
+    register_detected_system_summary,
 )
 from typing import Any
 
@@ -55,12 +55,13 @@ class Upload:
 
         self.config = UploadConfig(
             card_title=self._build_card_title(),
-            upload_link_text="Select bead FCS file",
+            upload_link_text="Choose file",
             initial_runtime_config_path="files.scattering_fcs_file_path",
             runtime_config_output_path="files.scattering_fcs_file_path",
             accepted_file_extensions=".fcs",
             runtime_config_store_id="runtime-config-store",
             body_style_key="card_body_scroll",
+            compact=True,
         )
 
         self.adapter = ScatteringUploadAdapter(
@@ -82,7 +83,7 @@ class Upload:
         Build the scattering upload section layout.
         """
         return self.layout_builder.get_layout(
-            extra_body_children=[build_system_selector(ids=self.page.ids.State)],
+            extra_body_children=[build_detected_system_summary(ids=self.page.ids.State)],
         )
 
     def _build_card_title(self) -> dash.html.Div:
@@ -100,7 +101,7 @@ class Upload:
         """
         Register callbacks for the scattering upload section.
         """
-        register_system_detection(ids=self.page.ids.State)
+        register_detected_system_summary(ids=self.page.ids.State)
         register_upload_callbacks(
             page=self.page,
             ids=self.ids,

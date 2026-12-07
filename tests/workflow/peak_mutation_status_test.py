@@ -112,6 +112,7 @@ class Test_PeakMutationStatus:
             },
         )
         panel = disclosure.children[1]
+        assert disclosure.children[0].children == "Rosetta details"
         assert panel.children[0].children[0].children == "Rosetta preview"
         assert len(panel.children[0].children) == 1
         assert panel.children[2].children[1].children[0].children.startswith("Select Detect peaks to update the calibration table.")
@@ -130,6 +131,9 @@ class Test_PeakMutationStatus:
         )
         panel = disclosure.children[1]
         assert "app-diagnostics-inline" in panel.className
+        outcome = disclosure.children[0].children[1]
+        assert outcome.children == "Succeeded"
+        assert "peak-result-outcome--succeeded" in outcome.className
         assert panel.children[0].children[0].children == "Rosetta detection complete · 5 sizes assigned"
         assert len(panel.children[0].children) == 1
         assert panel.children[2].children[1].children[0].children.startswith("Calibration table updated. The assigned diameters are provisional.")
@@ -161,6 +165,9 @@ class Test_PeakMutationStatus:
         )
         panel = disclosure.children[1]
         heading, explanation = panel.children[0].children
+        outcome = disclosure.children[0].children[1]
+        assert outcome.children == "Failed"
+        assert "peak-result-outcome--failed" in outcome.className
         assert heading.children == "Sizing failed · 0 diameters assigned"
         assert explanation.children == diagnosis
         assert panel.children[2].children[0].children == "Show evidence"

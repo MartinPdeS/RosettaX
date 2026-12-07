@@ -46,6 +46,23 @@ def test_upload_widget_shows_the_standard_file_information() -> None:
     )
 
 
+def test_compact_upload_widget_shows_only_file_type_and_limit() -> None:
+    """Keep the compact upload hint short while enforcing the same limits."""
+    upload = ui_forms.build_upload_widget(
+        upload_id="test-upload",
+        prompt_text="Choose file",
+        accepted_file_extensions=".fcs",
+        multiple=False,
+        max_size_bytes=1024**3,
+        compact=True,
+    )
+
+    assert _collect_text(upload) == ["Choose file", ".fcs · 1 GiB max"]
+    assert upload.accept == ".fcs"
+    assert upload.multiple is False
+    assert upload.max_size == 1024**3
+
+
 def test_upload_status_uses_the_standard_alert_format() -> None:
     """Check upload status uses the standard alert format."""
     status = ui_forms.build_upload_status(

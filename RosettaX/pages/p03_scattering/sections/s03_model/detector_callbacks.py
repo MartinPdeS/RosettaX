@@ -6,10 +6,7 @@ from . import services
 from .models import DetectorGeometryValues
 from dataclasses import replace
 from RosettaX.utils import casting
-from RosettaX.workflow.detector import (
-    load_detector_configuration_preset,
-    load_detector_configuration_preset_catalog,
-)
+from RosettaX.workflow.detector import load_detector_configuration_preset
 from RosettaX.workflow.detector.configuration import infer_detector_preset_from_metadata
 from typing import TYPE_CHECKING, Any
 
@@ -35,38 +32,47 @@ def register_detector_configuration_callbacks(section: Model) -> None:
     """
 
     @dash.callback(
-        dash.Output(section.ids.detector_configuration_summary, "children"),
+        dash.Output(section.ids.detector_configuration_preset_detail, "children"),
         dash.Input(section.ids.detector_configuration_preset, "value"),
         dash.Input(section.ids.wavelength_nm, "value"),
     )
-    def summarize_detector_preset(preset_name: Any, wavelength_nm: Any) -> str:
-        """Describe the active preset and current wavelength beside its selector."""
-        if not preset_name:
-            return "No preset selected"
-        summary = str(preset_name)
-        if preset_name != section.model_configuration.custom_detector_preset_name:
-            for preset in load_detector_configuration_preset_catalog():
-                if preset["value"] == preset_name:
-                    summary = f"{preset['brand']} {preset['model']} · {preset['detector_type']}"
-                    break
-        return f"{summary} · {wavelength_nm} nm" if wavelength_nm else summary
+    def describe_detector_preset(preset_name: Any, wavelength_nm: Any) -> str:
+        """Show the preset wavelength and identify archived presets loaded from profiles."""
+        if not preset_name or preset_name == section.model_configuration.custom_detector_preset_name:
+            return ""
+        wavelength_value = casting.as_optional_float(wavelength_nm)
+        wavelength = f"Wavelength {wavelength_value:g} nm" if wavelength_value is not None else ""
+        if load_detector_configuration_preset(preset_name).get("archived"):
+            return " · ".join(filter(None, (f"Archived preset: {preset_name}", wavelength)))
+        return wavelength
+
+    detected_system_id = section.page.ids.State.system_detection
 
     @dash.callback(
+        dash.Output(section.ids.detector_configuration_brand, "options"),
         dash.Output(section.ids.detector_configuration_brand, "value"),
         dash.Input(section.ids.detector_configuration_preset, "value"),
+        dash.Input(detected_system_id, "data"),
         dash.State(section.ids.detector_configuration_brand, "value"),
-        prevent_initial_call=False,
     )
-    def sync_detector_configuration_brand_from_preset(
-        preset_name: Any,
-        current_brand: Any,
-    ) -> Any:
-        resolved_brand = section.model_configuration.resolve_detector_preset_brand(
-            preset_name,
-        )
+    def sync_detector_configuration_brand(preset_name, detected_system, current_brand):
+        """Keep the selected brand in sync with a preset or a newly detected system."""
+        detected_brand = (detected_system or {}).get("brand")
+        options = section.model_configuration.build_detector_preset_brand_options()
+        if detected_brand and detected_brand not in {option["value"] for option in options}:
+            options = sorted(
+                [*options, {"label": detected_brand, "value": detected_brand}],
+                key=lambda option: option["label"].casefold(),
+            )
+        preset_brand = section.model_configuration.resolve_detector_preset_brand(preset_name)
+        if detected_brand and dash.ctx.triggered_id == detected_system_id:
+            resolved_brand = detected_brand
+        else:
+            resolved_brand = preset_brand or current_brand
+            if resolved_brand is None and dash.ctx.triggered_id is None:
+                resolved_brand = detected_brand
 
-        resolved_brand = resolved_brand or str(current_brand or "").strip()
-        return dash.no_update if resolved_brand == current_brand else resolved_brand
+        return options, dash.no_update if resolved_brand == current_brand else resolved_brand
 
     @dash.callback(
         dash.Output(section.ids.detector_configuration_model, "options"),
@@ -74,6 +80,7 @@ def register_detector_configuration_callbacks(section: Model) -> None:
         dash.Output(section.ids.detector_configuration_model, "disabled"),
         dash.Input(section.ids.detector_configuration_brand, "value"),
         dash.Input(section.ids.detector_configuration_preset, "value"),
+        dash.Input(detected_system_id, "data"),
         dash.State(section.ids.detector_configuration_model, "value"),
         dash.State(section.ids.detector_configuration_model, "options"),
         dash.State(section.ids.detector_configuration_model, "disabled"),
@@ -82,6 +89,7 @@ def register_detector_configuration_callbacks(section: Model) -> None:
     def sync_detector_configuration_models_for_brand(
         brand_name: Any,
         current_preset_name: Any,
+        detected_system: dict[str, Any] | None,
         current_model_name: Any,
         current_options: Any,
         current_disabled: Any,
@@ -91,6 +99,14 @@ def register_detector_configuration_callbacks(section: Model) -> None:
                 brand_name,
             )
         )
+
+        detected_system = detected_system or {}
+        detected_model = detected_system.get("model") if detected_system.get("brand") == brand_name else None
+        if detected_model and detected_model not in {option["value"] for option in resolved_options}:
+            resolved_options = sorted(
+                [*resolved_options, {"label": detected_model, "value": detected_model}],
+                key=lambda option: option["label"].casefold(),
+            )
 
         if not resolved_options:
             return _skip_unchanged_selector_values(
@@ -105,10 +121,14 @@ def register_detector_configuration_callbacks(section: Model) -> None:
             )
         )
 
-        if resolved_model_from_preset in option_values:
+        if detected_model and detected_system_id in dash.ctx.triggered_prop_ids.values():
+            resolved_value = detected_model
+        elif resolved_model_from_preset in option_values:
             resolved_value = resolved_model_from_preset
         elif current_model_name in option_values:
             resolved_value = current_model_name
+        elif detected_model:
+            resolved_value = detected_model
         elif len(resolved_options) == 1:
             resolved_value = resolved_options[0]["value"]
         else:
@@ -124,7 +144,7 @@ def register_detector_configuration_callbacks(section: Model) -> None:
         dash.Output(section.ids.detector_configuration_type, "value"),
         dash.Output(section.ids.detector_configuration_type, "disabled"),
         dash.Input(section.ids.detector_configuration_model, "value"),
-        dash.State(section.ids.detector_configuration_brand, "value"),
+        dash.Input(section.ids.detector_configuration_brand, "value"),
         dash.Input(section.ids.detector_configuration_preset, "value"),
         dash.State(section.ids.detector_configuration_type, "value"),
         dash.State(section.ids.detector_configuration_type, "options"),
@@ -209,6 +229,7 @@ def register_detector_configuration_callbacks(section: Model) -> None:
             "value",
         ),
         dash.Input(section.page.ids.State.system_model, "value"),
+        dash.Input(section.ids.detector_configuration_preset, "value"),
         dash.State(section.page.ids.State.page_state_store, "data"),
         dash.State(
             section.page.ids.Scattering.process_detector_dropdown_pattern(),
@@ -222,10 +243,14 @@ def register_detector_configuration_callbacks(section: Model) -> None:
         selected_peak_process_name: Any,
         detector_dropdown_values: list[Any],
         instrument_catalog_key: str | None,
+        _current_preset_name: Any,
         page_state_payload: Any,
         detector_dropdown_ids: list[dict[str, Any]],
         current_wavelength_nm: Any,
     ) -> tuple[Any, Any, str]:
+        if dash.ctx.triggered_id == section.ids.detector_configuration_preset:
+            return dash.no_update, dash.no_update, ""
+
         requested = dash.ctx.triggered_id == section.ids.detector_configuration_auto_detect_button
         if requested and not n_clicks:
             return dash.no_update, dash.no_update, ""

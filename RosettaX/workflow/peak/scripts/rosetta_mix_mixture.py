@@ -277,7 +277,7 @@ class MixtureRosettaScatterPeakProcess(RosettaMixSizeAssignmentProcess):
             "Fluorescent marker candidate" if point["kind"] == "marker" else label
             for point, label in zip(payload["points"], payload["labels"], strict=True)
         ]
-        status += " Compute model can compare size assignments after detector configuration."
+        status += " Use Compute coupling to compare size assignments after detector configuration."
         reviewed = dict(payload, labels=labels, marker_scatter_diagnostics=candidates)
         return replace(result, peak_lines_payload=reviewed), status
 

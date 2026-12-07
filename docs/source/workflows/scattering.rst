@@ -31,8 +31,14 @@ Supported cytometer presets
 See :doc:`systems` for the cytometers covered by Rosetta validation and their
 available geometry previews.
 
-Step 3 shows the active detector preset and wavelength. Select **Change preset**
-to choose a brand, model and detector type. The geometry is displayed separately.
+The **Upload bead FCS** card shows the cytometer identified from the recording.
+A match fills in **Brand** and **Model** in **Compute coupling**, where you can
+review or change them. If the card says **System not recognized**, select a
+preset manually in **Compute coupling**.
+
+Choose the **Detector** or select **Auto-detect** after choosing a scatter
+channel in **Detect peaks**.
+The preset wavelength appears below the selectors, alongside the geometry preview.
 
 If your company would like RosettaX to support another cytometer, contact the
 maintainer with an example FCS file, the detector naming you want recognized,

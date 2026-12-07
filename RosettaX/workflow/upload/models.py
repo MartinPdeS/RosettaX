@@ -21,6 +21,7 @@ class UploadConfig:
     runtime_config_store_id: str = "runtime-config-store"
     upload_directory: Path | None = None
     body_style_key: str = "body_scroll"
+    compact: bool = False
 
 
 @dataclass(frozen=True)

@@ -109,7 +109,15 @@ def build_rosetta_result_panel(*, status: str = "", peak_lines_payload: Any = No
         className=f"app-diagnostics-inline peak-result peak-result--{tone}",
         **{"aria-label": "Rosetta result"},
     )
-    return html.Details([html.Summary("Rosetta details"), panel], className="peak-result-details")
+    summary_content: str | list[Any] = "Rosetta details"
+    if tone != "preview":
+        succeeded = tone == "complete"
+        outcome = "succeeded" if succeeded else "failed"
+        summary_content = [
+            "Rosetta details",
+            html.Span(outcome.capitalize(), className=f"peak-result-outcome peak-result-outcome--{outcome}"),
+        ]
+    return html.Details([html.Summary(summary_content), panel], className="peak-result-details")
 
 
 def build_rosetta_debug_panel(*, peak_lines_payload: dict[str, Any], status: str = "") -> html.Details:

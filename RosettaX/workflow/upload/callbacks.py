@@ -129,6 +129,7 @@ def register_upload_callbacks(
                 upload_state.runtime_config_data,
                 services.build_loaded_filename_text(
                     upload_state.uploaded_filename,
+                    compact=config.compact,
                 ),
                 *table_output,
             )
