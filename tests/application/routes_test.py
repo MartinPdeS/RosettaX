@@ -45,8 +45,8 @@ from RosettaX.application.routes import (
     UPLOAD_STORAGE_ERROR_MESSAGE,
     register_server_routes,
 )
-from RosettaX.utils.streamed_uploads import resolve_streamed_upload
 from RosettaX.utils import ipinfo, usage_metrics
+from RosettaX.utils.streamed_uploads import resolve_streamed_upload
 
 
 class Test_ApplicationRoutes:
