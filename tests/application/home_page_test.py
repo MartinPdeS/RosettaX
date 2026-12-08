@@ -83,9 +83,9 @@ class Test_HomePage:
         assert "Support Developer" in text_nodes
         assert "Project resources" not in text_nodes
         assert "Flow cytometry calibration" in text_nodes
-        assert "Build a calibration" in text_nodes
-        assert "FCS tools" in text_nodes
-        assert "Sample files & tutorials" in text_nodes
+        assert "Build a calibration" not in text_nodes
+        assert "FCS tools" not in text_nodes
+        assert "Sample files & tutorials" not in text_nodes
         assert "RosettaX usage metrics." not in text_nodes
         assert "Home page visits" not in text_nodes
         assert "Apply button clicks" not in text_nodes
@@ -97,10 +97,17 @@ class Test_HomePage:
         assert "Total calibrated files" in support_text
         assert "34" in support_text
         assert "Star RosettaX on GitHub" in support_text
-        assert "34" not in _collect_text(layout.children[1])
+        hero = layout.children[1]
+        assert "34" not in _collect_text(hero)
+        hero_links = [
+            component for component in _collect_components(hero)
+            if hasattr(component, "href")
+        ]
+        assert [link.href for link in hero_links] == ["/tutorials"]
+        assert "View tutorials" in _collect_text(hero_links[0])
 
         link_destinations = {component.href for component in _collect_components(layout) if hasattr(component, "href")}
-        assert {"/calibrate", "/citation", "/fcs-inspector", "/sample-files", "/tutorials"} <= link_destinations
+        assert {"/citation", "/documentation/install-local"} <= link_destinations
 
 
 @pytest.mark.parametrize(

@@ -165,7 +165,6 @@ class HomePage:
                 self._github_tag_widget(),
                 self._hero_section(),
                 self._support_strip(metrics=metrics),
-                self._workflow_shortcuts(),
                 self._resource_links(),
             ],
             fluid=True,
@@ -208,7 +207,7 @@ class HomePage:
         )
 
     def _hero_section(self) -> html.Section:
-        """Introduce the application and link to the apply workflow."""
+        """Introduce the application and link to tutorials."""
         return html.Section(
             html.Div(
                 [
@@ -218,8 +217,8 @@ class HomePage:
                         className="home-hero-description",
                     ),
                     dcc.Link(
-                        ["Apply calibration", html.Span("→", **{"aria-hidden": "true"})],
-                        href="/calibrate",
+                        ["View tutorials", html.Span("→", **{"aria-hidden": "true"})],
+                        href="/tutorials",
                         refresh=False,
                         className="home-hero-link",
                     ),
@@ -293,57 +292,6 @@ class HomePage:
                 ),
             ],
             className="home-support-actions",
-        )
-
-    def _workflow_shortcuts(self) -> html.Nav:
-        """Group existing destinations into compact workflow menus."""
-        workflow_groups = (
-            (
-                "Build a calibration", "◇",
-                (
-                    ("Fluorescence", "/fluorescence"),
-                    ("Scattering", "/scattering"),
-                    ("Cross-calibration", "/cross-calibration"),
-                ),
-            ),
-            (
-                "FCS tools", "⌕",
-                (
-                    ("FCS Inspector", "/fcs-inspector"),
-                    ("Visualize data", "/visualization"),
-                    ("Slice FCS files", "/fcs-slicer"),
-                    ("Merge FCS files", "/fcs-merge"),
-                ),
-            ),
-            (
-                "Sample files & tutorials", "▤",
-                (("Sample files", "/sample-files"), ("Tutorials", "/tutorials")),
-            ),
-        )
-        return html.Nav(
-            [
-                html.Details(
-                    [
-                        html.Summary(
-                            [
-                                html.Span(icon, className="home-workflow-icon", **{"aria-hidden": "true"}),
-                                title,
-                                html.Span("→", className="home-workflow-arrow", **{"aria-hidden": "true"}),
-                            ],
-                        ),
-                        html.Ul(
-                            [
-                                html.Li(dcc.Link(label, href=href, refresh=False))
-                                for label, href in destinations
-                            ],
-                        ),
-                    ],
-                    className="home-workflow",
-                )
-                for title, icon, destinations in workflow_groups
-            ],
-            className="home-workflows",
-            **{"aria-label": "Workflow shortcuts"},
         )
 
     def _resource_links(self) -> html.Nav:
