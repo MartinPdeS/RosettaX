@@ -143,3 +143,32 @@ def test_failed_apply_upload_batch_removes_only_its_legacy_files(tmp_path, monke
 
     assert list(legacy_directory.iterdir()) == []
     assert staged.file_path.read_bytes() == b"FCS3.0 payload"
+
+
+@pytest.mark.parametrize("max_upload_bytes", [8, 7])
+def test_apply_upload_batch_enforces_combined_size(tmp_path, monkeypatch, max_upload_bytes) -> None:
+    """Accept a batch at the limit and reject a batch one byte over it."""
+    staging_directory = tmp_path / "staged"
+    staged = stage_streamed_upload(
+        stream=BytesIO(b"FCS!"), filename="staged.fcs", staging_directory=staging_directory
+    )
+    monkeypatch.setattr(
+        upload_services, "resolve_streamed_upload", _resolve_from_directory(staging_directory)
+    )
+    monkeypatch.setattr(file_picker_services, "get_max_upload_bytes", lambda: max_upload_bytes)
+    legacy_directory = tmp_path / "legacy"
+    upload_arguments = {
+        "contents_list": [staged.token, "data:;base64,RkNTIQ=="],
+        "filenames": ["staged.fcs", "legacy.fcs"],
+        "upload_directory": legacy_directory,
+    }
+
+    if max_upload_bytes == 8:
+        paths = file_picker_services.save_uploaded_files(**upload_arguments)
+        assert [path.read_bytes() for path in paths] == [b"FCS!", b"FCS!"]
+    else:
+        with pytest.raises(ValueError, match="combined upload size exceeds.*7 B"):
+            file_picker_services.save_uploaded_files(**upload_arguments)
+        assert list(legacy_directory.iterdir()) == []
+
+    assert staged.file_path.read_bytes() == b"FCS!"

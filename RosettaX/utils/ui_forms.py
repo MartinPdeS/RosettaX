@@ -130,6 +130,7 @@ def build_upload_widget(
     multiple: bool,
     max_size_bytes: int | None = None,
     compact: bool = False,
+    limit_total_size: bool = False,
 ) -> dcc.Upload:
     """Build the standard RosettaX file upload control and information text."""
     resolved_max_size = (
@@ -137,7 +138,14 @@ def build_upload_widget(
     )
     selection_text = "Multiple files allowed" if multiple else "One file"
     formatted_limit = format_upload_size(resolved_max_size)
-    if compact:
+    batch_limit_attributes = {}
+    if limit_total_size and multiple:
+        file_information = f"{accepted_file_extensions} · {formatted_limit} total per selection"
+        batch_limit_attributes = {
+            "data-rosettax-batch-max-bytes": resolved_max_size,
+            "data-rosettax-batch-max-label": formatted_limit,
+        }
+    elif compact:
         file_information = f"{accepted_file_extensions} · {formatted_limit} max"
         if multiple:
             file_information += " per file"
@@ -165,6 +173,7 @@ def build_upload_widget(
                 ),
             ],
             className="rosettax-compact-upload-copy" if compact else None,
+            **batch_limit_attributes,
         ),
         style=styling.merge_style(
             styling.UPLOAD,
@@ -216,6 +225,7 @@ def build_upload_panel(
     multiple: bool,
     initial_text: str,
     compact: bool = False,
+    limit_total_size: bool = False,
 ) -> html.Div:
     """Build the file selector and its loading and status feedback.
 
@@ -231,6 +241,8 @@ def build_upload_panel(
         Whether a selection may contain multiple files.
     compact : bool, optional
         Use a compact selector and status spacing.
+    limit_total_size : bool, optional
+        Apply the configured size limit to the combined file selection.
 
     Returns
     -------
@@ -245,6 +257,7 @@ def build_upload_panel(
                 accepted_file_extensions=accepted_file_extensions,
                 multiple=multiple,
                 compact=compact,
+                limit_total_size=limit_total_size,
             ),
             *([html.Div(className="rosettax-stream-upload-progress", role="status")] if compact else []),
             dcc.Loading(

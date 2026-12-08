@@ -86,6 +86,7 @@ class FilePickerLayout:
                     prompt_text="Select files",
                     accepted_file_extensions=".fcs",
                     multiple=True,
+                    limit_total_size=True,
                     initial_text="",
                 ),
                 TargetModelLayout(ids=self.page.ids.CalibrationPicker).build_layout(),

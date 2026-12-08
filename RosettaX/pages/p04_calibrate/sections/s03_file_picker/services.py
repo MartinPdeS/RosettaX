@@ -10,6 +10,7 @@ from RosettaX.pages.p04_calibrate.sections.s02_calibration_picker import (
 from RosettaX.utils import checks, plottings
 from RosettaX.utils.reader import FCSFile
 from RosettaX.utils.runtime_config import RuntimeConfig
+from RosettaX.utils.upload_limits import get_max_upload_bytes
 from RosettaX.workflow.apply_calibration.fluorescence import (
     apply_legacy_calibration_to_series,
 )
@@ -158,6 +159,7 @@ def save_uploaded_files(
         contents=contents_list,
         filenames=filenames,
         upload_directory=upload_directory,
+        max_total_upload_bytes=get_max_upload_bytes(),
     )
     return saved_paths
 

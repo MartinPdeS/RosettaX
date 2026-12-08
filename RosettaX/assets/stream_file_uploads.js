@@ -2,6 +2,7 @@
     "use strict";
 
     var UPLOAD_SELECTOR = ".rosettax-stream-upload";
+    var BATCH_LIMIT_SELECTOR = "[data-rosettax-batch-max-bytes]";
     var ERROR_PREFIX = "rosettax-upload-error://";
 
     function setUploadProps(uploadId, properties) {
@@ -81,8 +82,7 @@
         });
     }
 
-    async function streamSelectedFiles(input, uploadRoot) {
-        var files = Array.prototype.slice.call(input.files || []);
+    async function streamSelectedFiles(input, uploadRoot, files) {
         if (!files.length || uploadRoot.dataset.rosettaxUploading === "true") {
             return;
         }
@@ -96,6 +96,17 @@
         var uploaded = [];
 
         try {
+            var batchLimit = uploadRoot.querySelector(BATCH_LIMIT_SELECTOR);
+            if (batchLimit) {
+                var totalBytes = files.reduce(function (total, file) { return total + file.size; }, 0);
+                if (totalBytes > Number(batchLimit.dataset.rosettaxBatchMaxBytes)) {
+                    throw new Error(
+                        "The combined upload size exceeds the maximum of " +
+                        batchLimit.dataset.rosettaxBatchMaxLabel + " per selection."
+                    );
+                }
+            }
+
             for (var index = 0; index < files.length; index += 1) {
                 uploaded.push(
                     await uploadFile(files[index], progress, index + 1, files.length, Boolean(compactPanel))
@@ -153,6 +164,20 @@
 
         event.preventDefault();
         event.stopImmediatePropagation();
-        streamSelectedFiles(input, uploadRoot);
+        streamSelectedFiles(input, uploadRoot, Array.from(input.files || []));
+    }, true);
+
+    window.addEventListener("drop", function (event) {
+        var dropZone = event.target instanceof Element && event.target.closest(UPLOAD_SELECTOR);
+        var uploadRoot = dropZone && dropZone.closest("[id]");
+        var input = dropZone && dropZone.querySelector('input[type="file"]');
+        var files = event.dataTransfer && Array.from(event.dataTransfer.files);
+        if (!input || !uploadRoot || !uploadRoot.querySelector(BATCH_LIMIT_SELECTOR) || !files || !files.length) {
+            return;
+        }
+
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        streamSelectedFiles(input, uploadRoot, files);
     }, true);
 })();

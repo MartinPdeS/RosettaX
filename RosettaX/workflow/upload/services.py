@@ -316,10 +316,16 @@ def save_uploaded_batch(
     filenames: Any,
     upload_directory: Path = DEFAULT_UPLOAD_DIRECTORY,
     max_upload_bytes: int | None = None,
+    max_total_upload_bytes: int | None = None,
 ) -> tuple[list[Path], list[str]]:
     """Save a Dash upload batch in input order, reusing staged files.
 
     Legacy files written by this call are removed if any file fails to save.
+
+    Parameters
+    ----------
+    max_total_upload_bytes : int or None, optional
+        Maximum combined size in bytes, or no batch limit if None.
 
     Returns
     -------
@@ -337,6 +343,7 @@ def save_uploaded_batch(
     batch_directory = Path(upload_directory)
     saved_paths: list[Path] = []
     safe_filenames: list[str] = []
+    total_upload_bytes = 0
     has_legacy_uploads = any(not is_streamed_upload_token(item) for item in contents_list)
     if has_legacy_uploads:
         batch_directory.mkdir(parents=True, exist_ok=True)
@@ -347,14 +354,20 @@ def save_uploaded_batch(
             zip(contents_list, filename_list, strict=True), start=1
         ):
             filename = filename or f"uploaded_file_{index}.fcs"
-            saved_paths.append(
-                save_uploaded_file(
-                    contents=file_contents,
-                    filename=filename,
-                    upload_directory=batch_directory,
-                    max_upload_bytes=max_upload_bytes,
-                )
+            saved_path = save_uploaded_file(
+                contents=file_contents,
+                filename=filename,
+                upload_directory=batch_directory,
+                max_upload_bytes=max_upload_bytes,
             )
+            if max_total_upload_bytes is not None:
+                total_upload_bytes += saved_path.stat().st_size
+                if total_upload_bytes > max_total_upload_bytes:
+                    raise ValueError(
+                        "The combined upload size exceeds the maximum of "
+                        f"{format_upload_size(max_total_upload_bytes)} per selection."
+                    )
+            saved_paths.append(saved_path)
             safe_filenames.append(sanitize_filename(filename))
     except Exception:
         if has_legacy_uploads:
