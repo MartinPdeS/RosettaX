@@ -96,6 +96,9 @@
         var uploaded = [];
 
         try {
+            if (!input.multiple && files.length > 1) {
+                throw new Error("Select one file.");
+            }
             var batchLimit = uploadRoot.querySelector(BATCH_LIMIT_SELECTOR);
             if (batchLimit) {
                 var totalBytes = files.reduce(function (total, file) { return total + file.size; }, 0);
@@ -172,7 +175,7 @@
         var uploadRoot = dropZone && dropZone.closest("[id]");
         var input = dropZone && dropZone.querySelector('input[type="file"]');
         var files = event.dataTransfer && Array.from(event.dataTransfer.files);
-        if (!input || !uploadRoot || !uploadRoot.querySelector(BATCH_LIMIT_SELECTOR) || !files || !files.length) {
+        if (!input || !uploadRoot || !files || !files.length) {
             return;
         }
 

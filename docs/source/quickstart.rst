@@ -157,6 +157,11 @@ deployment, keep ``ROSETTAX_HOSTED=true`` and set a strong
 Settings edits are saved to the administrator's browser. To change the presets
 offered to public users, update the packaged profiles and redeploy.
 
+On ``/admin``, Recent activity lists page visits and successful file uploads.
+Select **View details** on a file upload to see the stored filename. Local
+activity is excluded by default. Set ``ROSETTAX_TRACK_LOCAL_VISITS=true`` to
+include it.
+
 
 Render
 ~~~~~~

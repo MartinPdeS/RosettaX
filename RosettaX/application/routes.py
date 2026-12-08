@@ -2,6 +2,7 @@
 import json
 import logging
 from .access import admin_login
+from .callbacks import record_request_activity
 from dash import Dash
 from flask import Response, jsonify, request
 from html import escape
@@ -129,6 +130,7 @@ def register_server_routes(app: Dash) -> None:
                 ),
                 max_upload_bytes=app.server.config.get("ROSETTAX_MAX_UPLOAD_BYTES"),
             )
+            record_request_activity(uploaded_filename=streamed_upload.filename)
             return jsonify(
                 {
                     "token": streamed_upload.token,

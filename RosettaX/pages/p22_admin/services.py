@@ -68,7 +68,7 @@ def collect_admin_dashboard_data() -> AdminDashboardData:
         metrics = usage_metrics.UsageMetrics()
 
     try:
-        visit_events = usage_metrics.load_visit_events()
+        visit_events = usage_metrics.load_visit_events(include_uploads=True)
     except Exception:
         logger.exception("Failed to load visit events for the admin dashboard.")
         visit_events = []
@@ -175,7 +175,7 @@ def build_recent_visit_rows(
     visit_summary: usage_metrics.VisitSummary,
 ) -> list[dict[str, str]]:
     """
-    Convert the most recent visit events into DataTable rows.
+    Convert the most recent activity into DataTable rows.
     """
     return [
         {
@@ -184,12 +184,14 @@ def build_recent_visit_rows(
             "location": event.location or "N/A",
             "organization": event.organization or "N/A",
             "path": event.path,
-            "id": hashlib.sha256(repr(event).encode("utf-8")).hexdigest(),
+            "id": hashlib.sha256(repr((event, index)).encode("utf-8")).hexdigest(),
             "details": "View details",
             "user_agent": event.user_agent or "N/A",
+            "activity": "File upload" if event.uploaded_filename else "Page visit",
+            "uploaded_filename": event.uploaded_filename,
         }
-        for event in visit_summary.recent_visits
-    ]
+        for index, event in enumerate(reversed(visit_summary.recent_activity or visit_summary.recent_visits))
+    ][::-1]
 
 
 def format_visit_timestamp_for_display(visited_at: str) -> str:

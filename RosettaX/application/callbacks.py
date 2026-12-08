@@ -12,6 +12,7 @@ from RosettaX.utils.runtime_config import RuntimeConfig
 from RosettaX.workflow import calibration_cards
 from RosettaX.workflow.sidebar.services import get_available_profiles
 from typing import Any
+from urllib.parse import urlsplit
 
 logger = logging.getLogger(__name__)
 
@@ -48,6 +49,19 @@ def record_request_page_visit(pathname: Any) -> None:
 
     Safe to call outside a request context: client metadata is left empty.
     """
+    record_request_activity(pathname=pathname)
+
+
+def record_request_activity(*, pathname: Any = None, uploaded_filename: str = "") -> None:
+    """Persist a page visit or successful upload without interrupting the request.
+
+    Parameters
+    ----------
+    pathname : str or None, optional
+        Dash page path. Uploads use the referring page when available.
+    uploaded_filename : str, optional
+        Sanitized basename returned by the upload storage layer.
+    """
     ip_address = ""
     user_agent = ""
 
@@ -58,14 +72,23 @@ def record_request_page_visit(pathname: Any) -> None:
         logger.debug("Recording page visit without request context metadata.")
 
     try:
+        if usage_metrics.is_local_ip(ip_address) and not usage_metrics.should_track_local_visits():
+            return
+        if uploaded_filename:
+            pathname = flask_request.path
+            try:
+                pathname = urlsplit(flask_request.referrer or "").path or pathname
+            except ValueError:
+                pass
         usage_metrics.record_page_visit(
             ip_address=ip_address,
             path=str(pathname or "/"),
             user_agent=user_agent,
+            uploaded_filename=uploaded_filename,
             **ipinfo.lookup(ip_address),
         )
     except Exception:
-        logger.exception("Failed to record page visit for pathname=%r", pathname)
+        logger.exception("Failed to record request activity for pathname=%r", pathname)
 
 
 LOGO_LIGHT = "/assets/logo/logo_light.svg"

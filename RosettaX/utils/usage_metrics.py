@@ -37,6 +37,7 @@ _MAX_TIMESTAMP_LENGTH = 64
 _MAX_IP_ADDRESS_LENGTH = 64
 _MAX_PATH_LENGTH = 512
 _MAX_USER_AGENT_LENGTH = 300
+_MAX_FILENAME_LENGTH = 255
 
 _WRITE_LOCK = threading.Lock()
 
@@ -84,7 +85,7 @@ class UsageMetrics:
 @dataclass(frozen=True)
 class VisitEvent:
     """
-    One recorded page visit with client metadata.
+    One recorded page visit or file upload with client metadata.
     """
 
     visited_at: str = ""
@@ -93,6 +94,7 @@ class VisitEvent:
     user_agent: str = ""
     location: str = "N/A"
     organization: str = "N/A"
+    uploaded_filename: str = ""
 
     @classmethod
     def from_dict(
@@ -124,6 +126,7 @@ class VisitEvent:
             ),
             location=_coerce_visit_text(payload.get("location"), max_length=256) or "N/A",
             organization=_coerce_visit_text(payload.get("organization"), max_length=256) or "N/A",
+            uploaded_filename=_coerce_visit_text(payload.get("uploaded_filename"), max_length=_MAX_FILENAME_LENGTH),
         )
 
     def to_dict(self) -> dict[str, str]:
@@ -157,6 +160,7 @@ class VisitSummary:
     daily: DailyVisitSeries = field(default_factory=DailyVisitSeries)
     page_visit_counts: list[tuple[str, int]] = field(default_factory=list)
     recent_visits: list[VisitEvent] = field(default_factory=list)
+    recent_activity: list[VisitEvent] = field(default_factory=list)
 
 
 def load_usage_metrics() -> UsageMetrics:
@@ -295,12 +299,18 @@ def record_page_visit(
     organization: Any = "N/A",
     visited_at: str | None = None,
     include_local: bool = False,
+    uploaded_filename: str = "",
 ) -> VisitEvent:
     """
-    Record one page visit event with client metadata.
+    Record one activity event with client metadata.
 
     Local/loopback/private IP visits are skipped by default when running locally,
     unless ROSETTAX_TRACK_LOCAL_VISITS is enabled or include_local is True.
+
+    Parameters
+    ----------
+    uploaded_filename : str, optional
+        Sanitized basename of a stored upload. An empty value records a page visit.
     """
     resolved_visited_at = str(visited_at).strip() if visited_at else ""
 
@@ -323,6 +333,7 @@ def record_page_visit(
         ),
         location=_coerce_visit_text(location, max_length=256) or "N/A",
         organization=_coerce_visit_text(organization, max_length=256) or "N/A",
+        uploaded_filename=_coerce_visit_text(uploaded_filename, max_length=_MAX_FILENAME_LENGTH),
     )
 
     if is_local_ip(event.ip_address) and not include_local and not should_track_local_visits():
@@ -346,19 +357,28 @@ def record_page_visit(
     return event
 
 
-def load_visit_events() -> list[VisitEvent]:
+def load_visit_events(*, include_uploads: bool = False) -> list[VisitEvent]:
     """
     Load all recorded visit events in chronological order.
+
+    Parameters
+    ----------
+    include_uploads : bool, optional
+        Include file upload events alongside page visits.
     """
     if _use_postgres_backend():
         try:
-            return _load_visit_events_from_postgres()
+            events = _load_visit_events_from_postgres()
         except Exception:
             logger.exception(
                 "Failed to load visit events from Postgres. Falling back to file backend."
             )
 
-    return _load_visit_events_from_file()
+            events = _load_visit_events_from_file()
+    else:
+        events = _load_visit_events_from_file()
+
+    return events if include_uploads else [event for event in events if not event.uploaded_filename]
 
 
 def summarize_visit_events(
@@ -386,9 +406,14 @@ def summarize_visit_events(
     visit_counts_by_path: dict[str, int] = {}
     unique_visitors: set[str] = set()
     filtered_events: list[VisitEvent] = []
+    activity_events: list[VisitEvent] = []
 
     for event in events:
         if filter_local and is_local_ip(event.ip_address):
+            continue
+
+        activity_events.append(event)
+        if event.uploaded_filename:
             continue
 
         filtered_events.append(event)
@@ -423,8 +448,10 @@ def summarize_visit_events(
 
     if recent_limit > 0:
         recent_visits = list(reversed(filtered_events[-recent_limit:]))
+        recent_activity = list(reversed(activity_events[-recent_limit:]))
     else:
         recent_visits = []
+        recent_activity = []
 
     return VisitSummary(
         total_visits=len(filtered_events),
@@ -434,6 +461,7 @@ def summarize_visit_events(
         daily=daily,
         page_visit_counts=page_visit_counts,
         recent_visits=recent_visits,
+        recent_activity=recent_activity,
     )
 
 
@@ -829,6 +857,7 @@ def _ensure_postgres_page_visits_table(connection: Any) -> None:
         )
         cursor.execute("ALTER TABLE page_visits ADD COLUMN IF NOT EXISTS location TEXT NOT NULL DEFAULT 'N/A'")
         cursor.execute("ALTER TABLE page_visits ADD COLUMN IF NOT EXISTS organization TEXT NOT NULL DEFAULT 'N/A'")
+        cursor.execute("ALTER TABLE page_visits ADD COLUMN IF NOT EXISTS uploaded_filename TEXT NOT NULL DEFAULT ''")
 
 
 def _record_page_visit_postgres(event: VisitEvent) -> None:
@@ -838,8 +867,8 @@ def _record_page_visit_postgres(event: VisitEvent) -> None:
         with connection.cursor() as cursor:
             cursor.execute(
                 """
-                INSERT INTO page_visits (visited_at, ip_address, path, user_agent, location, organization)
-                VALUES (%s, %s, %s, %s, %s, %s)
+                INSERT INTO page_visits (visited_at, ip_address, path, user_agent, location, organization, uploaded_filename)
+                VALUES (%s, %s, %s, %s, %s, %s, %s)
                 """,
                 (
                     _parse_visit_timestamp(event.visited_at),
@@ -848,6 +877,7 @@ def _record_page_visit_postgres(event: VisitEvent) -> None:
                     event.user_agent,
                     event.location,
                     event.organization,
+                    event.uploaded_filename,
                 ),
             )
 
@@ -861,7 +891,7 @@ def _load_visit_events_from_postgres() -> list[VisitEvent]:
         with connection.cursor() as cursor:
             cursor.execute(
                 """
-                SELECT visited_at, ip_address, path, user_agent, location, organization
+                SELECT visited_at, ip_address, path, user_agent, location, organization, uploaded_filename
                 FROM page_visits
                 ORDER BY visited_at, id
                 """
@@ -885,6 +915,7 @@ def _load_visit_events_from_postgres() -> list[VisitEvent]:
             ),
             location=_coerce_visit_text(location, max_length=256) or "N/A",
             organization=_coerce_visit_text(organization, max_length=256) or "N/A",
+            uploaded_filename=_coerce_visit_text(uploaded_filename, max_length=_MAX_FILENAME_LENGTH),
         )
-        for visited_at, ip_address, path, user_agent, location, organization in rows
+        for visited_at, ip_address, path, user_agent, location, organization, uploaded_filename in rows
     ]

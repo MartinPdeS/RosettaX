@@ -128,9 +128,28 @@ class Test_AdminPage:
             user_agent="Mozilla/5.0",
             visited_at="2026-09-08T10:00:00+00:00",
         )
+        usage_metrics.record_page_visit(
+            ip_address="8.8.8.8",
+            path="/calibrate",
+            user_agent="Mozilla/5.0",
+            visited_at="2026-09-08T10:01:00+00:00",
+            uploaded_filename="beads.fcs",
+        )
 
         admin_main = _import_admin_main(monkeypatch)
+        callbacks = {}
 
+        def capture_callback(*_args, **_kwargs):
+            """Record the registered callback so its modal content can be inspected."""
+            def register(callback):
+                """Register the callback by name and return it unchanged."""
+                callbacks[callback.__name__] = callback
+                return callback
+
+            return register
+
+        monkeypatch.setattr(dash, "callback", capture_callback)
+        admin_page = admin_main.AdminPage().register_callbacks()
         flask_app = Flask(__name__)
         flask_app.config[access.HOSTED_CONFIG_KEY] = True
         flask_app.add_url_rule("/admin/login", view_func=access.admin_login, methods=["GET", "POST"])
@@ -143,15 +162,24 @@ class Test_AdminPage:
         cookie = response.headers["Set-Cookie"]
         assert all(flag in cookie for flag in ("Secure", "HttpOnly", "SameSite=Strict"))
         with flask_app.test_request_context("/admin", headers={"Cookie": cookie.split(";", 1)[0]}):
-            layout = admin_main.layout()
-        components_by_id = _collect_components_by_id(component=layout)
+            components_by_id = _collect_components_by_id(component=admin_page.layout())
+            recent_visits_table = components_by_id["admin-recent-visits-table"]
+            details, is_open, _ = callbacks["show_visit_details"](
+                {"column_id": "details", "row_id": recent_visits_table.data[0]["id"]},
+                recent_visits_table.data,
+            )
 
+        assert is_open
+        assert any(field.children == "beads.fcs" for field in details[1].children.children)
         assert "admin-visits-over-time-graph" in components_by_id
         assert "admin-page-breakdown-graph" in components_by_id
-        recent_visits_table = components_by_id["admin-recent-visits-table"]
         assert {"name": "IP address", "id": "ip_address"} in recent_visits_table.columns
         assert recent_visits_table.data[0]["ip_address"] == "8.8.8.8"
+        assert recent_visits_table.data[0]["activity"] == "File upload"
+        assert recent_visits_table.data[0]["uploaded_filename"] == "beads.fcs"
+        assert recent_visits_table.data[1]["activity"] == "Page visit"
         assert "admin-stat-total-visits" in components_by_id
+        assert components_by_id["admin-stat-total-visits"].children == "1"
         assert "admin-stat-unique-visitors" in components_by_id
         assert "admin-stat-visits-today" in components_by_id
         assert "admin-stat-unique-visitors-today" in components_by_id
@@ -348,6 +376,8 @@ class Test_AdminServices:
                 "path": "/help",
                 "user_agent": "N/A",
                 "details": "View details",
+                "activity": "Page visit",
+                "uploaded_filename": "",
             },
             {
                 "visited_at": "2026-09-08 10:00:00 UTC",
@@ -357,6 +387,8 @@ class Test_AdminServices:
                 "path": "/",
                 "user_agent": "Mozilla/5.0",
                 "details": "View details",
+                "activity": "Page visit",
+                "uploaded_filename": "",
             },
         ]
 

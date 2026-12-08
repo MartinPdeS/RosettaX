@@ -46,6 +46,7 @@ from RosettaX.application.routes import (
     register_server_routes,
 )
 from RosettaX.utils.streamed_uploads import resolve_streamed_upload
+from RosettaX.utils import ipinfo, usage_metrics
 
 
 class Test_ApplicationRoutes:
@@ -54,8 +55,11 @@ class Test_ApplicationRoutes:
     def test_streamed_upload_route_writes_request_body_and_returns_token(
         self,
         tmp_path,
+        monkeypatch,
     ) -> None:
-        """Check streamed upload route writes request body and returns token."""
+        """Check successful uploads log their safe filename and referring page."""
+        monkeypatch.setenv(usage_metrics.ROSETTAX_VISIT_LOG_PATH_ENV_VAR, str(tmp_path / "activity.jsonl"))
+        monkeypatch.setattr(ipinfo, "lookup", lambda _ip_address: {})
         app = dash.Dash(__name__)
         app.layout = html.Div()
         app.server.config["ROSETTAX_STREAMED_UPLOAD_DIRECTORY"] = str(tmp_path)
@@ -68,7 +72,9 @@ class Test_ApplicationRoutes:
             data=b"streamed FCS data",
             headers={
                 "Content-Type": "application/octet-stream",
-                "X-RosettaX-Filename": "sample%20one.fcs",
+                "X-RosettaX-Filename": "directory%2Fsample%20one.fcs",
+                "X-Forwarded-For": "8.8.8.8",
+                "Referer": "http://localhost/calibrate?example=value",
             },
         )
 
@@ -83,12 +89,19 @@ class Test_ApplicationRoutes:
             max_upload_bytes=1024,
         )
         assert upload.file_path.read_bytes() == b"streamed FCS data"
+        activity = usage_metrics.load_visit_events(include_uploads=True)
+        assert len(activity) == 1
+        assert activity[0].uploaded_filename == "sample_one.fcs"
+        assert activity[0].path == "/calibrate"
+        assert usage_metrics.load_visit_events() == []
 
     def test_streamed_upload_route_rejects_request_above_configured_limit(
         self,
         tmp_path,
+        monkeypatch,
     ) -> None:
         """Check streamed upload route rejects request above configured limit."""
+        monkeypatch.setenv(usage_metrics.ROSETTAX_VISIT_LOG_PATH_ENV_VAR, str(tmp_path / "activity.jsonl"))
         app = dash.Dash(__name__)
         app.layout = html.Div()
         app.server.config["ROSETTAX_STREAMED_UPLOAD_DIRECTORY"] = str(tmp_path)
@@ -99,11 +112,12 @@ class Test_ApplicationRoutes:
         response = app.server.test_client().post(
             "/api/uploads/stream",
             data=b"too large",
-            headers={"X-RosettaX-Filename": "sample.fcs"},
+            headers={"X-RosettaX-Filename": "sample.fcs", "X-Forwarded-For": "8.8.8.8"},
         )
 
         assert response.status_code == 413
         assert "maximum file size" in response.get_json()["error"]
+        assert usage_metrics.load_visit_events(include_uploads=True) == []
 
     def test_streamed_upload_route_returns_stable_error_for_storage_failure(
         self,

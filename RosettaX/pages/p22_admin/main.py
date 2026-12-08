@@ -98,14 +98,19 @@ class AdminPage:
             row = next((candidate for candidate in rows or [] if candidate.get("id") == row_id), None)
             if row is None:
                 raise PreventUpdate
+            uploaded_filename = row.get("uploaded_filename")
+            fields = [
+                html.Dt("Location"), html.Dd(row["location"]),
+                html.Dt("IP address"), html.Dd(row["ip_address"]),
+                html.Dt("Organization"), html.Dd(row["organization"]),
+                html.Dt("User agent"), html.Dd(row["user_agent"], className="text-break"),
+            ]
+            if uploaded_filename:
+                fields[0:0] = [html.Dt("Uploaded file"), html.Dd(uploaded_filename, className="text-break")]
+            title = "Upload details" if uploaded_filename else "Visit details"
             details = [
-                dbc.ModalHeader(dbc.ModalTitle(f"Visit details · {row['visited_at']}")),
-                dbc.ModalBody(html.Dl([
-                    html.Dt("Location"), html.Dd(row["location"]),
-                    html.Dt("IP address"), html.Dd(row["ip_address"]),
-                    html.Dt("Organization"), html.Dd(row["organization"]),
-                    html.Dt("User agent"), html.Dd(row["user_agent"], className="text-break"),
-                ], className="mb-0")),
+                dbc.ModalHeader(dbc.ModalTitle(f"{title} · {row['visited_at']}")),
+                dbc.ModalBody(html.Dl(fields, className="mb-0")),
             ]
             return details, True, None
 
@@ -335,7 +340,7 @@ class AdminPage:
                             },
                         ),
                         html.Div(
-                            "Latest 200 page visits. Select View details to inspect connection information.",
+                            "Latest 200 page visits and uploads. Select View details to inspect connection information and uploaded filenames.",
                             style={
                                 "fontSize": "0.9rem",
                                 "opacity": 0.72,
@@ -348,6 +353,7 @@ class AdminPage:
                         id=self.ids.recent_visits_table,
                         columns=[
                             {"name": "Time (UTC)", "id": "visited_at"},
+                            {"name": "Activity", "id": "activity"},
                             {"name": "Location", "id": "location"},
                             {"name": "IP address", "id": "ip_address"},
                             {"name": "Page", "id": "path"},
