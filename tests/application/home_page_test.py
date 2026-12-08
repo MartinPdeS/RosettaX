@@ -55,11 +55,11 @@ def _collect_components(component) -> list[object]:
 class Test_HomePage:
     """Regression checks for home page."""
 
-    def test_layout_shows_only_calibrated_file_total_in_welcome_card(
+    def test_layout_shows_calibrated_file_total_in_support_strip(
         self,
         monkeypatch,
     ) -> None:
-        """Check layout shows only calibrated file total in welcome card."""
+        """Check the hero, live file count, and homepage navigation."""
         monkeypatch.setattr(dash, "register_page", lambda *args, **kwargs: None)
 
         home_main = importlib.import_module("RosettaX.pages.p01_home.main")
@@ -82,11 +82,10 @@ class Test_HomePage:
         assert expected_version in text_nodes
         assert "Support Developer" in text_nodes
         assert "Project resources" not in text_nodes
-        assert "What you can do" in text_nodes
-        assert "Calibration" in text_nodes
-        assert "FCS data tools" in text_nodes
-        assert "Guides & examples" in text_nodes
-        assert "Profile" in text_nodes
+        assert "Flow cytometry calibration" in text_nodes
+        assert "Build a calibration" in text_nodes
+        assert "FCS tools" in text_nodes
+        assert "Sample files & tutorials" in text_nodes
         assert "RosettaX usage metrics." not in text_nodes
         assert "Home page visits" not in text_nodes
         assert "Apply button clicks" not in text_nodes
@@ -94,18 +93,14 @@ class Test_HomePage:
         assert "56" not in text_nodes
         assert "12" not in text_nodes
         assert "34" in text_nodes
-        welcome_card_text = _collect_text(layout.children[2])
-        assert "RosettaX" in welcome_card_text
-        assert "Total calibrated files" in welcome_card_text
-        assert "34" in welcome_card_text
+        support_text = _collect_text(layout.children[2])
+        assert "Total calibrated files" in support_text
+        assert "34" in support_text
+        assert "Star RosettaX on GitHub" in support_text
+        assert "34" not in _collect_text(layout.children[1])
 
-        citation_buttons = [
-            component
-            for component in _collect_components(layout)
-            if getattr(component, "children", None) == "Citing this work"
-        ]
-        assert len(citation_buttons) == 1
-        assert citation_buttons[0].href == "/citation"
+        link_destinations = {component.href for component in _collect_components(layout) if hasattr(component, "href")}
+        assert {"/calibrate", "/citation", "/fcs-inspector", "/sample-files", "/tutorials"} <= link_destinations
 
 
 @pytest.mark.parametrize(

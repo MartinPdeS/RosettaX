@@ -5,7 +5,7 @@ import json
 import logging
 import re
 import time
-from dash import html
+from dash import dcc, html
 from RosettaX import __version__
 from RosettaX.utils import ui_forms, usage_metrics
 from urllib import error, request
@@ -163,35 +163,13 @@ class HomePage:
         return dbc.Container(
             [
                 self._github_tag_widget(),
-                html.Div(
-                    style={
-                        "height": "12px",
-                    },
-                ),
-                self._hero_section(metrics=metrics),
-                html.Div(
-                    style={
-                        "height": "18px",
-                    },
-                ),
-                self._tools_overview_card(),
-                html.Div(
-                    style={
-                        "height": "18px",
-                    },
-                ),
-                self._citation_card(),
-                html.Div(
-                    style={
-                        "height": "18px",
-                    },
-                ),
+                self._hero_section(),
+                self._support_strip(metrics=metrics),
+                self._workflow_shortcuts(),
+                self._resource_links(),
             ],
             fluid=True,
-            style={
-                "paddingTop": "12px",
-                "paddingBottom": "40px",
-            },
+            className="home-page",
         )
 
     def _github_tag_widget(self) -> html.Div:
@@ -229,48 +207,43 @@ class HomePage:
             },
         )
 
-    def _hero_section(self, *, metrics: usage_metrics.UsageMetrics) -> dbc.Card:
-        card = dbc.Card(
-            dbc.CardBody(
+    def _hero_section(self) -> html.Section:
+        """Introduce the application and link to the apply workflow."""
+        return html.Section(
+            html.Div(
                 [
-                    html.Div(
-                        [
-                            html.Div("RosettaX", className="home-hero-title"),
-                            html.Div(
-                                "Build and apply flow-cytometry calibrations, then inspect and prepare FCS data.",
-                                className="home-hero-description",
-                            ),
-                        ],
-                        className="home-hero-copy",
+                    html.H1("Flow cytometry calibration", id=self._id("title"), className="home-hero-title"),
+                    html.P(
+                        "Build and apply flow-cytometry calibrations, then inspect and prepare FCS data.",
+                        className="home-hero-description",
                     ),
-                    html.Div(
-                        [
-                            html.Div(
-                                [
-                                    html.Strong(
-                                        f"{metrics.total_calibrated_files:,}",
-                                        className="home-calibration-count",
-                                    ),
-                                    html.Span(
-                                        "Total calibrated files",
-                                        className="home-calibration-label",
-                                    ),
-                                ],
-                                className="home-calibration-metric",
-                            ),
-                            self._support_actions(),
-                        ],
-                        className="home-hero-actions",
+                    dcc.Link(
+                        ["Apply calibration", html.Span("→", **{"aria-hidden": "true"})],
+                        href="/calibrate",
+                        refresh=False,
+                        className="home-hero-link",
                     ),
                 ],
-                className="home-hero-body",
-            )
+                className="home-hero-copy",
+            ),
+            className="home-hero",
+            **{"aria-labelledby": self._id("title")},
         )
 
-        return ui_forms.apply_workflow_section_card_style(
-            card=card,
-            header_font_weight="750",
-            header_font_size="1.02rem",
+    def _support_strip(self, *, metrics: usage_metrics.UsageMetrics) -> html.Div:
+        """Show the current calibration count beside the project support links."""
+        return html.Div(
+            [
+                html.Div(
+                    [
+                        html.Strong(f"{metrics.total_calibrated_files:,}", className="home-calibration-count"),
+                        html.Span("Total calibrated files", className="home-calibration-label"),
+                    ],
+                    className="home-calibration-metric",
+                ),
+                self._support_actions(),
+            ],
+            className="home-support-strip",
         )
 
     def _support_actions(self) -> html.Div:
@@ -322,136 +295,67 @@ class HomePage:
             className="home-support-actions",
         )
 
-    def _citation_card(self) -> dbc.Card:
-        card = dbc.Card(
-            [
-                dbc.CardHeader(
-                    html.Div(
-                        "Citation and lab",
-                        style={
-                            "fontWeight": "750",
-                            "fontSize": "1.02rem",
-                        },
-                    )
+    def _workflow_shortcuts(self) -> html.Nav:
+        """Group existing destinations into compact workflow menus."""
+        workflow_groups = (
+            (
+                "Build a calibration", "◇",
+                (
+                    ("Fluorescence", "/fluorescence"),
+                    ("Scattering", "/scattering"),
+                    ("Cross-calibration", "/cross-calibration"),
                 ),
-                dbc.CardBody(
+            ),
+            (
+                "FCS tools", "⌕",
+                (
+                    ("FCS Inspector", "/fcs-inspector"),
+                    ("Visualize data", "/visualization"),
+                    ("Slice FCS files", "/fcs-slicer"),
+                    ("Merge FCS files", "/fcs-merge"),
+                ),
+            ),
+            (
+                "Sample files & tutorials", "▤",
+                (("Sample files", "/sample-files"), ("Tutorials", "/tutorials")),
+            ),
+        )
+        return html.Nav(
+            [
+                html.Details(
                     [
-                        html.Div(
-                            (
-                                "Cite RosettaX in publications "
-                                "and find the lab affiliation below."
-                            ),
-                            style={
-                                "fontSize": "0.95rem",
-                                "opacity": 0.88,
-                                "marginBottom": "14px",
-                            },
-                        ),
-                        html.Div(
+                        html.Summary(
                             [
-                                dbc.Button(
-                                    "Citing this work",
-                                    href=self.citation_url,
-                                    color="primary",
-                                    outline=True,
-                                ),
-                                dbc.Button(
-                                    "Amsterdam Vesicle Center",
-                                    href=self.lab_url,
-                                    color="info",
-                                    outline=True,
-                                    target="_blank",
-                                    rel="noopener noreferrer",
-                                ),
-                                dbc.Button(
-                                    "Install locally (Releases)",
-                                    href=self.install_local_release_url,
-                                    color="secondary",
-                                    outline=True,
-                                ),
+                                html.Span(icon, className="home-workflow-icon", **{"aria-hidden": "true"}),
+                                title,
+                                html.Span("→", className="home-workflow-arrow", **{"aria-hidden": "true"}),
                             ],
-                            style={
-                                "display": "flex",
-                                "alignItems": "center",
-                                "gap": "10px",
-                                "flexWrap": "wrap",
-                                "marginBottom": "0px",
-                            },
+                        ),
+                        html.Ul(
+                            [
+                                html.Li(dcc.Link(label, href=href, refresh=False))
+                                for label, href in destinations
+                            ],
                         ),
                     ],
-                    style={
-                        "padding": "20px",
-                    },
-                ),
-            ]
+                    className="home-workflow",
+                )
+                for title, icon, destinations in workflow_groups
+            ],
+            className="home-workflows",
+            **{"aria-label": "Workflow shortcuts"},
         )
 
-        return ui_forms.apply_workflow_section_card_style(
-            card=card,
-            header_font_weight="750",
-            header_font_size="1.02rem",
-        )
-
-    def _tools_overview_card(self) -> dbc.Card:
-        """Explain the task-oriented groups available in the sidebar."""
-        tool_descriptions = [
-            (
-                "Calibration",
-                "Create fluorescence, scattering, or cross-calibrations, or apply a saved calibration.",
-            ),
-            (
-                "FCS data tools",
-                "Inspect, visualize, slice, or merge FCS files.",
-            ),
-            (
-                "Guides & examples",
-                "Download sample datasets, read the documentation, or get help.",
-            ),
-            (
-                "Profile",
-                "Choose or configure the active profile.",
-            ),
-        ]
-        card = dbc.Card(
+    def _resource_links(self) -> html.Nav:
+        """Link to the citation, lab, and local installation instructions."""
+        return html.Nav(
             [
-                dbc.CardHeader(
-                    html.Div(
-                        "What you can do",
-                        style={"fontWeight": "750", "fontSize": "1.02rem"},
-                    )
-                ),
-                dbc.CardBody(
-                    dbc.Row(
-                        [
-                            dbc.Col(
-                                [
-                                    html.Div(
-                                        title,
-                                        style={
-                                            "fontWeight": "700",
-                                            "marginBottom": "5px",
-                                        },
-                                    ),
-                                    html.Div(
-                                        description,
-                                        style={"fontSize": "0.92rem", "opacity": 0.82},
-                                    ),
-                                ],
-                                md=6,
-                                lg=3,
-                            )
-                            for title, description in tool_descriptions
-                        ],
-                        className="g-3",
-                    ),
-                    style={"padding": "16px"},
-                ),
-            ]
-        )
-        return ui_forms.apply_workflow_section_card_style(
-            card=card,
-            header_font_weight="750",
-            header_font_size="1.02rem",
+                dcc.Link("Cite RosettaX", href=self.citation_url, refresh=False),
+                html.A("Amsterdam Vesicle Center", href=self.lab_url, target="_blank", rel="noopener noreferrer"),
+                dcc.Link("Install locally", href=self.install_local_release_url, refresh=False),
+            ],
+            className="home-resource-links",
+            **{"aria-label": "Project resources"},
         )
 
     def _secondary_actions_card(self) -> dbc.Card:
