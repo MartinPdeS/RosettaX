@@ -3,6 +3,11 @@
 ## Scope
 These instructions apply to the whole RosettaX repository. Keep changes narrow, preserve existing public APIs unless the task requires otherwise, and prefer extending existing modules over adding parallel abstractions.
 
+## Git Workflow
+- Target `master` for commit, push, and release requests unless the user explicitly names another branch. If the current checkout is on another branch, work from a clean checkout based on the latest `master` and preserve unrelated changes.
+- When a release request gives neither a version nor a bump type, use a patch bump.
+- A request to monitor means checking every GitHub Actions workflow triggered by the relevant commit and, for releases, the release tag. Wait for all runs to finish, verify that each succeeded, and report any failures, cancellations, or expected checks that did not run.
+
 ## What This Repo Is
 - RosettaX is a local Dash application for flow-cytometry fluorescence and scattering calibration workflows.
 - The main package lives under `RosettaX/`; the CLI entry point is `rosettax`, implemented in `RosettaX.__main__`.
