@@ -25,11 +25,22 @@
 .home-hero::before {
     content: "";
     position: absolute;
-    inset: 0 0 0 22%;
+    inset: 0;
     z-index: -1;
-    background:
-        linear-gradient(90deg, #041223, rgba(4, 18, 35, .9) 12%, rgba(4, 18, 35, .22) 46%, transparent 64%),
-        url("home-scatter-cloud.png") right center / cover no-repeat;
+    background: url("home-scatter-cloud.png") right bottom / contain no-repeat;
+    transform: scale(1.10);
+    transform-origin: right 65%;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .home-hero::before {
+        transition: transform 450ms ease-in-out, filter 450ms ease-in-out;
+    }
+
+    .home-hero:hover::before {
+        transform: scale(1.14);
+        filter: brightness(1.12);
+    }
 }
 
 .home-hero-copy {
@@ -278,14 +289,6 @@
         align-items: flex-start;
         min-height: 0;
         padding: 1.6rem 1.35rem 7rem;
-    }
-
-    .home-hero::before {
-        inset: auto 0 0;
-        height: 75%;
-        background:
-            linear-gradient(180deg, #041223, rgba(4, 18, 35, .38) 46%, transparent 78%),
-            url("home-scatter-cloud.png") right bottom / cover no-repeat;
     }
 
     .home-hero-copy {
