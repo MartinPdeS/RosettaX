@@ -1,0 +1,198 @@
+# Repository Coverage
+
+[Full report](https://htmlpreview.github.io/?https://github.com/MartinPdeS/RosettaX/blob/python-coverage-comment-action-data/htmlcov/index.html)
+
+| Name                                                                        |    Stmts |     Miss |   Branch |   BrPart |      Cover |   Missing |
+|---------------------------------------------------------------------------- | -------: | -------: | -------: | -------: | ---------: | --------: |
+| RosettaX/pages/p02\_fluorescence/backend.py                                 |        2 |        2 |        0 |        0 |      0.00% |       3-5 |
+| RosettaX/pages/p02\_fluorescence/sections/s04\_calibration/services.py      |      153 |       39 |       30 |       11 |     70.49% |48, 69-72, 152-169, 198-210, 246, 305, 315, 373, 404, 407, 476, 576, 690-720, 763-769, 789-795, 865 |
+| RosettaX/pages/p03\_scattering/sections/rosetta\_validation.py              |       25 |        4 |        4 |        2 |     79.31% | 14-16, 37 |
+| RosettaX/pages/p03\_scattering/sections/s00\_header/services.py             |        3 |        3 |        0 |        0 |      0.00% |       2-9 |
+| RosettaX/pages/p03\_scattering/sections/s01\_upload/services.py             |        3 |        3 |        0 |        0 |      0.00% |       2-9 |
+| RosettaX/pages/p03\_scattering/sections/s02\_peaks/services.py              |        3 |        3 |        0 |        0 |      0.00% |       2-9 |
+| RosettaX/pages/p03\_scattering/sections/s02\_quality/services.py            |       37 |        7 |       14 |        3 |     76.47% |34-36, 54, 69-71 |
+| RosettaX/pages/p03\_scattering/sections/s03\_model/detector\_callbacks.py   |      132 |       42 |       50 |       10 |     61.54% |41-47, 63, 73, 128-135, 178-183, 205, 252, 256, 260, 273, 303-310, 329, 351-357, 490-509, 525-538 |
+| RosettaX/pages/p03\_scattering/sections/s03\_model/preview\_callbacks.py    |       33 |       15 |        6 |        0 |     46.15% |   123-163 |
+| RosettaX/pages/p03\_scattering/sections/s03\_model/profile\_callbacks.py    |       15 |        7 |        2 |        0 |     47.06% |     20-54 |
+| RosettaX/pages/p03\_scattering/sections/s03\_model/services.py              |       64 |       15 |       16 |        3 |     72.50% |112-116, 128-136, 145-153, 171, 174, 218, 223-225 |
+| RosettaX/pages/p03\_scattering/sections/s04\_table/services.py              |       76 |       63 |       24 |        0 |     13.00% |48-50, 54-92, 106-165 |
+| RosettaX/pages/p03\_scattering/sections/s05\_calibration/services.py        |      291 |       96 |       92 |       31 |     62.66% |35, 38, 51, 55-61, 63-\>23, 92, 138, 155, 167-\>177, 200, 203, 209, 212, 261, 264, 267, 274, 277, 288, 352, 354-\>367, 367-\>382, 399-453, 498-528, 542, 546-547, 550, 571-576, 585-588, 613, 620-624, 720, 723, 730-734, 862, 865, 931-935, 951-953 |
+| RosettaX/pages/p03\_scattering/sections/s06\_save/services.py               |        3 |        3 |        0 |        0 |      0.00% |       2-9 |
+| RosettaX/pages/p04\_calibrate/sections/s01\_header.py                       |       25 |       13 |        8 |        1 |     39.39% |20-22, 46-60 |
+| RosettaX/pages/p04\_calibrate/sections/s02\_calibration\_picker/models.py   |        8 |        1 |        0 |        0 |     87.50% |        36 |
+| RosettaX/pages/p04\_calibrate/sections/s02\_calibration\_picker/services.py |      139 |       24 |       40 |        7 |     79.33% |37, 40, 43, 145-152, 164-\>161, 262, 273-285, 379-418, 446-458, 521, 600 |
+| RosettaX/pages/p04\_calibrate/sections/s03\_file\_picker/services.py        |      209 |       69 |       70 |       16 |     60.93% |81, 100-109, 124, 131, 188-216, 227-253, 310, 317-319, 376-\>373, 390, 395-\>392, 398, 411, 414-434, 460, 486-487, 532-533, 535-536, 556-557, 561, 571-611, 655-662 |
+| RosettaX/pages/p04\_calibrate/sections/s04\_apply/services.py               |      136 |       32 |       30 |        9 |     72.89% |42, 52-58, 66-68, 109, 172-176, 185-187, 234-288, 328, 366, 374-\>386, 377-\>386, 418-419, 433-434 |
+| RosettaX/pages/p04\_calibrate/state.py                                      |       29 |       13 |        4 |        0 |     48.48% |52-63, 95-105 |
+| RosettaX/pages/p05\_settings/sections/s01\_default/schema.py                |       64 |        2 |       14 |        1 |     96.15% |   72, 711 |
+| RosettaX/pages/p05\_settings/sections/s01\_default/services.py              |      165 |       37 |       80 |       14 |     72.65% |20, 30, 33, 39, 42, 64-73, 80-88, 116-119, 127-131, 221, 243, 248-253, 280, 314-317, 336, 391-397, 422 |
+| RosettaX/pages/p05\_settings/state.py                                       |       28 |       28 |        4 |        0 |      0.00% |     2-102 |
+| RosettaX/pages/p07\_documentation/components.py                             |       17 |        2 |        0 |        0 |     88.24% |  123, 150 |
+| RosettaX/pages/p07\_documentation/validation.py                             |       42 |        2 |       16 |        2 |     93.10% |    65, 70 |
+| RosettaX/pages/p10\_visualization/services.py                               |      238 |       39 |       54 |       19 |     78.77% |68, 75, 88, 106, 232, 247-250, 269, 353-364, 383-384, 406-\>411, 411-\>414, 414-\>417, 502, 528, 567, 577-582, 759-\>758, 780-\>787, 782-\>781, 819, 837-838, 861-862, 885-886, 915, 933, 942, 968-969, 978 |
+| RosettaX/pages/p21\_fcs\_slicer/services.py                                 |       45 |        4 |       10 |        3 |     87.27% |37, 78, 94-95 |
+| RosettaX/pages/p22\_admin/services.py                                       |       74 |       10 |        4 |        1 |     85.90% |48, 66-68, 72-74, 158, 203-204 |
+| RosettaX/pages/p24\_fcs\_merge/services.py                                  |       50 |        5 |       20 |        4 |     87.14% |20, 33, 44, 73, 75 |
+| RosettaX/ui/workflow\_cards.py                                              |       15 |        5 |        6 |        2 |     57.14% | 26, 38-51 |
+| RosettaX/ui/workflow\_header.py                                             |       95 |        5 |       24 |        4 |     92.44% |115, 154, 211, 280, 282 |
+| RosettaX/utils/browser\_profiles.py                                         |      163 |       30 |       58 |       17 |     78.73% |27, 37, 101-103, 112-113, 119, 140-\>159, 153-154, 161-165, 184, 192-193, 225, 234-235, 243, 269, 284, 313, 319, 330, 351, 383, 388, 391, 414, 421-\>424 |
+| RosettaX/utils/casting.py                                                   |      107 |        1 |       42 |        1 |     98.66% |        56 |
+| RosettaX/utils/checks.py                                                    |      153 |      128 |       26 |        0 |     13.97% |26-29, 49-61, 74, 93, 113, 134-138, 173-206, 222-305, 321-403, 419-504, 535-555, 573-623 |
+| RosettaX/utils/fcs\_builder.py                                              |      150 |       30 |       46 |        6 |     74.49% |27-31, 43-48, 53-67, 71-75, 79-90, 196-202, 299-304 |
+| RosettaX/utils/fcs\_export.py                                               |       16 |        1 |        4 |        1 |     90.00% |        16 |
+| RosettaX/utils/fcs\_metadata.py                                             |       99 |       21 |       24 |       10 |     74.80% |35, 44-49, 58-63, 70, 73, 94, 104, 158, 177, 195, 200, 204-211, 218, 223, 227-233 |
+| RosettaX/utils/generate\_detector\_geometry\_figures.py                     |      124 |      124 |       24 |        0 |      0.00% |    15-406 |
+| RosettaX/utils/io.py                                                        |       74 |       12 |       12 |        1 |     84.88% |101, 138-139, 187-195, 219-232 |
+| RosettaX/utils/ipinfo.py                                                    |       36 |        5 |       10 |        4 |     80.43% |22, 26, 29, 34-\>40, 38-39 |
+| RosettaX/utils/paths.py                                                     |       41 |        6 |       18 |        7 |     77.97% |30, 40-\>47, 43, 58, 75, 78, 97 |
+| RosettaX/utils/plottings.py                                                 |      184 |       49 |       50 |       14 |     70.51% |51, 120, 213, 289-290, 307, 400, 405-426, 452-476, 540, 555, 583, 610-\>626, 619-620, 627-\>637, 630-631, 638-641, 648-672, 717-\>732, 736-737 |
+| RosettaX/utils/reader.py                                                    |      119 |        7 |       26 |        7 |     90.34% |79, 100, 126-127, 179, 262-\>265, 293-\>296, 296-\>309, 305, 327 |
+| RosettaX/utils/runtime\_config.py                                           |      398 |       38 |      158 |       24 |     87.41% |491-\>498, 551-\>554, 584-585, 645, 650, 656, 661, 678, 694-695, 739, 785, 807-815, 866, 874-879, 894-897, 904, 922, 936, 941, 947-950, 1070, 1127, 1160, 1271, 1273-\>1276, 1283, 1301-1303 |
+| RosettaX/utils/service.py                                                   |       82 |        1 |       18 |        1 |     98.00% |        56 |
+| RosettaX/utils/streamed\_uploads.py                                         |       88 |       10 |       24 |        8 |     83.93% |55, 83, 111, 135, 140-141, 146, 150, 155, 163 |
+| RosettaX/utils/styling.py                                                   |       47 |        2 |        6 |        0 |     96.23% |  429, 470 |
+| RosettaX/utils/ui\_forms.py                                                 |      144 |       36 |       50 |       11 |     69.59% |17-18, 28, 34, 50-56, 69, 118, 151, 199, 365, 464, 496, 512, 549, 576, 653, 666, 669, 712-750, 860-870, 880 |
+| RosettaX/utils/upload\_limits.py                                            |       47 |       18 |       20 |        3 |     59.70% |37, 43-64, 67, 78-82 |
+| RosettaX/utils/usage\_metrics.py                                            |      353 |      106 |       88 |       14 |     67.80% |64, 171-174, 194-199, 275, 278, 289-290, 347-351, 370-377, 422-\>428, 453-454, 479, 483-494, 508, 512, 539-544, 552, 577-584, 663-670, 674-681, 687-692, 696-697, 709-732, 745-776, 786, 798-799, 822-830, 834-840, 844-860, 864-884, 888-901 |
+| RosettaX/workflow/apply\_calibration/fluorescence.py                        |       55 |        6 |       18 |        8 |     80.82% |20, 31, 35, 48, 76, 80-\>95, 84-\>95, 92-\>95, 122 |
+| RosettaX/workflow/apply\_calibration/io.py                                  |      100 |       33 |       30 |        3 |     61.54% |19-26, 39, 47-54, 66, 82-107, 127, 137-138, 150-167, 288-296, 305 |
+| RosettaX/workflow/apply\_calibration/miflowcyt\_ev.py                       |       62 |        3 |       18 |        5 |     90.00% |67-\>70, 75, 84, 116, 119-\>63 |
+| RosettaX/workflow/apply\_calibration/payload.py                             |       39 |        4 |       10 |        5 |     81.63% |43, 82, 84-\>89, 87, 91 |
+| RosettaX/workflow/apply\_calibration/report\_charts.py                      |      102 |        7 |       28 |        7 |     89.23% |257, 264, 266, 268, 282, 288, 298 |
+| RosettaX/workflow/apply\_calibration/report\_helpers.py                     |      104 |       18 |       62 |       14 |     78.31% |18, 23, 32-\>34, 50, 78-\>85, 88-90, 107, 112, 118, 128, 135, 141, 155, 198-205, 208-212 |
+| RosettaX/workflow/apply\_calibration/report\_payload.py                     |      155 |       16 |       62 |       12 |     87.10% |135, 164, 170, 176, 226, 352, 392-393, 401-402, 407, 441, 451, 479, 516, 527 |
+| RosettaX/workflow/apply\_calibration/report\_pdf.py                         |      210 |       15 |       64 |       15 |     89.05% |97-\>105, 110, 141-\>146, 146-\>154, 184-\>198, 204, 228, 237-\>240, 298, 404, 450, 482-484, 491-493, 551-552, 683 |
+| RosettaX/workflow/apply\_calibration/report\_sections.py                    |      185 |       30 |      100 |       35 |     76.49% |30-\>35, 36-\>39, 65, 72-76, 126, 128, 169-\>183, 171-\>183, 185, 237, 244, 246, 248, 272, 277, 312, 344, 352, 371, 394, 397, 402, 419, 433, 450, 452, 457, 463-\>479, 467-\>479, 495, 498-\>511, 515, 519, 524, 553 |
+| RosettaX/workflow/apply\_calibration/report\_tables.py                      |       80 |       17 |       28 |        5 |     75.93% |33, 62, 92, 101-103, 116-\>66, 155-172 |
+| RosettaX/workflow/apply\_calibration/scattering/dataframe\_apply.py         |       70 |        8 |       20 |        7 |     83.33% |26, 83, 131, 136, 201, 214, 225, 251 |
+| RosettaX/workflow/apply\_calibration/scattering/mie\_relation\_builder.py   |       87 |        2 |       18 |        4 |     94.29% |527-\>537, 556, 582 |
+| RosettaX/workflow/apply\_calibration/scattering/models.py                   |      175 |       28 |       34 |        8 |     78.95% |181, 188, 216, 223-229, 236-242, 249-255, 262-268, 520, 539, 556-557, 564, 590-592, 613-614, 619, 634, 637, 640 |
+| RosettaX/workflow/apply\_calibration/scattering/monotonic.py                |      274 |       72 |      106 |       35 |     67.63% |63, 126, 151-196, 287, 293, 300-\>335, 316, 323-\>335, 378, 381, 435-444, 456-463, 465-\>498, 477-496, 523, 534-546, 553-\>581, 560, 564, 574, 589, 633, 676, 689-693, 714-718, 734, 743, 777-789, 809-828, 857, 872, 925, 940, 964-976, 1034, 1045, 1097, 1123-1125 |
+| RosettaX/workflow/apply\_calibration/scattering/presets.py                  |       52 |        3 |       12 |        3 |     90.62% |52, 78, 145-\>93, 178 |
+| RosettaX/workflow/apply\_calibration/services.py                            |      142 |       22 |       40 |       13 |     78.57% |71, 74, 86, 92, 100, 105, 108, 133, 151, 161-\>158, 204-211, 248, 277-280, 296-303, 506, 517-518, 646-\>649 |
+| RosettaX/workflow/calibration\_cards.py                                     |       78 |        6 |       22 |        4 |     90.00% |83, 103, 236, 239, 286, 320 |
+| RosettaX/workflow/cross\_calibration/models.py                              |       14 |        2 |        0 |        0 |     85.71% |    20, 53 |
+| RosettaX/workflow/cross\_calibration/services.py                            |      255 |       82 |      100 |       28 |     58.87% |27, 54, 61, 74, 110, 113, 116, 123, 132-151, 172, 195-198, 261, 271, 275, 285-286, 289, 300, 306, 312, 322, 330-371, 385-388, 407, 424, 439, 442, 455, 467, 472, 548, 556, 668-686, 695-708, 746 |
+| RosettaX/workflow/detector/angular\_weights.py                              |      309 |       83 |      128 |       39 |     69.34% |45-\>36, 48, 79-83, 92-103, 125, 136, 209-210, 215, 218, 271-\>280, 370, 379, 385, 394, 416, 431, 434, 448, 458, 462, 469, 493, 506, 513, 524-547, 555-571, 595, 603-604, 607, 616, 638, 647, 710-711, 713, 732-751, 768-769, 775, 794, 809, 827-831, 834-838, 841-845, 854, 902, 913-919, 944-949 |
+| RosettaX/workflow/detector/catalog.py                                       |       51 |        5 |       18 |        2 |     89.86% |38-40, 44, 57 |
+| RosettaX/workflow/detector/configuration.py                                 |      291 |      111 |      148 |       17 |     57.18% |151, 177-182, 223, 242, 271-291, 305, 348-429, 437-471, 480, 483, 487, 494-\>491, 509, 521, 534, 548, 560-561, 568, 586, 600-627, 632, 643, 665-\>660, 668-680, 690-693, 911-912 |
+| RosettaX/workflow/detector/loader.py                                        |      265 |       79 |       96 |       21 |     68.42% |41-45, 48, 61-65, 73-90, 118, 132-170, 196, 247, 279, 302, 315-322, 346, 352-371, 382, 389, 413, 446-480, 490, 494, 561, 586-594, 614-621, 641, 644, 647, 670, 677, 693, 706, 718, 729 |
+| RosettaX/workflow/detector/mesh.py                                          |      140 |       29 |       42 |       16 |     74.18% |52, 186, 192, 222, 239, 242, 247, 255-\>276, 263, 277, 354-355, 358, 398-436, 450-453, 456-461, 467-472 |
+| RosettaX/workflow/file\_selection/models.py                                 |       38 |        3 |       10 |        3 |     87.50% |51, 72, 83 |
+| RosettaX/workflow/file\_selection/services.py                               |       28 |        3 |       12 |        4 |     82.50% |10, 34-\>38, 60, 62 |
+| RosettaX/workflow/page\_session/fluorescence.py                             |       86 |       16 |       30 |        8 |     77.59% |132, 140, 185-189, 224, 229, 281-288, 319, 330-336 |
+| RosettaX/workflow/page\_session/models.py                                   |       69 |        5 |       20 |        5 |     88.76% |43, 83, 94, 96, 118 |
+| RosettaX/workflow/page\_session/scattering.py                               |       49 |        4 |       10 |        3 |     88.14% |76, 101, 139-140 |
+| RosettaX/workflow/parameters/model.py                                       |      149 |       32 |       38 |        7 |     78.07% |116-125, 159-163, 316-320, 339-341, 344-346, 361-362, 399-403, 513-517, 632, 656, 660-661, 664 |
+| RosettaX/workflow/parameters/refractive\_index.py                           |       74 |       12 |       30 |       10 |     78.85% |20, 27, 56, 61, 67, 75, 88, 112, 115, 123, 150-151 |
+| RosettaX/workflow/parameters/table.py                                       |      164 |       33 |       54 |        9 |     77.06% |185, 215-222, 267, 270-276, 304-312, 470, 473, 631-640, 655, 664, 683-684, 686-\>675, 711, 729-781 |
+| RosettaX/workflow/peak/adapters/base.py                                     |      286 |      162 |      180 |       23 |     37.12% |123-\>126, 127, 151-161, 176-\>175, 179, 208-217, 235, 246, 262, 281-333, 352, 354-\>361, 371-428, 438-444, 454-464, 476-503, 517-\>516, 518-\>517, 521, 532, 538, 571-590, 603-652, 664-668, 679, 682, 692, 696-747, 761, 765-\>768, 827, 830, 836, 840-855 |
+| RosettaX/workflow/peak/adapters/fluorescence.py                             |      203 |       91 |      124 |       29 |     47.40% |91, 112, 123-128, 150-155, 188, 201-238, 257, 269-\>263, 272, 309, 324, 330-350, 356-372, 378, 410-445, 458-466, 476-488, 508, 518, 539-542, 566-573, 581-593, 599, 607-610, 624, 636-654, 676, 687, 693, 717, 725, 728, 737-\>742, 742-\>747 |
+| RosettaX/workflow/peak/adapters/main.py                                     |       22 |       22 |        4 |        0 |      0.00% |      2-87 |
+| RosettaX/workflow/peak/adapters/scattering.py                               |      301 |      111 |      174 |       38 |     57.68% |105-109, 114-\>120, 124, 132-135, 160, 172, 206, 213-218, 258, 271-308, 327, 339-\>333, 342, 371, 386, 392-412, 418-434, 440, 472-507, 520-528, 538-550, 571, 583, 604-609, 638-645, 653-665, 671, 679-682, 694, 699-705, 718-746, 791, 802, 819, 832-\>837, 852, 861, 876-\>880, 906, 942-\>958, 968-969, 977-\>976, 1062-1063, 1066, 1069 |
+| RosettaX/workflow/peak/callbacks/debug\_panel.py                            |      162 |       80 |       68 |        8 |     46.09% |57-\>60, 146, 158-164, 182, 191-214, 222, 231-275, 283, 306-336, 357-367, 374-384 |
+| RosettaX/workflow/peak/callbacks/detector\_dropdowns.py                     |       17 |       11 |        2 |        0 |     31.58% |    29-130 |
+| RosettaX/workflow/peak/callbacks/graph.py                                   |      255 |      153 |      100 |       18 |     38.87% |34-332, 343, 347-\>345, 353-374, 384, 408, 416, 422, 437-441, 458-473, 484-490, 512-525, 543-559, 574-647, 680, 683, 695, 719, 766, 778, 793-806, 820-832, 849, 871-872, 902, 907, 937, 947-965 |
+| RosettaX/workflow/peak/callbacks/main.py                                    |        7 |        2 |        0 |        0 |     71.43% |     22-27 |
+| RosettaX/workflow/peak/callbacks/mutation.py                                |      191 |      117 |       80 |        8 |     34.69% |35-258, 292-316, 333-343, 350-369, 380-388, 407-420, 453-454, 465, 479-555, 584-650, 669-681, 730, 771, 775-796, 830, 863 |
+| RosettaX/workflow/peak/callbacks/shared.py                                  |       73 |       55 |       22 |        0 |     18.95% |35-43, 49-76, 110-228, 241-264, 280-288 |
+| RosettaX/workflow/peak/callbacks/visibility.py                              |      195 |       98 |       90 |       12 |     49.47% |14-42, 57, 65-71, 113, 128-\>134, 130, 132, 154-\>166, 164, 230, 336-\>344, 357, 365, 406-420, 431-450, 464-532, 543-562, 576-604, 619-658, 673-714, 730-777, 788-846 |
+| RosettaX/workflow/peak/core/detectors.py                                    |      198 |       54 |      108 |       23 |     65.69% |29-31, 55, 60, 63, 122, 138-144, 177, 203-\>206, 219-222, 328-\>331, 340-350, 364-\>363, 369-374, 388-\>387, 393, 407-411, 448, 456-\>461, 465, 468, 501, 524-\>519, 527-539, 555, 655-685 |
+| RosettaX/workflow/peak/core/graph\_histogram.py                             |       55 |       36 |       22 |        2 |     27.27% |33-155, 172, 180 |
+| RosettaX/workflow/peak/core/graph\_interaction.py                           |       87 |        8 |       40 |        6 |     88.98% |168, 175, 202, 213, 245-246, 249, 260 |
+| RosettaX/workflow/peak/core/graph\_overlays.py                              |      186 |      122 |       96 |        9 |     30.85% |34-104, 115-130, 145-180, 203, 206, 214, 222-\>232, 320-337, 368-400, 411-480, 493-553, 579-609, 642, 688, 729-775 |
+| RosettaX/workflow/peak/core/graph\_payload.py                               |       90 |       33 |       40 |        7 |     61.54% |24, 48, 105, 120-121, 123-\>107, 126, 135-178, 199, 210-211, 214, 247-262, 294 |
+| RosettaX/workflow/peak/core/graph\_scatter.py                               |      106 |       19 |       40 |       14 |     74.66% |41, 54, 59, 66, 73, 89, 147-\>157, 163, 193, 202, 225, 328, 331, 345-357, 365 |
+| RosettaX/workflow/peak/core/graph\_settings.py                              |      108 |       30 |       46 |        8 |     63.64% |30-34, 89-\>88, 117-132, 170-175, 189, 203-211, 309-310, 315, 340-349, 364, 370 |
+| RosettaX/workflow/peak/core/graphing.py                                     |      128 |       81 |       38 |        5 |     32.53% |67, 130-164, 170-209, 217-239, 245, 255-265, 275-278, 284-292, 298, 307-324, 344, 365-\>403, 398, 405, 416, 443-463 |
+| RosettaX/workflow/peak/core/mutation.py                                     |      110 |       23 |       48 |       10 |     71.52% |80, 93, 97, 111-132, 148, 164, 172, 193-\>199, 291-296, 331, 374-\>379 |
+| RosettaX/workflow/peak/core/process\_settings.py                            |       15 |        3 |        8 |        3 |     73.91% |28, 31, 36 |
+| RosettaX/workflow/peak/core/rosetta\_annotations.py                         |       49 |        7 |       22 |        5 |     83.10% |35, 39-40, 43, 48, 89, 124 |
+| RosettaX/workflow/peak/registry.py                                          |      125 |       27 |       58 |       12 |     77.60% |31, 39, 73-79, 99-105, 124-125, 150-152, 187, 190, 193, 201, 248, 282, 297, 355, 387, 406-409, 449, 452, 457 |
+| RosettaX/workflow/peak/scripts/\_automatic\_1d\_controls.py                 |       30 |       18 |        4 |        0 |     35.29% |30, 83, 115-125, 173-178, 228-252, 283-301, 321 |
+| RosettaX/workflow/peak/scripts/\_events.py                                  |       23 |        3 |       12 |        3 |     82.86% |19, 21, 37 |
+| RosettaX/workflow/peak/scripts/\_manual\_controls.py                        |       38 |       14 |        6 |        0 |     54.55% |42-86, 95, 108-109 |
+| RosettaX/workflow/peak/scripts/\_manual\_selection.py                       |       31 |        9 |       12 |        4 |     65.12% |22-27, 31, 34, 44 |
+| RosettaX/workflow/peak/scripts/\_numerics.py                                |       42 |        2 |       14 |        4 |     89.29% |26, 76, 82-\>96, 88-\>86 |
+| RosettaX/workflow/peak/scripts/automatic\_1d\_peaks.py                      |      253 |      157 |       80 |       10 |     35.44% |190-260, 288-294, 332-337, 362-472, 497-502, 526-573, 599, 621, 650-685, 721-802, 825, 831, 837, 843-\>846, 899, 948, 953, 990-\>996, 999, 1035-1059, 1083, 1125-1134, 1178-1189, 1208-1214, 1220 |
+| RosettaX/workflow/peak/scripts/automatic\_2d\_peaks.py                      |      209 |      167 |       82 |        0 |     14.43% |162-294, 310-321, 331-359, 373-416, 422, 434, 452-467, 498-694, 705-745, 755-796, 809-834 |
+| RosettaX/workflow/peak/scripts/base.py                                      |      185 |       68 |       58 |       11 |     59.26% |78, 138, 222-223, 230-\>236, 236-\>242, 272-273, 283-\>289, 289-\>295, 295-\>301, 302, 360, 371, 393-396, 418, 441, 476, 502-507, 520, 560-565, 576, 627, 646-657, 669-677, 688-708, 719-740 |
+| RosettaX/workflow/peak/scripts/k\_mean\_1d.py                               |      144 |      104 |       30 |        0 |     22.99% |59, 67, 75, 180-262, 274, 286, 313-356, 376-383, 394-414, 461, 489-494, 505-588, 611-636, 655-704, 720-724, 748-766, 775 |
+| RosettaX/workflow/peak/scripts/k\_mean\_2d.py                               |      169 |      128 |       34 |        0 |     20.20% |58, 67, 76, 199-302, 314, 326, 360-412, 434-443, 454-494, 543, 575-582, 594-692, 713-728, 740-752, 774-841, 857-864, 889-929, 939 |
+| RosettaX/workflow/peak/scripts/manual\_1d\_click.py                         |      169 |       82 |       66 |       14 |     43.83% |79-84, 99-\>121, 113-114, 126-132, 156, 196-211, 230-318, 331-379, 405, 410, 446-457, 466, 472, 479, 502, 560, 565-571 |
+| RosettaX/workflow/peak/scripts/manual\_2d\_click.py                         |      227 |      165 |       86 |        5 |     21.41% |79-218, 245-399, 415-451, 464-590, 617, 636, 646, 654, 669, 704, 730-745, 776-786, 808-832, 856-881 |
+| RosettaX/workflow/peak/scripts/proeminence\_1d.py                           |      189 |      146 |       58 |        0 |     17.41% |57, 65, 73, 230-310, 322, 334, 357-364, 411-419, 431-467, 517, 546-551, 562-695, 718-721, 732-757, 771-804, 818-838, 849-899, 913-934, 941 |
+| RosettaX/workflow/peak/scripts/prominence\_2d.py                            |      227 |      183 |       56 |        0 |     15.55% |62, 71, 80, 300-402, 414, 426, 454-471, 520-532, 544-600, 666, 701-708, 726-731, 743-910, 931-973, 989-1037, 1048-1099, 1112-1166, 1180-1205, 1216-1224, 1233 |
+| RosettaX/workflow/peak/scripts/rosetta\_mix.py                              |      333 |       43 |      128 |       18 |     83.30% |154, 180, 189, 195, 214, 238-251, 257, 349-354, 378, 404-\>406, 407-\>409, 410, 411-\>414, 414-\>430, 469-\>472, 489, 501, 651-\>670, 809, 880-889, 982, 999-1027 |
+| RosettaX/workflow/peak/scripts/rosetta\_mix\_diagnostics.py                 |       89 |       14 |       36 |        7 |     83.20% |73, 76-77, 263-269, 289-303, 322, 332, 340, 366 |
+| RosettaX/workflow/peak/scripts/rosetta\_mix\_fitting.py                     |      351 |       44 |      148 |       42 |     82.36% |30, 58, 62, 71, 87, 90, 106, 118, 121, 134, 143, 181, 213, 222, 254, 269, 280, 309, 332, 387, 426, 431, 434, 444, 450, 457, 465, 471, 482, 493-494, 497-\>500, 519, 641, 656, 723, 728, 731-734, 737, 774, 843, 859, 871 |
+| RosettaX/workflow/peak/scripts/rosetta\_mix\_mixture.py                     |      205 |       18 |       76 |       14 |     87.90% |91-\>103, 115, 132-133, 168-169, 179-\>181, 239, 301, 309-310, 332-335, 369, 371, 373, 409, 509 |
+| RosettaX/workflow/peak/scripts/rosetta\_mix\_mixture\_fitting.py            |      150 |        4 |       54 |        5 |     95.59% |92, 122-\>107, 125, 202, 248 |
+| RosettaX/workflow/peak/scripts/rosetta\_mix\_modes.py                       |       66 |        5 |       14 |        4 |     88.75% |101, 115, 167, 183, 189 |
+| RosettaX/workflow/peak/scripts/rosetta\_mix\_sizing.py                      |      238 |       27 |      120 |       27 |     84.92% |57, 90-91, 98, 135-\>141, 162, 188, 199, 204, 213, 236, 248, 296, 327, 332, 373, 403, 442, 448, 455, 465, 495, 518, 538, 556, 591, 668, 683 |
+| RosettaX/workflow/peak/scripts/rosetta\_mix\_support.py                     |      132 |       23 |       56 |       15 |     79.79% |24-25, 28, 92, 112, 134, 162, 165, 184, 238, 250-256, 268, 273, 278, 298, 311-318, 328-329, 335, 339 |
+| RosettaX/workflow/peak/scripts/rosetta\_mix\_v1.py                          |       60 |        5 |       22 |        8 |     84.15% |85-\>88, 97, 138-\>141, 144, 148-\>153, 171, 176, 181 |
+| RosettaX/workflow/peak/services.py                                          |       37 |       37 |        8 |        0 |      0.00% |     2-168 |
+| RosettaX/workflow/plotting/axis\_ranges.py                                  |       36 |        6 |       16 |        6 |     76.92% |21, 26, 29, 32-34, 64-\>67, 67-\>70 |
+| RosettaX/workflow/plotting/models.py                                        |       63 |       12 |       24 |       12 |     72.41% |28, 30, 32, 34, 36, 50, 52, 63, 86, 88, 90, 92 |
+| RosettaX/workflow/plotting/optical\_preview.py                              |      198 |       38 |       28 |        5 |     77.43% |246-284, 332-386, 464, 469-470, 602-607, 715 |
+| RosettaX/workflow/plotting/scatter2d.py                                     |      111 |       17 |       34 |       10 |     75.86% |97-\>102, 112-\>117, 197-198, 218, 225, 228, 239-240, 245-253, 258-266, 281-\>284 |
+| RosettaX/workflow/plotting/transforms.py                                    |       72 |       12 |       30 |        9 |     79.41% |15-\>18, 30-35, 41, 46-47, 64, 68-69, 72, 98, 101, 111 |
+| RosettaX/workflow/save/adapters.py                                          |       22 |       12 |        4 |        0 |     38.46% |38-44, 71-87 |
+| RosettaX/workflow/save/models.py                                            |       25 |        1 |        0 |        0 |     96.00% |        67 |
+| RosettaX/workflow/save/services.py                                          |       41 |        9 |       12 |        4 |     75.47% |12-13, 47, 53, 88-\>91, 150-154, 165-174 |
+| RosettaX/workflow/scattering/application.py                                 |       18 |        2 |        4 |        2 |     81.82% |    39, 48 |
+| RosettaX/workflow/scattering/backend.py                                     |      273 |      127 |       74 |        5 |     45.24% |125-226, 274, 529-697, 722-789, 808-841, 848-862, 985-1026, 1131-1141, 1166-\>1169, 1185-1213, 1232, 1249, 1268, 1279-1296, 1307-1323 |
+| RosettaX/workflow/scattering/calibration\_builder.py                        |       99 |       11 |       14 |        5 |     85.84% |77-85, 238-242, 263-267, 419-423, 458-462 |
+| RosettaX/workflow/scattering/calibration\_models.py                         |      131 |       14 |       24 |        8 |     85.81% |48, 55, 241, 345-354, 454, 464, 476, 497-502, 520-\>523, 587-612 |
+| RosettaX/workflow/scattering/fitting.py                                     |       57 |       13 |       18 |        8 |     72.00% |75, 80-84, 86-\>98, 99-103, 118-121, 133-143, 155, 228-231 |
+| RosettaX/workflow/scattering/mie\_relation.py                               |      130 |       35 |       44 |       19 |     65.52% |63, 72, 84, 105-144, 169, 268, 297, 300, 303, 331, 334, 337, 352, 383, 386, 389, 404, 442, 477, 511, 575-590, 609 |
+| RosettaX/workflow/scattering/model.py                                       |      213 |       24 |       48 |       10 |     85.44% |68, 126-\>83, 162, 323, 348, 361, 373, 384, 409-\>418, 464, 575, 609-626, 633-\>647, 705-\>704, 708-\>714, 720-724, 741, 788-789, 906-917, 930 |
+| RosettaX/workflow/scattering/numerical\_arrays.py                           |       34 |       10 |        6 |        2 |     70.00% |23-29, 66-74, 96-102, 111-119 |
+| RosettaX/workflow/scattering/results.py                                     |       11 |        2 |        0 |        0 |     81.82% |    23, 52 |
+| RosettaX/workflow/scattering/rosetta\_assignment.py                         |      206 |       46 |      110 |       28 |     70.89% |73, 77, 88-92, 128-130, 141-143, 146, 149, 160, 167-169, 182, 186, 197, 202-205, 210, 212, 215, 217-\>226, 223-225, 238-\>236, 240, 243, 255, 276-282, 290, 351-\>348, 357, 375, 400, 450-451, 457-\>463 |
+| RosettaX/workflow/scattering/standard\_rows.py                              |      141 |       50 |       38 |       14 |     64.25% |30-36, 48-53, 56-61, 71-78, 81-87, 90-96, 164-170, 186-191, 194-199, 202-207, 221-228, 231-237, 240-246, 249-255, 370-375, 406-408, 431-436 |
+| RosettaX/workflow/scattering/validation.py                                  |       26 |        5 |       22 |        5 |     79.17% |28, 41, 47, 62, 74 |
+| RosettaX/workflow/sidebar/services.py                                       |       66 |       35 |        8 |        0 |     47.30% |61, 71-81, 91-129, 138-149, 156-157, 166-170, 177, 181, 185 |
+| RosettaX/workflow/table/fluorescence.py                                     |      161 |       13 |       50 |       12 |     88.15% |55, 80-\>70, 208, 217, 258, 282, 300, 303, 309, 319, 326, 369, 409, 476 |
+| RosettaX/workflow/table/scattering.py                                       |       95 |       19 |       12 |        1 |     79.44% |47-\>67, 235-239, 279-283, 300, 332, 360-364, 403-413, 444, 455, 469, 484, 498, 526, 564 |
+| RosettaX/workflow/table/services.py                                         |      115 |       48 |       62 |        7 |     55.37% |13, 19, 24, 38-57, 74, 145, 148, 258, 287-\>286, 305-339, 350-365, 380 |
+| RosettaX/workflow/table/validation.py                                       |       59 |        7 |       32 |        4 |     87.91% |30, 47, 49, 64, 97-106 |
+| RosettaX/workflow/upload/adapters.py                                        |       38 |       12 |        2 |        1 |     67.50% |74, 83, 96-\>98, 136, 147, 156, 168-201 |
+| RosettaX/workflow/upload/models.py                                          |       26 |        2 |        0 |        0 |     92.31% |    66, 87 |
+| RosettaX/workflow/upload/services.py                                        |      248 |       69 |       98 |       15 |     69.36% |75-90, 131, 141, 290, 297-299, 307, 310, 339, 341, 348-\>352, 373-\>375, 394, 419-423, 442, 448-\>451, 481, 541, 567-568, 575-578, 594-619, 638-710 |
+| RosettaX/workflow/upload/system.py                                          |       37 |       27 |        8 |        0 |     22.22% |23-59, 69-77 |
+| **TOTAL**                                                                   | **18401** | **5496** | **6276** | **1250** | **65.82%** |           |
+
+24 files skipped due to complete coverage.
+
+
+## Setup coverage badge
+
+Below are examples of the badges you can use in your main branch `README` file.
+
+### Direct image
+
+[![Coverage badge](https://raw.githubusercontent.com/MartinPdeS/RosettaX/python-coverage-comment-action-data/badge.svg)](https://htmlpreview.github.io/?https://github.com/MartinPdeS/RosettaX/blob/python-coverage-comment-action-data/htmlcov/index.html)
+
+This is the one to use if your repository is private or if you don't want to customize anything.
+
+### [Shields.io](https://shields.io) Json Endpoint
+
+[![Coverage badge](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/MartinPdeS/RosettaX/python-coverage-comment-action-data/endpoint.json)](https://htmlpreview.github.io/?https://github.com/MartinPdeS/RosettaX/blob/python-coverage-comment-action-data/htmlcov/index.html)
+
+Using this one will allow you to [customize](https://shields.io/endpoint) the look of your badge.
+It won't work with private repositories. It won't be refreshed more than once per five minutes.
+
+### [Shields.io](https://shields.io) Dynamic Badge
+
+[![Coverage badge](https://img.shields.io/badge/dynamic/json?color=brightgreen&label=coverage&query=%24.message&url=https%3A%2F%2Fraw.githubusercontent.com%2FMartinPdeS%2FRosettaX%2Fpython-coverage-comment-action-data%2Fendpoint.json)](https://htmlpreview.github.io/?https://github.com/MartinPdeS/RosettaX/blob/python-coverage-comment-action-data/htmlcov/index.html)
+
+This one will always be the same color. It won't work for private repos. I'm not even sure why we included it.
+
+## What is that?
+
+This branch is part of the
+[python-coverage-comment-action](https://github.com/marketplace/actions/python-coverage-comment)
+GitHub Action. All the files in this branch are automatically generated and may be
+overwritten at any moment.
