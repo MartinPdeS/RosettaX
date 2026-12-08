@@ -12,6 +12,7 @@ import pytest
 import zipfile
 from dataclasses import fields, replace
 from RosettaX.pages.p04_calibrate.sections.s04_apply import services
+from RosettaX.pages.p04_calibrate.sections.s04_apply.layout import build_export_feedback
 from RosettaX.pages.p04_calibrate.sections.s04_apply.models import (
     ApplyCalibrationControls,
 )
@@ -115,6 +116,11 @@ def test_report_failure_preserves_calibrated_download(
     assert prepared.report_payload == (
         None if failure_stage == "build_apply_report_payload" else report
     )
+    status, details = build_export_feedback(result=prepared)
+    assert status == "Prepared 1 calibrated file."
+    assert details.open is False
+    assert details.children[0].children == "Export details (1 warning)"
+    assert prepared.report_note in details.children[1].children[-1].children[0].children
 
 
 def test_zip_failure_preserves_original_download_and_report(

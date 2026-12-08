@@ -1,6 +1,7 @@
 import dash
 import logging
 from . import services
+from .layout import build_export_feedback
 from .models import ApplyCalibrationControls
 from dataclasses import dataclass
 from RosettaX.pages.p04_calibrate.state import ApplyCalibrationPageState
@@ -125,6 +126,10 @@ class ApplyCallbacks:
                 "children",
             ),
             dash.Output(
+                self.page.ids.Export.export_details,
+                "children",
+            ),
+            dash.Output(
                 self.page.ids.Export.download,
                 "data",
             ),
@@ -217,6 +222,10 @@ class ApplyCallbacks:
                 self.page.ids.CalibrationPicker.target_core_shell_core_diameter_count,
                 "value",
             ),
+            running=[
+                (dash.Output(self.page.ids.Export.export_pending, "hidden"), False, True),
+                (dash.Output(self.page.ids.Export.apply_and_export_button, "disabled"), True, False),
+            ],
             prevent_initial_call=True,
         )
         def apply_and_export_calibration(
@@ -265,6 +274,7 @@ class ApplyCallbacks:
                 target_core_shell_core_diameter_count=target_core_shell_core_diameter_count,
             )
             result = services.apply_and_prepare_calibration_export(controls)
+            status, details = build_export_feedback(result=result)
             page_state = ApplyCalibrationPageState.from_dict(page_state_data)
             download_data = (
                 dash.dcc.send_bytes(result.payload_bytes, result.download_filename)
@@ -272,7 +282,8 @@ class ApplyCallbacks:
                 else dash.no_update
             )
             return (
-                result.status,
+                status,
+                details,
                 download_data,
                 page_state.update(
                     apply_result_payload=result.report_payload,
@@ -541,6 +552,9 @@ class ApplyCallbacks:
                 self.page.ids.CalibrationPicker.target_core_shell_core_diameter_count,
                 "value",
             ),
+            running=[
+                (dash.Output(self.page.ids.Export.report_pending, "hidden"), False, True),
+            ],
             prevent_initial_call=True,
         )
         def download_report(
@@ -631,7 +645,7 @@ class ApplyCallbacks:
                     pdf_filename=pdf_filename,
                 )
                 return (
-                    f"Generated MIFlowCyt-EV draft: {draft_filename}",
+                    "MIFlowCyt-EV draft prepared.",
                     dash.dcc.send_bytes(draft_bytes, draft_filename, type=miflowcyt_ev.DOCX_MEDIA_TYPE),
                 )
 
@@ -640,7 +654,7 @@ class ApplyCallbacks:
             )
 
             return (
-                f"Generated report PDF: {pdf_filename}",
+                "Report PDF prepared.",
                 dash.dcc.send_bytes(
                     pdf_bytes,
                     pdf_filename,

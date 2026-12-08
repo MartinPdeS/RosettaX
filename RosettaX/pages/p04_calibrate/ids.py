@@ -146,5 +146,8 @@ class Ids:
         generate_report_button = f"{page_name}-generate-report-button"
         download_miflowcyt_ev_button = f"{page_name}-download-miflowcyt-ev-button"
         status = f"{page_name}-status"
+        export_pending = f"{page_name}-export-pending"
+        report_pending = f"{page_name}-report-pending"
+        export_details = f"{page_name}-export-details"
         export_button = f"{page_name}-export-button"
         export_columns_dropdown = f"{page_name}-export-columns-dropdown"

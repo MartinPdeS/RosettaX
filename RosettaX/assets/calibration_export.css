@@ -1,0 +1,37 @@
+.rosettax-export-status-slot {
+    block-size: 2.8rem;
+    overflow: auto;
+    font-size: .9rem;
+    overflow-wrap: anywhere;
+}
+
+.rosettax-export-pending:not([hidden]) ~ .rosettax-export-status {
+    display: none;
+}
+
+.rosettax-export-details-slot {
+    block-size: 9.25rem;
+    min-inline-size: 0;
+    font-size: .875rem;
+}
+
+.rosettax-export-details-slot summary {
+    cursor: pointer;
+    font-weight: 650;
+    line-height: 1.75rem;
+}
+
+.rosettax-export-detail-content {
+    max-block-size: 7.5rem;
+    overflow: auto;
+    scrollbar-gutter: stable;
+    overflow-wrap: anywhere;
+}
+
+.rosettax-export-detail-content table {
+    table-layout: fixed;
+}
+
+.rosettax-export-detail-content th:first-child {
+    inline-size: 50%;
+}

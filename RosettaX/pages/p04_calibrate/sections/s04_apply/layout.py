@@ -2,6 +2,7 @@
 import dash
 import dash_bootstrap_components as dbc
 import logging
+from .models import CalibrationExportResult
 from RosettaX.ui import WorkflowStep
 from RosettaX.utils import ui_forms
 from typing import Any
@@ -14,6 +15,70 @@ WORKFLOW_STEP = WorkflowStep(
     description="Download calibrated files and a PDF report.",
     hover_description="The source channel is always included. Select any other raw channels to keep.",
 )
+
+
+def build_export_feedback(*, result: CalibrationExportResult) -> tuple[str, dash.html.Details]:
+    """Render a concise export status and expandable calibration details.
+
+    Parameters
+    ----------
+    result : CalibrationExportResult
+        Prepared export or failure returned by the apply service.
+
+    Returns
+    -------
+    tuple[str, dash.html.Details]
+        Status line and details for the reserved feedback area.
+    """
+    calibration = result.calibration_result
+    if calibration is None:
+        return "Export failed.", dash.html.Details([
+            dash.html.Summary("Error details"),
+            dash.html.Div(result.status, className="rosettax-export-detail-content", tabIndex=0, role="region", **{"aria-label": "Error details"}),
+        ], open=True)
+
+    warnings = list(calibration.warnings)
+    if result.report_note and result.report_warning:
+        warnings.append(result.report_note)
+    warning_label = f" ({len(warnings)} {'warning' if len(warnings) == 1 else 'warnings'})" if warnings else ""
+    rows = [
+        dash.html.Tr([
+            dash.html.Td(applied.filename),
+            dash.html.Td(applied.source_channel),
+            dash.html.Td(", ".join(applied.output_channels)),
+        ])
+        for applied in calibration.applied_calibrations
+    ]
+    if rows:
+        details = [dash.html.Table([
+            dash.html.Thead(dash.html.Tr([
+                dash.html.Th("Calibration", scope="col"),
+                dash.html.Th("Source", scope="col"),
+                dash.html.Th("Exported column", scope="col"),
+            ])),
+            dash.html.Tbody(rows),
+        ], className="table table-sm mb-2")]
+    else:
+        details = [dash.html.Div([
+            dash.html.Strong("Exported columns "),
+            ", ".join(calibration.output_channels),
+        ])]
+    if warnings:
+        details.extend([
+            dash.html.Strong("Warnings", className="d-block mt-2"),
+            dash.html.Ul([dash.html.Li(warning) for warning in warnings], className="mb-0"),
+        ])
+    if result.report_note and not result.report_warning:
+        details.append(dash.html.Div(result.report_note, className="mt-2"))
+
+    file_label = "file" if calibration.file_count == 1 else "files"
+    return (
+        f"Prepared {calibration.file_count} calibrated {file_label}.",
+        dash.html.Details([
+            dash.html.Summary(f"Export details{warning_label}"),
+            dash.html.Div(details, className="rosettax-export-detail-content", tabIndex=0, role="region", **{"aria-label": "Export details"}),
+        ], open=False),
+    )
 
 
 class ApplyLayout:
@@ -110,9 +175,14 @@ class ApplyLayout:
                             title="Download an editable Word draft after a successful export.",
                         ),
                     ],
-                    className="d-flex flex-wrap gap-2 my-3",
+                    className="d-flex flex-wrap gap-2 mt-3 mb-2",
                 ),
-                dash.html.Div(id=self.page.ids.Export.status, role="status"),
+                dash.html.Div([
+                    dash.html.Div("Preparing calibrated download…", id=self.page.ids.Export.export_pending, hidden=True, className="rosettax-export-pending"),
+                    dash.html.Div("Preparing report download…", id=self.page.ids.Export.report_pending, hidden=True, className="rosettax-export-pending"),
+                    dash.html.Div(id=self.page.ids.Export.status, className="rosettax-export-status"),
+                ], className="rosettax-export-status-slot", role="status"),
+                dash.html.Div(id=self.page.ids.Export.export_details, className="rosettax-export-details-slot"),
                 dash.dcc.Download(id=self.page.ids.Export.download),
                 dash.dcc.Download(id=self.page.ids.Export.report_download),
             ],

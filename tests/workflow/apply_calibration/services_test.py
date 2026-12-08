@@ -167,6 +167,11 @@ class Test_ApplyCalibrationServices:
 
         assert result.source_channel == "SSC-A"
         assert result.output_channels == ["Diameter (nm)"]
+        assert result.applied_calibrations == (services.AppliedCalibration(
+            filename="scatter.json",
+            source_channel="SSC-A",
+            output_channels=("Diameter (nm)",),
+        ),)
         assert '"Diameter (nm)"' in result.status
 
     def test_build_scattering_dataframe_transformer_factory_passes_resolved_output_channel_names(self, monkeypatch) -> None:

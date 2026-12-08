@@ -445,11 +445,12 @@ def prepare_calibration_export(
     result: apply_calibration.ApplyCalibrationFilesResult,
 ) -> CalibrationExportResult:
     """Build the report and bundle it when exporting multiple files as ZIP."""
-    status_message = result.status
     download_bytes = result.payload_bytes
     report_payload = None
     report_pdf_filename = None
     report_pdf_bytes = None
+    report_note = ""
+    report_warning = False
 
     try:
         report_payload = apply_report.build_apply_report_payload(
@@ -468,9 +469,8 @@ def prepare_calibration_export(
             "Failed to build apply report for download_filename=%r",
             result.download_filename,
         )
-        status_message = (
-            f"{result.status} Report generation failed: {type(exc).__name__}: {exc}"
-        )
+        report_note = f"Report generation failed: {type(exc).__name__}: {exc}"
+        report_warning = True
 
     if (
         report_pdf_filename is not None
@@ -484,20 +484,24 @@ def prepare_calibration_export(
                     report_pdf_filename: report_pdf_bytes,
                 },
             )
-            status_message = f"{result.status} Bundled report PDF into ZIP export."
+            report_note = "Bundled report PDF into ZIP export."
         except Exception as exc:
             logger.exception(
                 "Failed to bundle report PDF into ZIP download_filename=%r",
                 result.download_filename,
             )
-            status_message = (
-                f"{result.status} Report PDF is available separately, but ZIP bundling failed: "
+            report_note = (
+                "Report PDF is available separately, but ZIP bundling failed: "
                 f"{type(exc).__name__}: {exc}"
             )
+            report_warning = True
 
     return CalibrationExportResult(
-        status=status_message,
+        status=f"{result.status} {report_note}" if report_note else result.status,
         payload_bytes=download_bytes,
         download_filename=result.download_filename,
         report_payload=report_payload,
+        calibration_result=result,
+        report_note=report_note,
+        report_warning=report_warning,
     )

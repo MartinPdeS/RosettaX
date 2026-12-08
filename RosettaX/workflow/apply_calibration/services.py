@@ -36,6 +36,15 @@ class ApplyCalibrationRequest:
 
 
 @dataclass(frozen=True)
+class AppliedCalibration:
+    """Calibration filename and the source and output channels used for export."""
+
+    filename: str
+    source_channel: str
+    output_channels: tuple[str, ...]
+
+
+@dataclass(frozen=True)
 class ApplyCalibrationFilesResult:
     """
     Result of applying calibration to one or more FCS files.
@@ -48,6 +57,7 @@ class ApplyCalibrationFilesResult:
     file_count: int
     warnings: list[str]
     status: str
+    applied_calibrations: tuple[AppliedCalibration, ...] = ()
 
 
 def apply_calibration_to_fcs_files(
@@ -66,6 +76,7 @@ def apply_calibration_to_fcs_files(
     input_source_channels: list[str] = []
     output_channels: list[str] = []
     calibration_descriptions: list[str] = []
+    applied_calibrations: list[AppliedCalibration] = []
     warnings: list[str] = []
     source_channels_seen: set[str] = set()
     unresolved_calibration_applications: list[tuple[CalibrationApplication, CalibrationPayload]] = []
@@ -155,6 +166,11 @@ def apply_calibration_to_fcs_files(
         calibration_descriptions.append(
             f'{calibration_application.selected_calibration} -> "{", ".join(resolved_output_channels)}"'
         )
+        applied_calibrations.append(AppliedCalibration(
+            filename=calibration_application.selected_calibration,
+            source_channel=source_channel,
+            output_channels=tuple(resolved_output_channels),
+        ))
         transformer_factories.append(
             _build_calibration_transformer_factory(
                 application=calibration_application,
@@ -219,6 +235,7 @@ def apply_calibration_to_fcs_files(
         ),
         warnings=warnings,
         status=status,
+        applied_calibrations=tuple(applied_calibrations),
     )
 
 

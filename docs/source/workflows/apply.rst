@@ -58,6 +58,10 @@ files, extra selected columns, warnings, and a PDF report. When the export is a
 ZIP bundle, the PDF is placed inside that ZIP so the provenance stays attached
 to the calibrated files.
 
+RosettaX shows a status below the buttons while it prepares a download. Open
+**Export details** to inspect the calibration files, their source and output
+channels, and any warnings.
+
 After a successful export, select **Download MIFlowCyt-EV draft** next to
 **Download report (PDF)**. The editable Word document uses the numbered
 components of the 2020 MIFlowCyt-EV framework. It fills rows 4.3 and 4.4 when
