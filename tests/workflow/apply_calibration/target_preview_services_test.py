@@ -118,6 +118,11 @@ def test_non_monotonic_preview_reports_selected_branch(controls, monkeypatch):
     result = services.build_target_mie_relation_preview(controls)
     assert result.color == "warning"
     assert "left-most monotonic branch" in result.status
+    _, details, _, alert_class = result.to_callback_values()
+    assert alert_class == "app-diagnostics-inline"
+    assert details.open is False
+    assert details.children[0].children == "Diagnostics · Using a monotone approximation"
+    assert details.children[1].children == result.status
 
 
 def test_preview_errors_produce_diagnostic_result(controls, monkeypatch):
@@ -129,4 +134,5 @@ def test_preview_errors_produce_diagnostic_result(controls, monkeypatch):
     monkeypatch.setattr(scattering, "build_target_mie_relation", fail)
     result = services.build_target_mie_relation_preview(controls)
     assert result.color == "danger"
+    assert result.to_callback_values()[-1] == ""
     assert result.status.endswith("ValueError: Invalid geometry")

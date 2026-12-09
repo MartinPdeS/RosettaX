@@ -6,6 +6,7 @@ from .models import CalibrationExportResult
 from RosettaX.ui import WorkflowStep
 from RosettaX.utils import ui_forms
 from typing import Any
+from uuid import uuid4
 
 logger = logging.getLogger(__name__)
 
@@ -17,7 +18,7 @@ WORKFLOW_STEP = WorkflowStep(
 )
 
 
-def build_export_feedback(*, result: CalibrationExportResult) -> tuple[str, dash.html.Details]:
+def build_export_feedback(*, result: CalibrationExportResult) -> tuple[str, dict[str, Any]]:
     """Render a concise export status and expandable calibration details.
 
     Parameters
@@ -27,15 +28,12 @@ def build_export_feedback(*, result: CalibrationExportResult) -> tuple[str, dash
 
     Returns
     -------
-    tuple[str, dash.html.Details]
+    tuple[str, dict[str, Any]]
         Status line and details for the reserved feedback area.
     """
     calibration = result.calibration_result
     if calibration is None:
-        return "Export failed.", dash.html.Details([
-            dash.html.Summary("Error details"),
-            dash.html.Div(result.status, className="rosettax-export-detail-content", tabIndex=0, role="region", **{"aria-label": "Error details"}),
-        ], open=True)
+        return "Export failed.", {"summary": "Export details (error)", "body": result.status, "open": True}
 
     warnings = list(calibration.warnings)
     if result.report_note and result.report_warning:
@@ -74,10 +72,7 @@ def build_export_feedback(*, result: CalibrationExportResult) -> tuple[str, dash
     file_label = "file" if calibration.file_count == 1 else "files"
     return (
         f"Prepared {calibration.file_count} calibrated {file_label}.",
-        dash.html.Details([
-            dash.html.Summary(f"Export details{warning_label}"),
-            dash.html.Div(details, className="rosettax-export-detail-content", tabIndex=0, role="region", **{"aria-label": "Export details"}),
-        ], open=False),
+        {"summary": f"Export details{warning_label}", "body": details, "open": False},
     )
 
 
@@ -177,13 +172,19 @@ class ApplyLayout:
                     ],
                     className="d-flex flex-wrap gap-2 mt-3 mb-2",
                 ),
+                dash.dcc.Store(id=self.page.ids.Export.export_session, data=uuid4().hex),
+                dash.dcc.Interval(id=self.page.ids.Export.export_poll, interval=500, disabled=True),
                 dash.html.Div([
-                    dash.html.Div("Preparing calibrated download…", id=self.page.ids.Export.export_pending, hidden=True, className="rosettax-export-pending"),
+                    dash.html.Div("Checking export inputs…", id=self.page.ids.Export.export_pending, hidden=True, className="rosettax-export-pending"),
                     dash.html.Div("Preparing report download…", id=self.page.ids.Export.report_pending, hidden=True, className="rosettax-export-pending"),
                     dash.html.Div(id=self.page.ids.Export.status, className="rosettax-export-status"),
                 ], className="rosettax-export-status-slot", role="status"),
-                dash.html.Div(id=self.page.ids.Export.export_details, className="rosettax-export-details-slot"),
-                dash.dcc.Download(id=self.page.ids.Export.download),
+                dash.dcc.Store(id=self.page.ids.Export.export_request_store),
+                dash.html.Div(dash.html.Details([
+                    dash.html.Summary("Export details", id=self.page.ids.Export.export_details_summary),
+                    dash.html.Div(id=self.page.ids.Export.export_details_body, className="rosettax-export-detail-content", tabIndex=0, role="region", **{"aria-label": "Export details"}),
+                ], id=self.page.ids.Export.export_details, open=False), className="rosettax-export-details-slot"),
+                dash.html.Iframe(id=self.page.ids.Export.download, hidden=True, title="Calibrated file download"),
                 dash.dcc.Download(id=self.page.ids.Export.report_download),
             ],
             style=ui_forms.build_workflow_section_body_style(),

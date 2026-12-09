@@ -118,9 +118,9 @@ def test_report_failure_preserves_calibrated_download(
     )
     status, details = build_export_feedback(result=prepared)
     assert status == "Prepared 1 calibrated file."
-    assert details.open is False
-    assert details.children[0].children == "Export details (1 warning)"
-    assert prepared.report_note in details.children[1].children[-1].children[0].children
+    assert details["open"] is False
+    assert details["summary"] == "Export details (1 warning)"
+    assert prepared.report_note in details["body"][-1].children[0].children
 
 
 def test_zip_failure_preserves_original_download_and_report(
@@ -162,8 +162,9 @@ def test_apply_orchestrator_passes_controls_and_prepares_result(
         assert values["uploaded_fcs_path"] == "input.fcs"
         return request
 
-    def apply_request(*, request):
+    def apply_request(*, request, report_progress):
         """Record the calibration request and return the prepared result."""
+        report_progress("Calibrating file 1 of 1…")
         recorded.append(request)
         return calibrated_result
 
@@ -179,9 +180,11 @@ def test_apply_orchestrator_passes_controls_and_prepares_result(
         "record_calibrated_files",
         lambda **values: recorded.append(values["file_count"]),
     )
+    stages = []
     result = services.apply_and_prepare_calibration_export(
-        replace(controls, uploaded_fcs_path="input.fcs")
+        replace(controls, uploaded_fcs_path="input.fcs"), report_progress=stages.append
     )
+    assert stages == ["Calibrating file 1 of 1…", "Generating the calibration report…"]
     assert recorded == [request, 1]
     assert result.payload_bytes == calibrated_result.payload_bytes
     assert result.report_payload == report

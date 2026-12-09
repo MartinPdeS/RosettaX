@@ -46,11 +46,30 @@ from RosettaX.application.routes import (
     register_server_routes,
 )
 from RosettaX.utils import ipinfo, usage_metrics
+from RosettaX.utils.calibrated_downloads import stage_calibrated_download
 from RosettaX.utils.streamed_uploads import resolve_streamed_upload
 
 
 class Test_ApplicationRoutes:
     """Regression checks for application routes."""
+
+    def test_calibrated_download_preserves_bytes_filename_and_range(self, tmp_path, monkeypatch):
+        """Download the original attachment and resume a partial transfer."""
+        monkeypatch.setattr(Path, "home", lambda: tmp_path)
+        app = dash.Dash(__name__)
+        app.layout = html.Div()
+        register_server_routes(app)
+        token = stage_calibrated_download(payload=b"FCS-data", filename="sample one.fcs")
+        client = app.server.test_client()
+        url = f"/api/calibrated-downloads/{token}"
+        with client.get(url) as response:
+            assert response.data == b"FCS-data"
+            assert response.headers["Content-Disposition"] == 'attachment; filename="sample one.fcs"'
+            assert response.cache_control.no_store
+        with client.get(url, headers={"Range": "bytes=4-"}) as response:
+            assert response.status_code == 206
+            assert response.data == b"data"
+        assert client.get("/api/calibrated-downloads/00000000-0000-0000-0000-000000000000").status_code == 404
 
     def test_streamed_upload_route_writes_request_body_and_returns_token(
         self,

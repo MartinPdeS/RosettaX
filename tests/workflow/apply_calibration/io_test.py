@@ -47,13 +47,16 @@ class Test_ApplyCalibrationIO:
             lambda **kwargs: kwargs["uploaded_fcs_path"].encode(),
         )
 
+        stages = []
         zip_bytes = calibration_io.build_zip_of_exported_fcs_files(
             uploaded_fcs_paths=[first, second],
+            report_progress=stages.append,
             input_export_columns=[],
             output_channels=[],
             dataframe_transformer_factory=lambda _path: lambda dataframe: dataframe,
         )
 
+        assert stages == ["Calibrating file 1 of 2…", "Calibrating file 2 of 2…"]
         with zipfile.ZipFile(io.BytesIO(zip_bytes)) as archive:
             assert archive.namelist() == ["sample_RosettaX.fcs", "sample_RosettaX_2.fcs"]
             assert [archive.read(name) for name in archive.namelist()] == [

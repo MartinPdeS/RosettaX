@@ -660,6 +660,7 @@ class CalibrationPickerCallbacks:
                 self.page.ids.CalibrationPicker.target_mie_relation_status,
                 "color",
             ),
+            dash.Output(self.page.ids.CalibrationPicker.target_mie_relation_status, "className"),
             dash.Input(
                 self.page.ids.Stores.selected_calibration_summary_store,
                 "data",
@@ -753,7 +754,7 @@ class CalibrationPickerCallbacks:
             use_monotonic_smoothing_kernel: Any,
             monotonic_smoothing_sigma_points: Any,
             axis_scale_toggle_values: Any,
-        ) -> tuple[Any, str, str]:
+        ) -> tuple[Any, str | dash.html.Details, str, str]:
             controls = TargetMiePreviewControls(
                 selected_calibration_summary=selected_calibration_summary,
                 target_mie_model=target_mie_model,

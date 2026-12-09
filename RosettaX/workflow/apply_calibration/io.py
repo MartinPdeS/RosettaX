@@ -173,6 +173,7 @@ def build_zip_of_exported_fcs_files(
     input_export_columns: list[str],
     output_channels: list[str],
     dataframe_transformer_factory: Callable[[str], Callable[[Any], Any]],
+    report_progress: Callable[[str], None] | None = None,
 ) -> bytes:
     """
     Build a ZIP file containing exported FCS files.
@@ -185,7 +186,9 @@ def build_zip_of_exported_fcs_files(
         mode="w",
         compression=zipfile.ZIP_DEFLATED,
     ) as zip_file:
-        for uploaded_fcs_path in uploaded_fcs_paths:
+        for index, uploaded_fcs_path in enumerate(uploaded_fcs_paths, start=1):
+            if report_progress:
+                report_progress(f"Calibrating file {index} of {len(uploaded_fcs_paths)}…")
             exported_bytes = build_exported_fcs_bytes(
                 uploaded_fcs_path=uploaded_fcs_path,
                 input_export_columns=input_export_columns,

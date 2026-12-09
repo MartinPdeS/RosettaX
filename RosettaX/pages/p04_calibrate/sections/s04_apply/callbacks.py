@@ -1,10 +1,12 @@
 import dash
 import logging
-from . import services
+from . import progress, services
 from .layout import build_export_feedback
 from .models import ApplyCalibrationControls
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
+from flask import url_for
 from RosettaX.pages.p04_calibrate.state import ApplyCalibrationPageState
+from RosettaX.utils.calibrated_downloads import stage_calibrated_download
 from RosettaX.workflow.apply_calibration import miflowcyt_ev
 from RosettaX.workflow.apply_calibration import report as apply_report
 from typing import Any
@@ -57,6 +59,37 @@ class ApplyCallbacks:
         )
 
         self._register_export_column_population_callback()
+        @dash.callback(
+            dash.Output(self.page.ids.Export.export_pending, "children"),
+            dash.Input(self.page.ids.Export.export_poll, "n_intervals"),
+            dash.Input(self.page.ids.Export.export_poll, "disabled"),
+            dash.State(self.page.ids.Export.export_session, "data"),
+            dash.State(self.page.ids.Export.apply_and_export_button, "n_clicks"),
+        )
+        def update_export_progress(_, disabled, session, click):
+            if disabled or not click:
+                return "Checking export inputs…"
+            return progress.read_status(session=session, click=click)
+
+        dash.clientside_callback(
+            """
+            function (click, detailsId) {
+                if (!click) {
+                    throw window.dash_clientside.PreventUpdate;
+                }
+                // The native disclosure also tracks toggles made directly by the user.
+                document.getElementById(detailsId).open = false;
+                return ["Export details", [], false, click];
+            }
+            """,
+            dash.Output(self.page.ids.Export.export_details_summary, "children"),
+            dash.Output(self.page.ids.Export.export_details_body, "children"),
+            dash.Output(self.page.ids.Export.export_details, "open"),
+            dash.Output(self.page.ids.Export.export_request_store, "data"),
+            dash.Input(self.page.ids.Export.apply_and_export_button, "n_clicks"),
+            dash.State(self.page.ids.Export.export_details, "id"),
+            prevent_initial_call=True,
+        )
         self._register_apply_and_export_callback()
         self._register_report_button_state_callback()
         self._register_generate_report_callback()
@@ -125,23 +158,20 @@ class ApplyCallbacks:
                 self.page.ids.Export.status,
                 "children",
             ),
-            dash.Output(
-                self.page.ids.Export.export_details,
-                "children",
-            ),
+            dash.Output(self.page.ids.Export.export_details_summary, "children", allow_duplicate=True),
+            dash.Output(self.page.ids.Export.export_details_body, "children", allow_duplicate=True),
+            dash.Output(self.page.ids.Export.export_details, "open", allow_duplicate=True),
             dash.Output(
                 self.page.ids.Export.download,
-                "data",
+                "src",
             ),
             dash.Output(
                 self.page.ids.State.page_state_store,
                 "data",
                 allow_duplicate=True,
             ),
-            dash.Input(
-                self.page.ids.Export.apply_and_export_button,
-                "n_clicks",
-            ),
+            dash.Input(self.page.ids.Export.export_request_store, "data"),
+            dash.State(self.page.ids.Export.export_session, "data"),
             dash.State(
                 self.page.ids.State.page_state_store,
                 "data",
@@ -223,6 +253,7 @@ class ApplyCallbacks:
                 "value",
             ),
             running=[
+                (dash.Output(self.page.ids.Export.export_poll, "disabled"), False, True),
                 (dash.Output(self.page.ids.Export.export_pending, "hidden"), False, True),
                 (dash.Output(self.page.ids.Export.apply_and_export_button, "disabled"), True, False),
             ],
@@ -230,6 +261,7 @@ class ApplyCallbacks:
         )
         def apply_and_export_calibration(
             n_clicks: int,
+            session: str,
             page_state_data: Any,
             uploaded_fcs_path: Any,
             export_columns: Any,
@@ -251,7 +283,8 @@ class ApplyCallbacks:
             target_core_shell_core_diameter_max_nm: Any,
             target_core_shell_core_diameter_count: Any,
         ) -> tuple:
-            del n_clicks
+            if not n_clicks:
+                raise dash.exceptions.PreventUpdate
             controls = ApplyCalibrationControls(
                 uploaded_fcs_path=uploaded_fcs_path,
                 export_columns=export_columns,
@@ -273,23 +306,30 @@ class ApplyCallbacks:
                 target_core_shell_core_diameter_max_nm=target_core_shell_core_diameter_max_nm,
                 target_core_shell_core_diameter_count=target_core_shell_core_diameter_count,
             )
-            result = services.apply_and_prepare_calibration_export(controls)
-            status, details = build_export_feedback(result=result)
-            page_state = ApplyCalibrationPageState.from_dict(page_state_data)
-            download_data = (
-                dash.dcc.send_bytes(result.payload_bytes, result.download_filename)
-                if result.payload_bytes is not None
-                else dash.no_update
-            )
-            return (
-                status,
-                details,
-                download_data,
-                page_state.update(
-                    apply_result_payload=result.report_payload,
-                    status_message=result.status,
-                ).to_dict(),
-            )
+            with progress.track_export(session=session, click=n_clicks) as publish:
+                result = services.apply_and_prepare_calibration_export(controls, report_progress=publish)
+                download_url = dash.no_update
+                if result.payload_bytes is not None:
+                    publish("Writing the calibrated download file…")
+                    try:
+                        token = stage_calibrated_download(payload=result.payload_bytes, filename=result.download_filename)
+                        download_url = url_for("download_calibrated_file", token=token)
+                    except OSError:
+                        logger.exception("Could not stage calibrated download")
+                        result = replace(result, calibration_result=None, status="Could not save the calibrated download. Check the available disk space and try again.")
+                status, details = build_export_feedback(result=result)
+                page_state = ApplyCalibrationPageState.from_dict(page_state_data)
+                return (
+                    status,
+                    details["summary"],
+                    details["body"],
+                    details["open"],
+                    download_url,
+                    page_state.update(
+                        apply_result_payload=result.report_payload,
+                        status_message=result.status,
+                    ).to_dict(),
+                )
 
     def _register_report_button_state_callback(self) -> None:
         """

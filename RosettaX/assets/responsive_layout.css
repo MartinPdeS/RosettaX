@@ -831,3 +831,18 @@
 .rosettax-upload-system.is-unrecognized {
     color: color-mix(in srgb, #cf6215 78%, var(--bs-body-color, #212529));
 }
+
+#apply_calibration-calibration-picker-target-mie-relation-status.app-diagnostics-inline {
+    max-width: min(65ch, calc(100vw - 4rem));
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    box-shadow: none;
+}
+
+#apply_calibration-calibration-picker-target-mie-relation-status summary {
+    width: fit-content;
+    max-width: 100%;
+    cursor: pointer;
+}

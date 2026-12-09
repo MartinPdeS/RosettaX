@@ -1,5 +1,6 @@
 import logging
 from .models import ApplyCalibrationControls, CalibrationExportResult
+from collections.abc import Callable
 from dataclasses import asdict
 from RosettaX.pages.p04_calibrate.sections.s02_calibration_picker import (
     services as calibration_picker_services,
@@ -411,6 +412,8 @@ def build_apply_calibration_request(
 
 def apply_and_prepare_calibration_export(
     controls: ApplyCalibrationControls,
+    *,
+    report_progress: Callable[[str], None] | None = None,
 ) -> CalibrationExportResult:
     """Apply calibration and prepare downloads, preserving report failure recovery."""
     try:
@@ -419,7 +422,7 @@ def apply_and_prepare_calibration_export(
         logger.exception("Failed to record apply button click usage metric.")
     try:
         request = build_apply_calibration_request(**asdict(controls))
-        result = apply_calibration.apply_calibration_to_fcs_files(request=request)
+        result = apply_calibration.apply_calibration_to_fcs_files(request=request, report_progress=report_progress)
     except Exception as exc:
         logger.exception(
             "Failed to apply and export calibration for uploaded_fcs_path=%r",
@@ -435,7 +438,7 @@ def apply_and_prepare_calibration_export(
             "Failed to record calibrated file usage metric for file_count=%r",
             result.file_count,
         )
-    return prepare_calibration_export(controls=controls, request=request, result=result)
+    return prepare_calibration_export(controls=controls, request=request, result=result, report_progress=report_progress)
 
 
 def prepare_calibration_export(
@@ -443,6 +446,7 @@ def prepare_calibration_export(
     controls: ApplyCalibrationControls,
     request: apply_calibration.ApplyCalibrationRequest,
     result: apply_calibration.ApplyCalibrationFilesResult,
+    report_progress: Callable[[str], None] | None = None,
 ) -> CalibrationExportResult:
     """Build the report and bundle it when exporting multiple files as ZIP."""
     download_bytes = result.payload_bytes
@@ -453,6 +457,8 @@ def prepare_calibration_export(
     report_warning = False
 
     try:
+        if report_progress:
+            report_progress("Generating the calibration report…")
         report_payload = apply_report.build_apply_report_payload(
             request=request,
             result=result,
@@ -478,6 +484,8 @@ def prepare_calibration_export(
         and str(result.download_filename).lower().endswith(".zip")
     ):
         try:
+            if report_progress:
+                report_progress("Adding the report to the ZIP archive…")
             download_bytes = apply_calibration_io.append_files_to_zip_bytes(
                 zip_bytes=result.payload_bytes,
                 extra_files={

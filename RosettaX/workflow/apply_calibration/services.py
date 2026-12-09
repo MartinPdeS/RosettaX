@@ -63,6 +63,7 @@ class ApplyCalibrationFilesResult:
 def apply_calibration_to_fcs_files(
     *,
     request: ApplyCalibrationRequest,
+    report_progress: Callable[[str], None] | None = None,
 ) -> ApplyCalibrationFilesResult:
     """
     Apply a selected calibration to one or more FCS files and return export bytes.
@@ -185,6 +186,8 @@ def apply_calibration_to_fcs_files(
     dataframe_transformer_factory = _combine_transformer_factories(transformer_factories=transformer_factories)
 
     if len(request.uploaded_fcs_paths) == 1:
+        if report_progress:
+            report_progress("Calibrating file 1 of 1…")
         uploaded_fcs_path = request.uploaded_fcs_paths[0]
 
         payload_bytes = io.build_exported_fcs_bytes(
@@ -206,6 +209,7 @@ def apply_calibration_to_fcs_files(
             input_export_columns=input_export_columns,
             output_channels=output_channels,
             dataframe_transformer_factory=dataframe_transformer_factory,
+            report_progress=report_progress,
         )
 
         download_filename = io.build_zip_filename(

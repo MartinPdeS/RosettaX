@@ -1,5 +1,6 @@
 """Named input and output state for target Mie relation previews."""
 
+from dash import html
 from dataclasses import dataclass
 from typing import Any
 
@@ -31,6 +32,14 @@ class TargetMiePreviewResult:
     figure: Any
     status: str
     color: str
+    diagnostic_summary: str | None = None
 
-    def to_callback_values(self) -> tuple[Any, str, str]:
-        return self.figure, self.status, self.color
+    def to_callback_values(self) -> tuple[Any, str | html.Details, str, str]:
+        """Render detailed diagnostics as a disclosure in the preview status."""
+        if self.diagnostic_summary:
+            details = html.Details([
+                html.Summary(self.diagnostic_summary),
+                html.Div(self.status, className="mt-2"),
+            ], open=False)
+            return self.figure, details, self.color, "app-diagnostics-inline"
+        return self.figure, self.status, self.color, ""

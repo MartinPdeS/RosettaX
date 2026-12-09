@@ -4,9 +4,10 @@ import logging
 from .access import admin_login
 from .callbacks import record_request_activity
 from dash import Dash
-from flask import Response, jsonify, request
+from flask import Response, abort, jsonify, request, send_file
 from html import escape
 from pathlib import Path
+from RosettaX.utils.calibrated_downloads import resolve_calibrated_download
 from RosettaX.utils.paths import (
     resolve_calibration_file_path as resolve_safe_calibration_file_path,
 )
@@ -16,6 +17,7 @@ from RosettaX.utils.streamed_uploads import (
 )
 from RosettaX.utils.upload_limits import format_upload_size
 from urllib.parse import unquote
+from uuid import UUID
 from werkzeug.exceptions import RequestEntityTooLarge
 
 logger = logging.getLogger(__name__)
@@ -111,6 +113,16 @@ def register_server_routes(app: Dash) -> None:
     logger.debug("Registering Flask server routes")
 
     app.server.add_url_rule("/admin/login", view_func=admin_login, methods=["GET", "POST"])
+
+    @app.server.get("/api/calibrated-downloads/<uuid:token>")
+    def download_calibrated_file(token: UUID):
+        """Transfer the original bytes as a browser-managed attachment."""
+        path = resolve_calibrated_download(token=token)
+        if path is None:
+            abort(404)
+        response = send_file(path, as_attachment=True, mimetype="application/octet-stream")
+        response.cache_control.no_store = True
+        return response
 
     @app.server.post("/api/uploads/stream")
     def receive_streamed_upload():

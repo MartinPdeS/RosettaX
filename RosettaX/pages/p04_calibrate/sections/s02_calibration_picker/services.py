@@ -636,6 +636,7 @@ def build_target_mie_relation_preview(
                     else ""
                 ),
                 "warning",
+                diagnostic_summary="Diagnostics · Using a monotone approximation",
             )
         monotone_diameter_values_nm, monotone_coupling_values = (
             get_finite_positive_mie_relation_arrays(
