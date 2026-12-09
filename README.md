@@ -19,10 +19,10 @@
 | RosettaX/pages/p03\_scattering/sections/s05\_calibration/services.py        |      291 |       96 |       92 |       31 |     62.66% |35, 38, 51, 55-61, 63-\>23, 92, 138, 155, 167-\>177, 200, 203, 209, 212, 261, 264, 267, 274, 277, 288, 352, 354-\>367, 367-\>382, 399-453, 498-528, 542, 546-547, 550, 571-576, 585-588, 613, 620-624, 720, 723, 730-734, 862, 865, 931-935, 951-953 |
 | RosettaX/pages/p03\_scattering/sections/s06\_save/services.py               |        3 |        3 |        0 |        0 |      0.00% |       2-9 |
 | RosettaX/pages/p04\_calibrate/sections/s01\_header.py                       |       25 |       13 |        8 |        1 |     39.39% |20-22, 46-60 |
-| RosettaX/pages/p04\_calibrate/sections/s02\_calibration\_picker/models.py   |        8 |        1 |        0 |        0 |     87.50% |        36 |
 | RosettaX/pages/p04\_calibrate/sections/s02\_calibration\_picker/services.py |      139 |       24 |       40 |        7 |     79.33% |37, 40, 43, 145-152, 164-\>161, 262, 273-285, 379-418, 446-458, 521, 600 |
 | RosettaX/pages/p04\_calibrate/sections/s03\_file\_picker/services.py        |      209 |       69 |       70 |       16 |     60.93% |81, 100-109, 124, 131, 188-216, 227-253, 310, 317-319, 376-\>373, 390, 395-\>392, 398, 411, 414-434, 460, 486-487, 532-533, 535-536, 556-557, 561, 571-611, 655-662 |
-| RosettaX/pages/p04\_calibrate/sections/s04\_apply/services.py               |      136 |       32 |       30 |        9 |     72.89% |42, 52-58, 66-68, 109, 172-176, 185-187, 234-288, 328, 366, 374-\>386, 377-\>386, 418-419, 433-434 |
+| RosettaX/pages/p04\_calibrate/sections/s04\_apply/progress.py               |       29 |       20 |        0 |        0 |     31.03% |13, 18-21, 27-44 |
+| RosettaX/pages/p04\_calibrate/sections/s04\_apply/services.py               |      141 |       33 |       34 |       10 |     73.14% |43, 53-59, 67-69, 110, 173-177, 186-188, 235-289, 329, 367, 375-\>387, 378-\>387, 421-422, 436-437, 488 |
 | RosettaX/pages/p04\_calibrate/state.py                                      |       29 |       13 |        4 |        0 |     48.48% |52-63, 95-105 |
 | RosettaX/pages/p05\_settings/sections/s01\_default/schema.py                |       64 |        2 |       14 |        1 |     96.15% |   72, 711 |
 | RosettaX/pages/p05\_settings/sections/s01\_default/services.py              |      165 |       37 |       80 |       14 |     72.65% |20, 30, 33, 39, 42, 64-73, 80-88, 116-119, 127-131, 221, 243, 248-253, 280, 314-317, 336, 391-397, 422 |
@@ -36,6 +36,7 @@
 | RosettaX/ui/workflow\_cards.py                                              |       15 |        5 |        6 |        2 |     57.14% | 26, 38-51 |
 | RosettaX/ui/workflow\_header.py                                             |       95 |        5 |       24 |        4 |     92.44% |115, 154, 211, 280, 282 |
 | RosettaX/utils/browser\_profiles.py                                         |      163 |       30 |       58 |       17 |     78.73% |27, 37, 101-103, 112-113, 119, 140-\>159, 153-154, 161-165, 184, 192-193, 225, 234-235, 243, 269, 284, 313, 319, 330, 351, 383, 388, 391, 414, 421-\>424 |
+| RosettaX/utils/calibrated\_downloads.py                                     |       31 |        6 |        6 |        2 |     72.97% |18-20, 27-29, 37-\>41 |
 | RosettaX/utils/casting.py                                                   |      107 |        1 |       42 |        1 |     98.66% |        56 |
 | RosettaX/utils/checks.py                                                    |      153 |      128 |       26 |        0 |     13.97% |26-29, 49-61, 74, 93, 113, 134-138, 173-206, 222-305, 321-403, 419-504, 535-555, 573-623 |
 | RosettaX/utils/fcs\_builder.py                                              |      150 |       30 |       46 |        6 |     74.49% |27-31, 43-48, 53-67, 71-75, 79-90, 196-202, 299-304 |
@@ -55,7 +56,7 @@
 | RosettaX/utils/upload\_limits.py                                            |       47 |       18 |       20 |        3 |     59.70% |37, 43-64, 67, 78-82 |
 | RosettaX/utils/usage\_metrics.py                                            |      353 |      106 |       88 |       14 |     67.80% |64, 171-174, 194-199, 275, 278, 289-290, 347-351, 370-377, 422-\>428, 453-454, 479, 483-494, 508, 512, 539-544, 552, 577-584, 663-670, 674-681, 687-692, 696-697, 709-732, 745-776, 786, 798-799, 822-830, 834-840, 844-860, 864-884, 888-901 |
 | RosettaX/workflow/apply\_calibration/fluorescence.py                        |       55 |        6 |       18 |        8 |     80.82% |20, 31, 35, 48, 76, 80-\>95, 84-\>95, 92-\>95, 122 |
-| RosettaX/workflow/apply\_calibration/io.py                                  |      100 |       33 |       30 |        3 |     61.54% |19-26, 39, 47-54, 66, 82-107, 127, 137-138, 150-167, 288-296, 305 |
+| RosettaX/workflow/apply\_calibration/io.py                                  |      102 |       33 |       32 |        4 |     61.94% |19-26, 39, 47-54, 66, 82-107, 127, 137-138, 150-167, 190-\>192, 291-299, 308 |
 | RosettaX/workflow/apply\_calibration/miflowcyt\_ev.py                       |       62 |        3 |       18 |        5 |     90.00% |67-\>70, 75, 84, 116, 119-\>63 |
 | RosettaX/workflow/apply\_calibration/payload.py                             |       39 |        4 |       10 |        5 |     81.63% |43, 82, 84-\>89, 87, 91 |
 | RosettaX/workflow/apply\_calibration/report\_charts.py                      |      102 |        7 |       28 |        7 |     89.23% |257, 264, 266, 268, 282, 288, 298 |
@@ -69,7 +70,7 @@
 | RosettaX/workflow/apply\_calibration/scattering/models.py                   |      175 |       28 |       34 |        8 |     78.95% |181, 188, 216, 223-229, 236-242, 249-255, 262-268, 520, 539, 556-557, 564, 590-592, 613-614, 619, 634, 637, 640 |
 | RosettaX/workflow/apply\_calibration/scattering/monotonic.py                |      274 |       72 |      106 |       35 |     67.63% |63, 126, 151-196, 287, 293, 300-\>335, 316, 323-\>335, 378, 381, 435-444, 456-463, 465-\>498, 477-496, 523, 534-546, 553-\>581, 560, 564, 574, 589, 633, 676, 689-693, 714-718, 734, 743, 777-789, 809-828, 857, 872, 925, 940, 964-976, 1034, 1045, 1097, 1123-1125 |
 | RosettaX/workflow/apply\_calibration/scattering/presets.py                  |       52 |        3 |       12 |        3 |     90.62% |52, 78, 145-\>93, 178 |
-| RosettaX/workflow/apply\_calibration/services.py                            |      142 |       22 |       40 |       13 |     78.57% |71, 74, 86, 92, 100, 105, 108, 133, 151, 161-\>158, 204-211, 248, 277-280, 296-303, 506, 517-518, 646-\>649 |
+| RosettaX/workflow/apply\_calibration/services.py                            |      144 |       23 |       42 |       14 |     77.96% |72, 75, 87, 93, 101, 106, 109, 134, 152, 162-\>159, 190, 207-215, 252, 281-284, 300-307, 510, 521-522, 650-\>653 |
 | RosettaX/workflow/calibration\_cards.py                                     |       78 |        6 |       22 |        4 |     90.00% |83, 103, 236, 239, 286, 320 |
 | RosettaX/workflow/cross\_calibration/models.py                              |       14 |        2 |        0 |        0 |     85.71% |    20, 53 |
 | RosettaX/workflow/cross\_calibration/services.py                            |      255 |       82 |      100 |       28 |     58.87% |27, 54, 61, 74, 110, 113, 116, 123, 132-151, 172, 195-198, 261, 271, 275, 285-286, 289, 300, 306, 312, 322, 330-371, 385-388, 407, 424, 439, 442, 455, 467, 472, 548, 556, 668-686, 695-708, 746 |
@@ -162,9 +163,9 @@
 | RosettaX/workflow/upload/models.py                                          |       26 |        2 |        0 |        0 |     92.31% |    66, 87 |
 | RosettaX/workflow/upload/services.py                                        |      248 |       69 |       98 |       15 |     69.36% |75-90, 131, 141, 290, 297-299, 307, 310, 339, 341, 348-\>352, 373-\>375, 394, 419-423, 442, 448-\>451, 481, 541, 567-568, 575-578, 594-619, 638-710 |
 | RosettaX/workflow/upload/system.py                                          |       37 |       27 |        8 |        0 |     22.22% |23-59, 69-77 |
-| **TOTAL**                                                                   | **18401** | **5496** | **6276** | **1250** | **65.82%** |           |
+| **TOTAL**                                                                   | **18475** | **5523** | **6292** | **1255** | **65.81%** |           |
 
-24 files skipped due to complete coverage.
+25 files skipped due to complete coverage.
 
 
 ## Setup coverage badge
