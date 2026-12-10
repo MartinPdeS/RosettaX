@@ -105,7 +105,7 @@
 
     document.addEventListener("pointerover", event => {
         if (event.pointerType === "touch" || !motionAllowed.matches) return;
-        const banner = event.target.closest?.(".home-hero");
+        const banner = event.target.closest?.(".home-hero-main");
         if (banner && !banner.querySelector(".home-hero-motion")) attachDispersion(banner, event);
     });
 })();

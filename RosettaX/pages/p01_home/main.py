@@ -9,6 +9,7 @@ from dash import dcc, html
 from RosettaX import __version__
 from RosettaX.utils import ui_forms, usage_metrics
 from urllib import error, request
+from urllib.parse import quote
 
 logger = logging.getLogger(__name__)
 LATEST_GITHUB_TAG_API_URL = (
@@ -116,6 +117,28 @@ def resolve_latest_github_tag_label() -> str:
         return "Unavailable"
 
 
+_HOME_ICONS = {
+    "views": '<path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.5"/>',
+    "citation": '<path d="M12 6C9 4 6 4 3 5v13c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1Zm0 0v13"/>',
+    "lab": '<path d="M3 22h18M10 22v-4m-3 0h8a5 5 0 0 0 2-9m-3 5-5-5 5-5 5 5-5 5Zm1-9 2-2 3 3-2 2M7 15h5"/>',
+    "install": '<path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>',
+}
+
+
+def _home_icon(*, name: str) -> html.Span:
+    """Return a decorative icon that follows the link or metric color."""
+    svg = (
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" '
+        'stroke="black" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'
+        f"{_HOME_ICONS[name]}</svg>"
+    )
+    return html.Span(
+        className="home-small-icon",
+        style={"--home-icon-mask": f'url("data:image/svg+xml,{quote(svg)}")'},
+        **{"aria-hidden": "true"},
+    )
+
+
 class HomePage:
     """
     Home page for RosettaX.
@@ -162,8 +185,7 @@ class HomePage:
 
         return dbc.Container(
             [
-                self._hero_section(),
-                self._support_strip(metrics=metrics),
+                self._hero_section(metrics=metrics),
                 self._workflow_shortcuts(),
                 self._resource_links(),
             ],
@@ -175,40 +197,47 @@ class HomePage:
         """Display the running version inside the home banner."""
         return html.Div([html.Span("Version:"), html.Strong(resolve_software_version_label())], className="home-hero-version")
 
-    def _hero_section(self) -> html.Section:
-        """Introduce the application and link to the apply workflow."""
+    def _hero_section(self, *, metrics: usage_metrics.UsageMetrics) -> html.Section:
+        """Introduce the application and place project actions inside the banner."""
         return html.Section(
-            html.Div(
-                [
-                    self._github_tag_widget(),
-                    html.H1("Flow cytometry calibration", id=self._id("title"), className="home-hero-title"),
-                    html.P(
-                        "Build and apply flow-cytometry calibrations, then inspect and prepare FCS data.",
-                        className="home-hero-description",
+            [
+                html.Div(
+                    html.Div(
+                        [
+                            self._github_tag_widget(),
+                            html.H1("Flow cytometry calibration", id=self._id("title"), className="home-hero-title"),
+                            html.P(
+                                "Build and apply flow-cytometry calibrations, then inspect and prepare FCS data.",
+                                className="home-hero-description",
+                            ),
+                            dcc.Link(
+                                ["Apply calibration", html.Span("→", **{"aria-hidden": "true"})],
+                                href="/calibrate",
+                                refresh=False,
+                                className="home-hero-link",
+                            ),
+                        ],
+                        className="home-hero-copy",
                     ),
-                    dcc.Link(
-                        ["Apply calibration", html.Span("→", **{"aria-hidden": "true"})],
-                        href="/calibrate",
-                        refresh=False,
-                        className="home-hero-link",
-                    ),
-                ],
-                className="home-hero-copy",
-            ),
+                    className="home-hero-main",
+                ),
+                self._support_strip(metrics=metrics),
+            ],
             className="home-hero",
             **{"aria-labelledby": self._id("title")},
         )
 
     def _support_strip(self, *, metrics: usage_metrics.UsageMetrics) -> html.Div:
-        """Show the current calibration count beside the project support links."""
+        """Show tracked home page views beside the project support links."""
         return html.Div(
             [
                 html.Div(
                     [
-                        html.Strong(f"{metrics.total_calibrated_files:,}", className="home-calibration-count"),
-                        html.Span("Total calibrated files", className="home-calibration-label"),
+                        _home_icon(name="views"),
+                        html.Strong(f"{metrics.home_page_visit_count:,}", className="home-view-count"),
+                        html.Span("Home page views"),
                     ],
-                    className="home-calibration-metric",
+                    className="home-view-metric",
                 ),
                 self._support_actions(),
             ],
@@ -246,7 +275,7 @@ class HomePage:
                             **{"aria-hidden": "true"},
                         ),
                         html.Span(
-                            "Star RosettaX on GitHub", className="home-support-label"
+                            "Star on GitHub", className="home-support-label"
                         ),
                         html.Span(
                             "↗",
@@ -319,9 +348,14 @@ class HomePage:
         """Link to the citation, lab, and local installation instructions."""
         return html.Nav(
             [
-                dcc.Link("Cite RosettaX", href=self.citation_url, refresh=False),
-                html.A("Amsterdam Vesicle Center", href=self.lab_url, target="_blank", rel="noopener noreferrer"),
-                dcc.Link("Install locally", href=self.install_local_release_url, refresh=False),
+                dcc.Link([_home_icon(name="citation"), "Cite RosettaX"], href=self.citation_url, refresh=False),
+                html.A(
+                    [_home_icon(name="lab"), "Amsterdam Vesicle Center"],
+                    href=self.lab_url,
+                    target="_blank",
+                    rel="noopener noreferrer",
+                ),
+                dcc.Link([_home_icon(name="install"), "Install locally"], href=self.install_local_release_url, refresh=False),
             ],
             className="home-resource-links",
             **{"aria-label": "Project resources"},

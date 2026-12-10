@@ -55,11 +55,11 @@ def _collect_components(component) -> list[object]:
 class Test_HomePage:
     """Regression checks for home page."""
 
-    def test_layout_shows_calibrated_file_total_in_support_strip(
+    def test_layout_shows_home_views_inside_banner(
         self,
         monkeypatch,
     ) -> None:
-        """Check the hero, live file count, and homepage navigation."""
+        """Check the banner view count, embedded support strip, and resource icons."""
         monkeypatch.setattr(dash, "register_page", lambda *args, **kwargs: None)
 
         home_main = importlib.import_module("RosettaX.pages.p01_home.main")
@@ -77,7 +77,8 @@ class Test_HomePage:
         layout = home_main.HomePage().layout()
         text_nodes = _collect_text(layout)
 
-        hero_text = _collect_text(next(section for section in layout.children if section.className == "home-hero"))
+        hero = next(section for section in layout.children if section.className == "home-hero")
+        hero_text = _collect_text(hero)
         assert "Version:" in hero_text
         expected_version = home_main.resolve_software_version_label()
         assert expected_version in hero_text
@@ -88,20 +89,27 @@ class Test_HomePage:
         assert "FCS tools" in text_nodes
         assert "Sample files & tutorials" in text_nodes
         assert "RosettaX usage metrics." not in text_nodes
-        assert "Home page visits" not in text_nodes
-        assert "Apply button clicks" not in text_nodes
-        assert "Total calibrated files" in text_nodes
-        assert "56" not in text_nodes
+        assert "Total calibrated files" not in text_nodes
+        assert "34" not in text_nodes
         assert "12" not in text_nodes
-        assert "34" in text_nodes
-        support_text = _collect_text(next(section for section in layout.children if section.className == "home-support-strip"))
-        assert "Total calibrated files" in support_text
-        assert "34" in support_text
-        assert "Star RosettaX on GitHub" in support_text
-        assert "34" not in hero_text
+        support = next(section for section in hero.children if section.className == "home-support-strip")
+        support_text = _collect_text(support)
+        assert "Home page views" in support_text
+        assert "56" in support_text
+        assert "Star on GitHub" in support_text
+
+        resources = next(section for section in layout.children if section.className == "home-resource-links")
+        assert [link.href for link in resources.children] == [
+            "/citation",
+            "https://www.vesiclecenter.com/",
+            "/documentation/install-local",
+        ]
+        for link in resources.children:
+            assert link.children[0].className == "home-small-icon"
+            assert getattr(link.children[0], "aria-hidden") == "true"
 
         link_destinations = {component.href for component in _collect_components(layout) if hasattr(component, "href")}
-        assert {"/calibrate", "/citation", "/fcs-inspector", "/sample-files", "/tutorials"} <= link_destinations
+        assert {"/calibrate", "/fcs-inspector", "/sample-files", "/tutorials"} <= link_destinations
 
 
 @pytest.mark.parametrize(

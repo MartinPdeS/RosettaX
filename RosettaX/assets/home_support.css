@@ -19,16 +19,25 @@
     position: relative;
     isolation: isolate;
     display: flex;
-    align-items: center;
+    flex-direction: column;
     min-height: clamp(21rem, 32vw, 29rem);
     overflow: hidden;
-    padding: clamp(1.5rem, 4vw, 4rem);
     border-radius: 1.1rem;
     background: #041223;
     color: #fff;
 }
 
-.home-hero::before,
+.home-hero-main {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex: 1;
+    align-items: center;
+    overflow: hidden;
+    padding: clamp(1.5rem, 4vw, 4rem);
+}
+
+.home-hero-main::before,
 .home-hero-motion {
     position: absolute;
     inset: 0;
@@ -38,7 +47,7 @@
     mask-image: linear-gradient(to right, transparent, #0003 40%, #000 72%);
 }
 
-.home-hero::before {
+.home-hero-main::before {
     content: "";
     background: url("home-scatter-cloud.png") right bottom / contain no-repeat;
 }
@@ -53,12 +62,12 @@
 }
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-    .home-hero::before,
+    .home-hero-main::before,
     .home-hero-motion {
         transition: opacity 160ms ease-out;
     }
 
-    .home-hero:has(.home-hero-motion.is-ready)::before {
+    .home-hero-main:has(.home-hero-motion.is-ready)::before {
         opacity: 0;
     }
 
@@ -129,33 +138,34 @@
     justify-content: space-between;
     align-items: center;
     flex-wrap: wrap;
-    gap: 1rem 1.5rem;
-    padding: 1rem clamp(1rem, 2.6vw, 2.5rem);
-    border: 1px solid var(--rosettax-border-color, #e5e7eb);
-    border-radius: .9rem;
-    background: var(--rosettax-surface-background, #fff);
+    gap: .55rem 1rem;
+    padding: .5rem clamp(1.35rem, 4vw, 2.5rem);
+    border-top: 1px solid #39618b;
+    background: #102640;
 }
 
-.home-calibration-metric {
+.home-view-metric {
     display: flex;
-    flex: 1 0 auto;
-    flex-direction: column;
-    gap: .15rem;
-    padding-right: 1.5rem;
-    border-right: 1px solid var(--rosettax-border-color, #e5e7eb);
+    align-items: center;
+    gap: .45rem;
+    color: #c4d9ec;
+    font-size: .82rem;
 }
 
-.home-calibration-count {
-    font-size: clamp(1.8rem, 2.8vw, 2.65rem);
+.home-view-count {
+    color: #fff;
+    font-size: 1.12rem;
     font-weight: 750;
-    line-height: 1.05;
-    letter-spacing: -.045em;
     font-variant-numeric: tabular-nums;
 }
 
-.home-calibration-label {
-    font-size: .88rem;
-    opacity: .73;
+.home-small-icon {
+    display: inline-block;
+    flex: 0 0 1rem;
+    width: 1rem;
+    height: 1rem;
+    background: currentColor;
+    mask: var(--home-icon-mask) center / contain no-repeat;
 }
 
 .home-support-actions {
@@ -167,9 +177,9 @@
 .home-support-button {
     display: inline-flex;
     align-items: center;
-    gap: 10px;
-    min-height: 42px;
-    padding: 8px 13px;
+    gap: .4rem;
+    min-height: 36px;
+    padding: .35rem .65rem;
     border: 1px solid #e8d6ad;
     border-radius: 10px;
     background: #fcf5e7;
@@ -190,15 +200,15 @@
 }
 
 .home-star-button {
-    background: var(--rosettax-surface-background, #fff);
-    border-color: var(--rosettax-border-color, #e5e7eb);
-    color: var(--rosettax-text-color, #343b46);
+    background: #21456b;
+    border-color: #7094bb;
+    color: #f3f8ff;
 }
 
 .home-star-button:hover {
-    background: var(--rosettax-control-background, #f5f6f8);
-    border-color: var(--rosettax-border-color, #cbd0d8);
-    color: var(--rosettax-text-color, #343b46);
+    background: #2a537f;
+    border-color: #9ab8d6;
+    color: #fff;
 }
 
 .home-support-button:focus-visible {
@@ -210,8 +220,8 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 22px;
-    font-size: 1.15rem;
+    width: 1rem;
+    font-size: 1rem;
     line-height: 1;
 }
 
@@ -304,19 +314,24 @@
 }
 
 .home-resource-links a {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
     color: var(--rosettax-text-color, #343b46);
     text-underline-offset: .15em;
 }
 
 @media (max-width: 575px) {
-    .home-hero::before,
+    .home-hero-main::before,
     .home-hero-motion {
         mask-image: linear-gradient(to bottom, transparent, #0003 40%, #000 76%);
     }
 
     .home-hero {
-        align-items: flex-start;
         min-height: 0;
+    }
+
+    .home-hero-main {
         padding: 1.8rem 1.35rem 9rem;
     }
 
@@ -328,16 +343,20 @@
         margin-bottom: 1rem;
     }
 
-    .home-calibration-metric {
-        border-right: 0;
-        padding-right: 0;
+    .home-support-strip {
+        padding-inline: .75rem;
     }
 
     .home-support-actions {
-        width: 100%;
+        flex: 1 1 100%;
     }
 
     .home-support-button {
-        flex: 1 1 100%;
+        flex: 1 1 auto;
+        min-height: 44px;
+    }
+
+    .home-support-arrow {
+        display: none;
     }
 }
