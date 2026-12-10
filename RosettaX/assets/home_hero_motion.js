@@ -1,51 +1,76 @@
 (() => {
     const motionAllowed = matchMedia("(hover: hover) and (prefers-reduced-motion: no-preference)");
-    const framesPerSecond = 60;
-    const clipUrl = new URL("home-scatter-drift.webm", document.currentScript.src);
+    const atlasUrl = new URL("home-scatter-frames.webp", document.currentScript.src);
+    // The atlas stores every second frame from the original clip, in row-major order.
+    const columns = 8;
+    const frameWidth = 384;
+    const frameHeight = 216;
+    const lastFrame = 60;
+    let atlasPromise;
+
+    function loadAtlas() {
+        atlasPromise ??= (async () => {
+            const atlas = new Image();
+            atlas.src = atlasUrl.href;
+            await atlas.decode();
+            return atlas;
+        })().catch(() => {
+            atlasPromise = undefined;
+            return null;
+        });
+        return atlasPromise;
+    }
 
     function attachDispersion(banner, entry) {
-        const clip = document.createElement("video");
-        clip.className = "home-hero-motion";
-        clip.setAttribute("aria-hidden", "true");
-        clip.muted = true;
-        clip.playsInline = true;
-        clip.preload = "auto";
+        const canvas = document.createElement("canvas");
+        canvas.className = "home-hero-motion";
+        canvas.setAttribute("aria-hidden", "true");
+        canvas.width = frameWidth;
+        canvas.height = frameHeight;
+        const context = canvas.getContext("2d", { alpha: false });
+        if (!context) return;
+
+        let atlas;
         let pointerY = null;
-        let frame = 0;
         let position = 0;
+        let renderedFrame = -1;
+        let pendingFrame = 0;
         let previousTick = null;
 
-        // The paused clip stores compact-to-dispersed states.
-        // Allow one seek at a time and always use the latest pointer position.
         function update(now) {
-            frame = 0;
+            pendingFrame = 0;
             if (!motionAllowed.matches || !banner.isConnected) {
                 position = 0;
+                pointerY = null;
                 previousTick = null;
-                clip.classList.remove("is-ready");
+                canvas.classList.remove("is-ready");
                 return;
             }
-            if (!Number.isFinite(clip.duration) || clip.seeking) return;
+
             const bounds = banner.getBoundingClientRect();
             const amount = pointerY === null ? 0 : Math.max(0, Math.min(1, (bounds.bottom - pointerY) / bounds.height));
-            const target = Math.round(amount * (Math.round(clip.duration * framesPerSecond) - 1));
+            const target = amount * lastFrame;
             const elapsed = previousTick === null ? 16 : now - previousTick;
             previousTick = now;
             const smoothing = pointerY === null ? 480 : 55;
             position += (target - position) * (1 - Math.exp(-elapsed / smoothing));
-            const settled = Math.abs(target - position) < 1;
+            const settled = Math.abs(target - position) < 0.45;
             if (settled) position = target;
-            const time = Math.round(position) / framesPerSecond;
-            if (Math.abs(clip.currentTime - time) > 0.5 / framesPerSecond) clip.currentTime = time;
-            else if (clip.readyState >= 2) {
-                clip.classList.toggle("is-ready", pointerY !== null || position > 0);
+
+            const index = Math.round(position);
+            if (index !== renderedFrame) {
+                const x = (index % columns) * frameWidth;
+                const y = Math.floor(index / columns) * frameHeight;
+                context.drawImage(atlas, x, y, frameWidth, frameHeight, 0, 0, frameWidth, frameHeight);
+                renderedFrame = index;
             }
-            if (!settled && !clip.seeking) schedule();
-            if (settled) previousTick = null;
+            canvas.classList.toggle("is-ready", pointerY !== null || index > 0);
+            if (!settled) schedule();
+            else previousTick = null;
         }
 
         function schedule() {
-            if (!frame) frame = requestAnimationFrame(update);
+            if (atlas && !pendingFrame) pendingFrame = requestAnimationFrame(update);
         }
 
         function track(event) {
@@ -59,22 +84,28 @@
             schedule();
         }
 
-        clip.addEventListener("loadeddata", schedule);
-        clip.addEventListener("seeked", () => {
-            if (motionAllowed.matches && (pointerY !== null || position > 0)) clip.classList.add("is-ready");
-            schedule();
-        });
         banner.addEventListener("pointermove", track);
         banner.addEventListener("pointerenter", track);
         banner.addEventListener("pointerleave", reset);
-        clip.src = clipUrl.href;
-        banner.append(clip);
+        banner.append(canvas);
         track(entry);
+        loadAtlas().then(image => {
+            if (!banner.isConnected) return;
+            if (!image) {
+                banner.removeEventListener("pointermove", track);
+                banner.removeEventListener("pointerenter", track);
+                banner.removeEventListener("pointerleave", reset);
+                canvas.remove();
+                return;
+            }
+            atlas = image;
+            schedule();
+        });
     }
 
     document.addEventListener("pointerover", event => {
         if (event.pointerType === "touch" || !motionAllowed.matches) return;
-        const banner = event.target.closest(".home-hero");
+        const banner = event.target.closest?.(".home-hero");
         if (banner && !banner.querySelector(".home-hero-motion")) attachDispersion(banner, event);
     });
 })();
