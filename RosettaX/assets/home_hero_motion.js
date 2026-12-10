@@ -1,10 +1,10 @@
 (() => {
     const motionAllowed = matchMedia("(hover: hover) and (prefers-reduced-motion: no-preference)");
-    const atlasUrl = new URL("home-scatter-frames.webp", document.currentScript.src);
     // The atlas stores every second frame from the original clip, in row-major order.
     const columns = 8;
-    const frameWidth = 384;
-    const frameHeight = 216;
+    const frameWidth = 480;
+    const frameHeight = 270;
+    const atlasUrl = new URL(`home-scatter-frames.webp?v=${frameWidth}x${frameHeight}`, document.currentScript.src);
     const lastFrame = 60;
     let atlasPromise;
 
