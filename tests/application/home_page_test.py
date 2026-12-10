@@ -77,9 +77,10 @@ class Test_HomePage:
         layout = home_main.HomePage().layout()
         text_nodes = _collect_text(layout)
 
-        assert "Version:" in text_nodes
+        hero_text = _collect_text(next(section for section in layout.children if section.className == "home-hero"))
+        assert "Version:" in hero_text
         expected_version = home_main.resolve_software_version_label()
-        assert expected_version in text_nodes
+        assert expected_version in hero_text
         assert "Support Developer" in text_nodes
         assert "Project resources" not in text_nodes
         assert "Flow cytometry calibration" in text_nodes
@@ -93,11 +94,11 @@ class Test_HomePage:
         assert "56" not in text_nodes
         assert "12" not in text_nodes
         assert "34" in text_nodes
-        support_text = _collect_text(layout.children[2])
+        support_text = _collect_text(next(section for section in layout.children if section.className == "home-support-strip"))
         assert "Total calibrated files" in support_text
         assert "34" in support_text
         assert "Star RosettaX on GitHub" in support_text
-        assert "34" not in _collect_text(layout.children[1])
+        assert "34" not in hero_text
 
         link_destinations = {component.href for component in _collect_components(layout) if hasattr(component, "href")}
         assert {"/calibrate", "/citation", "/fcs-inspector", "/sample-files", "/tutorials"} <= link_destinations

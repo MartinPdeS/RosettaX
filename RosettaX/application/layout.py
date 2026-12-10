@@ -197,7 +197,7 @@ def build_application_layout() -> html.Div:
                     html.P("No warnings or errors.", id="app-diagnostics-empty", className="mb-0"),
                     html.Div(id="app-diagnostics-messages"),
                 ], className="app-diagnostics-panel"),
-            ], id="app-diagnostics", className="app-diagnostics"),
+            ], id="app-diagnostics", className="app-diagnostics", hidden=True),
             html.Div(
                 [
                     html.Details(

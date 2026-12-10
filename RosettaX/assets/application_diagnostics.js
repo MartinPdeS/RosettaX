@@ -28,7 +28,7 @@
         const messages = document.getElementById("app-diagnostics-messages");
         const badge = document.getElementById("app-diagnostics-badge");
         const empty = document.getElementById("app-diagnostics-empty");
-        if (!drawer || !messages || !badge || !empty) return;
+        if (!drawer || drawer.hidden || !messages || !badge || !empty) return;
 
         const notices = [];
         const sources = new Set();
@@ -81,7 +81,7 @@
 
     const observer = new MutationObserver(records => {
         const drawer = document.getElementById("app-diagnostics");
-        if (pending || records.every(record => drawer?.contains(record.target))) return;
+        if (!drawer || drawer.hidden || pending || records.every(record => drawer?.contains(record.target))) return;
         pending = true;
         requestAnimationFrame(synchronize);
     });

@@ -162,7 +162,6 @@ class HomePage:
 
         return dbc.Container(
             [
-                self._github_tag_widget(),
                 self._hero_section(),
                 self._support_strip(metrics=metrics),
                 self._workflow_shortcuts(),
@@ -173,45 +172,15 @@ class HomePage:
         )
 
     def _github_tag_widget(self) -> html.Div:
-        local_version_label = resolve_software_version_label()
-
-        return html.Div(
-            [
-                html.Span(
-                    "Version:",
-                    style={
-                        "fontSize": "0.72rem",
-                        "fontWeight": "700",
-                        "letterSpacing": "0.08em",
-                        "textTransform": "uppercase",
-                        "opacity": 0.7,
-                    },
-                ),
-                html.Span(
-                    local_version_label,
-                    style={
-                        "fontSize": "0.92rem",
-                        "fontWeight": "700",
-                    },
-                ),
-            ],
-            style={
-                "display": "inline-flex",
-                "alignItems": "center",
-                "gap": "10px",
-                "padding": "8px 12px",
-                "borderRadius": "999px",
-                "border": "1px solid rgba(128, 128, 128, 0.22)",
-                "background": "rgba(255, 255, 255, 0.55)",
-                "backdropFilter": "blur(8px)",
-            },
-        )
+        """Display the running version inside the home banner."""
+        return html.Div([html.Span("Version:"), html.Strong(resolve_software_version_label())], className="home-hero-version")
 
     def _hero_section(self) -> html.Section:
         """Introduce the application and link to the apply workflow."""
         return html.Section(
             html.Div(
                 [
+                    self._github_tag_widget(),
                     html.H1("Flow cytometry calibration", id=self._id("title"), className="home-hero-title"),
                     html.P(
                         "Build and apply flow-cytometry calibrations, then inspect and prepare FCS data.",
