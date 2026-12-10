@@ -52,6 +52,7 @@ measured_range = np.geomspace(
 )
 predicted_mesf = fit.prefactor * measured_range**fit.slope
 
+# %%
 figure, axis = plt.subplots(figsize=(7, 4.5))
 axis.scatter(
     measured_intensity_au,

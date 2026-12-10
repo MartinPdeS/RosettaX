@@ -44,6 +44,7 @@ print(f"R²: {response.r_squared:.4f}")
 peak_range = np.linspace(0.0, measured_peak_au.max() * 1.1, 200)
 predicted_coupling = response.measured_to_coupling(peak_range)
 
+# %%
 figure, axis = plt.subplots(figsize=(7, 4.5))
 axis.scatter(
     measured_peak_au,
