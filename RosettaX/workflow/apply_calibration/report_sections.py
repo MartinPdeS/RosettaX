@@ -532,8 +532,12 @@ def _build_chart_spec(
         slope = _as_float_or_none(response.get("slope"))
         intercept = _as_float_or_none(response.get("intercept"))
         if y_key == "expected_coupling" and slope is not None and intercept is not None:
-            line_x_values = [paired_points[0][0], paired_points[-1][0]]
-            line_y_values = [slope * value + intercept for value in line_x_values]
+            if response.get("fit_direction") == "signal_from_coupling" and slope > 0:
+                line_y_values = [min(y_values), max(y_values)]
+                line_x_values = [(value - intercept) / slope for value in line_y_values]
+            else:
+                line_x_values = [paired_points[0][0], paired_points[-1][0]]
+                line_y_values = [slope * value + intercept for value in line_x_values]
 
         return {
             "title": "Scattering instrument response"

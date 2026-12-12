@@ -1,8 +1,8 @@
 """Apply report charts rendering."""
 
-from __future__ import annotations
-
 import math
+import numpy as np
+from .quality import response_interval, signal_limits
 from .report_document import (
     _escape_pdf_text,
     _measure_helvetica_text,
@@ -30,6 +30,38 @@ if TYPE_CHECKING:
     from .report_pdf import _PdfReportComposer
 
 
+def _uses_signal_fit(*, chart_spec: dict[str, Any]) -> bool:
+    """Identify scattering charts with fixed coupling standards."""
+    response = (chart_spec.get("fit_payload") or {}).get("instrument_response") or {}
+    return isinstance(response, dict) and response.get("fit_direction") == "signal_from_coupling"
+
+
+def _fit_bars(*, chart_spec: dict[str, Any]) -> list[tuple[float, float, float]]:
+    """Return fixed coordinate and fitted limits in the PDF axes' display coordinates."""
+    payload = chart_spec.get("fit_payload")
+    if not payload:
+        return []
+    try:
+        with np.errstate(over="raise", invalid="raise", divide="raise"):
+            horizontal = _uses_signal_fit(chart_spec=chart_spec)
+            fixed = np.asarray(chart_spec["y_values" if horizontal else "x_values"], dtype=float)
+            if horizontal:
+                _, lower, upper = signal_limits(payload=payload, coupling=fixed)
+            else:
+                _, lower, upper = response_interval(payload=payload, signals=fixed)
+            if chart_spec.get("log_y" if horizontal else "log_x"):
+                fixed = np.log10(fixed)
+            if chart_spec.get("log_x" if horizontal else "log_y"):
+                lower, upper = np.log10(lower), np.log10(upper)
+    except (ValueError, KeyError, TypeError, ArithmeticError):
+        return []
+    return [
+        (float(signal), float(low), float(high))
+        for signal, low, high in zip(fixed, lower, upper, strict=True)
+        if np.isfinite([signal, low, high]).all() and low < high
+    ]
+
+
 def draw_chart(composer, *, chart_spec: dict[str, Any]) -> None:
     plot_height = 248.0
     composer._ensure_space(plot_height + 52.0)
@@ -37,6 +69,8 @@ def draw_chart(composer, *, chart_spec: dict[str, Any]) -> None:
         title=str(chart_spec.get("title") or "Calibration plot")
     )
 
+    horizontal = _uses_signal_fit(chart_spec=chart_spec)
+    bars = _fit_bars(chart_spec=chart_spec)
     plot_x = PAGE_MARGIN
     plot_y = composer.cursor_y - plot_height
     plot_width = CONTENT_WIDTH
@@ -56,7 +90,7 @@ def draw_chart(composer, *, chart_spec: dict[str, Any]) -> None:
     composer._draw_text(
         x=plot_x + 12.0,
         y=plot_y + plot_height - 18.0,
-        text=str(chart_spec.get("subtitle") or ""),
+        text="Bars show pointwise 95% confidence intervals for the fit." if bars else str(chart_spec.get("subtitle") or ""),
         font="F1",
         size=8.5,
         color=COLOR_MUTED,
@@ -108,6 +142,10 @@ def draw_chart(composer, *, chart_spec: dict[str, Any]) -> None:
         log_y=bool(chart_spec.get("log_y", False)),
     )
     all_points = transformed_points + transformed_line
+    all_points.extend(
+        (end, fixed) if horizontal else (fixed, end)
+        for fixed, low, high in bars for end in (low, high)
+    )
     x_min, x_max = _resolve_plot_range([point[0] for point in all_points])
     y_min, y_max = _resolve_plot_range([point[1] for point in all_points])
 
@@ -159,6 +197,22 @@ def draw_chart(composer, *, chart_spec: dict[str, Any]) -> None:
         composer._draw_polyline(
             points=polyline_points, color=COLOR_LINE_SERIES, line_width=1.8
         )
+
+    for fixed, low, high in bars:
+        if horizontal:
+            y = _project_value(fixed, y_min, y_max, inner_y, inner_height)
+            left = _project_value(low, x_min, x_max, inner_x, inner_width)
+            right = _project_value(high, x_min, x_max, inner_x, inner_width)
+            composer._draw_line(x1=left, y1=y, x2=right, y2=y, color=COLOR_INK, line_width=1.0)
+            for end in (left, right):
+                composer._draw_line(x1=end, y1=y - 4, x2=end, y2=y + 4, color=COLOR_INK, line_width=1.0)
+            continue
+        x = _project_value(fixed, x_min, x_max, inner_x, inner_width)
+        bottom = _project_value(low, y_min, y_max, inner_y, inner_height)
+        top = _project_value(high, y_min, y_max, inner_y, inner_height)
+        composer._draw_line(x1=x, y1=bottom, x2=x, y2=top, color=COLOR_INK, line_width=1.0)
+        for end in (bottom, top):
+            composer._draw_line(x1=x - 4, y1=end, x2=x + 4, y2=end, color=COLOR_INK, line_width=1.0)
 
     for point_x, point_y in transformed_points:
         marker_x = _project_value(point_x, x_min, x_max, inner_x, inner_width)
@@ -222,7 +276,7 @@ def draw_chart(composer, *, chart_spec: dict[str, Any]) -> None:
 
 
 def draw_axis_label(
-    composer: _PdfReportComposer,
+    composer: "_PdfReportComposer",
     *,
     center_x: float,
     center_y: float,

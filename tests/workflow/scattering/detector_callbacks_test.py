@@ -161,3 +161,17 @@ def test_detector_auto_detect_handles_channels_without_optical_preset(
     assert preset is dash.no_update
     assert wavelength == expected_wavelength
     assert expected_status in status
+
+
+def test_apogee_preset_applies_wavelength_without_success_text(registered_callbacks, monkeypatch):
+    """Apply the detected 405 nm setting silently while retaining missing-file guidance."""
+    callbacks, _, section = registered_callbacks
+    monkeypatch.setattr(dash, "ctx", SimpleNamespace(triggered_id=section.ids.detector_configuration_auto_detect_button))
+    monkeypatch.setattr(detector_callbacks.services, "resolve_selected_peak_detector_channel", lambda **kwargs: "405LALS(Peak)")
+    detect = callbacks["auto_detect_detector_configuration_preset"]
+    preset, wavelength, status = detect(1, None, [], "apogee_a50_micro", None, {"uploaded_fcs_path": "sample.fcs"}, [], 488)
+    assert preset == "Apogee A50-Micro Standard LALS"
+    assert wavelength == 405
+    assert status == ""
+    assert callbacks["describe_detector_preset"](preset) == ""
+    assert "Upload" in detect(1, None, [], "apogee_a50_micro", None, {}, [], 488)[-1]

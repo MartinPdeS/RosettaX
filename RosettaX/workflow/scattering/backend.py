@@ -41,6 +41,16 @@ class BackEnd:
     """
 
     @staticmethod
+    def _gaussian_source_class() -> type:
+        """Return the numerical-aperture Gaussian plane-wave source set."""
+        # Newer PyMieSim uses GaussianSet for a waist-defined focused beam.
+        # RosettaX models the original plane-wave approximation for both shapes.
+        source_sets = PyMieSim.source_set
+        if hasattr(source_sets, "GaussianPlaneWaveSet"):
+            return source_sets.GaussianPlaneWaveSet
+        return source_sets.GaussianSet
+
+    @staticmethod
     def _build_experiment(**kwargs: Any) -> Any:
         """Construct an experiment using the installed PyMieSim API.
 
@@ -468,7 +478,7 @@ class BackEnd:
             angles=np.full(target_size, float(polarization_angle_degree)) * ureg.degree,
         )
 
-        source_set = PyMieSim.source_set.GaussianSet.build_sequential(
+        source_set = BackEnd._gaussian_source_class().build_sequential(
             target_size=target_size,
             wavelength=np.full(target_size, float(wavelength_nm)) * ureg.nanometer,
             polarization=polarization_set,
@@ -811,7 +821,7 @@ class BackEnd:
             angles=np.full(target_size, float(polarization_angle_degree)) * ureg.degree,
         )
 
-        source_set = PyMieSim.source_set.GaussianSet.build_sequential(
+        source_set = BackEnd._gaussian_source_class().build_sequential(
             target_size=target_size,
             wavelength=np.full(target_size, float(wavelength_nm)) * ureg.nanometer,
             polarization=polarization_set,
@@ -922,7 +932,7 @@ class BackEnd:
             angles=np.full(target_size, float(polarization_angle_degree)) * ureg.degree,
         )
 
-        source_set = PyMieSim.source_set.GaussianSet.build_sequential(
+        source_set = BackEnd._gaussian_source_class().build_sequential(
             target_size=target_size,
             wavelength=np.full(target_size, float(wavelength_nm)) * ureg.nanometer,
             polarization=polarization_set,
@@ -986,7 +996,7 @@ class BackEnd:
             angles=[float(polarization_angle_degree)] * ureg.degree,
         )
 
-        source_set = PyMieSim.source_set.GaussianSet.build_sequential(
+        source_set = BackEnd._gaussian_source_class().build_sequential(
             target_size=1,
             wavelength=[float(wavelength_nm)] * ureg.nanometer,
             polarization=polarization_set,
@@ -1049,9 +1059,9 @@ class BackEnd:
             angles=[float(polarization_angle_degree)] * ureg.degree,
         )
 
-        logger.debug("Building GaussianSet.")
+        logger.debug("Building the numerical-aperture Gaussian source.")
 
-        source_set = PyMieSim.source_set.GaussianSet(
+        source_set = BackEnd._gaussian_source_class()(
             wavelength=[float(wavelength_nm)] * ureg.nanometer,
             polarization=polarization_set,
             optical_power=[float(optical_power_watt)] * ureg.watt,

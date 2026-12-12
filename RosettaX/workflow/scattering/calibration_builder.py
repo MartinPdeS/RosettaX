@@ -147,6 +147,16 @@ def build_calibration_standard_mie_relation(
     )
 
 
+def _fit_reference_table(
+    *, rows: list[dict[str, Any]], row_indices: list[int], coupling: np.ndarray,
+) -> list[dict[str, Any]]:
+    """Preserve the fitted coupling precision independently of display rounding."""
+    saved_rows = [dict(row) for row in rows]
+    for index, value in zip(row_indices, np.asarray(coupling).reshape(-1), strict=True):
+        saved_rows[index]["expected_coupling"] = str(float(value))
+    return build_reference_table_from_rows(rows=saved_rows)
+
+
 def build_scattering_calibration(
     *,
     measured_peak_values: np.ndarray,
@@ -326,8 +336,8 @@ def build_solid_sphere_scattering_calibration_from_standard_data(
             detector_column,
         ),
         calibration_standard_mie_relation=calibration_standard_mie_relation,
-        reference_table=build_reference_table_from_rows(
-            rows=updated_table_rows,
+        reference_table=_fit_reference_table(
+            rows=updated_table_rows, row_indices=parsed_rows.row_indices, coupling=expected_coupling_values,
         ),
         metadata=resolved_metadata,
         force_zero_intercept=force_zero_intercept,
@@ -537,8 +547,8 @@ def build_core_shell_scattering_calibration_from_standard_data(
             detector_column,
         ),
         calibration_standard_mie_relation=calibration_standard_mie_relation,
-        reference_table=build_reference_table_from_rows(
-            rows=updated_table_rows,
+        reference_table=_fit_reference_table(
+            rows=updated_table_rows, row_indices=parsed_rows.row_indices, coupling=expected_coupling_values,
         ),
         metadata=resolved_metadata,
         force_zero_intercept=force_zero_intercept,

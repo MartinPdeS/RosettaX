@@ -9,6 +9,7 @@ from RosettaX.utils import plottings, service
 from RosettaX.utils.runtime_config import RuntimeConfig
 from RosettaX.workflow.save.services import build_json_download_filename
 from RosettaX.workflow.upload.services import read_uploaded_file_bytes
+from RosettaX.workflow.plotting.uncertainty import add_fit_error_bars
 from typing import Any
 
 SUPPORTED_SCHEMA = "rosettax_calibration_v1"
@@ -600,6 +601,10 @@ def build_result_figure(
             line={"color": "#e76f51", "width": 3},
             hovertemplate="Fit<extra></extra>",
         )
+    )
+    add_fit_error_bars(
+        figure=figure, measured=np.log10(x_values), targets=np.log10(y_values),
+        slope=slope, intercept=intercept, back_transform=True,
     )
     figure.update_layout(
         template="plotly_white",

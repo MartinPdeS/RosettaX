@@ -1,6 +1,7 @@
 
 import numpy as np
-from . import io
+from pathlib import Path
+from . import io, quality
 from .fluorescence import FluorescenceCalibration, apply_legacy_calibration_to_series
 from .payload import CalibrationPayload
 from .scattering import (
@@ -58,6 +59,7 @@ class ApplyCalibrationFilesResult:
     warnings: list[str]
     status: str
     applied_calibrations: tuple[AppliedCalibration, ...] = ()
+    coverage: list[dict[str, Any]] = field(default_factory=list)
 
 
 def apply_calibration_to_fcs_files(
@@ -78,6 +80,7 @@ def apply_calibration_to_fcs_files(
     output_channels: list[str] = []
     calibration_descriptions: list[str] = []
     applied_calibrations: list[AppliedCalibration] = []
+    coverage: list[dict[str, Any]] = []
     warnings: list[str] = []
     source_channels_seen: set[str] = set()
     unresolved_calibration_applications: list[tuple[CalibrationApplication, CalibrationPayload]] = []
@@ -180,6 +183,7 @@ def apply_calibration_to_fcs_files(
                 output_channels=resolved_output_channels,
                 calibration_payload=calibration,
                 warnings=warnings,
+                coverage=coverage,
             )
         )
 
@@ -240,6 +244,7 @@ def apply_calibration_to_fcs_files(
         warnings=warnings,
         status=status,
         applied_calibrations=tuple(applied_calibrations),
+        coverage=coverage,
     )
 
 
@@ -269,22 +274,51 @@ def _build_calibration_transformer_factory(
     output_channels: list[str],
     calibration_payload: dict[str, Any] | CalibrationPayload,
     warnings: list[str],
+    coverage: list[dict[str, Any]] | None = None,
 ) -> Callable[[str], Callable[[Any], Any]]:
     """Build the per-file transformer for one calibration and its output names."""
+    saved = CalibrationPayload.from_value(value=calibration_payload).saved_payload
     if is_scattering:
-        return build_scattering_dataframe_transformer_factory(
+        factory = build_scattering_dataframe_transformer_factory(
             source_channel=source_channel, output_channel_names=output_channels,
-            calibration_payload=calibration_payload,
+            calibration_payload=calibration_payload, warnings=warnings,
             target_model_parameters=application.scattering_target_model_parameters,
         )
+    else:
+        factory = build_legacy_dataframe_transformer_factory(
+            source_channel=source_channel, output_channel_name=output_channels[0],
+            calibration_payload=FluorescenceCalibration.from_payload(payload=saved), warnings=warnings,
+        )
 
-    if isinstance(calibration_payload, CalibrationPayload):
-        calibration_payload = FluorescenceCalibration.from_payload(payload=calibration_payload.saved_payload)
+    if coverage is None:
+        return factory
+    measured, _ = quality.reference_pairs(payload=saved)
 
-    return build_legacy_dataframe_transformer_factory(
-        source_channel=source_channel, output_channel_name=output_channels[0],
-        calibration_payload=calibration_payload, warnings=warnings,
-    )
+    def checked_factory(uploaded_fcs_path: str):
+        """Bind file identity to the coverage recorded during export."""
+        transform = factory(uploaded_fcs_path)
+        filename = Path(uploaded_fcs_path).name
+
+        def checked_transform(dataframe: Any) -> Any:
+            """Check original detector values before clamping or inversion."""
+            counts = quality.coverage_counts(
+                signals=np.asarray(dataframe[source_channel], dtype=float), measured=measured,
+            )
+            result = transform(dataframe)
+            coverage.append(dict(file=filename, source=source_channel, output=output_channels[0], **counts))
+            if counts["below"] or counts["above"] or counts["nonfinite"]:
+                warnings.append(
+                    f'{filename} ({source_channel} to {output_channels[0]}), {counts["total"]} events. '
+                    f'Below paired standards {counts["below"]}, above {counts["above"]}, '
+                    f'nonfinite {counts["nonfinite"]}. Review the signal range before interpretation.'
+                    if counts["within"] is not None else
+                    f'{filename} ({source_channel}) has {counts["nonfinite"]} nonfinite events.'
+                )
+            return result
+
+        return checked_transform
+
+    return checked_factory
 
 
 def _combine_transformer_factories(
@@ -317,6 +351,7 @@ def build_scattering_dataframe_transformer_factory(
     output_channel_names: list[str],
     calibration_payload: dict[str, Any] | CalibrationPayload,
     target_model_parameters: ScatteringTargetModelParameters,
+    warnings: list[str] | None = None,
 ):
     """
     Build a per-file dataframe transformer factory for scattering calibration.
@@ -333,6 +368,8 @@ def build_scattering_dataframe_transformer_factory(
         Saved calibration data or its normalized representation for this run.
     target_model_parameters : ScatteringTargetModelParameters
         Target Mie model parameters for the scattering conversion.
+    warnings : list of str, optional
+        Collect per-file inversion warnings for the export report.
 
     Returns
     -------
@@ -386,6 +423,11 @@ def build_scattering_dataframe_transformer_factory(
                 },
             )
 
+            if warnings is not None:
+                warnings.extend(
+                    f"{Path(uploaded_fcs_path).name} ({output_channel_names[0]}) {message}"
+                    for message in result.warnings
+                )
             return result.dataframe
 
         return dataframe_transformer

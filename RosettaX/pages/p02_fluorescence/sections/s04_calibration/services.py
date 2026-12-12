@@ -8,6 +8,7 @@ from pathlib import Path
 from RosettaX.utils import casting
 from RosettaX.utils.plottings import _make_info_figure
 from RosettaX.utils.reader import FCSFile
+from RosettaX.workflow.plotting.uncertainty import add_fit_error_bars
 from typing import Any
 
 
@@ -646,6 +647,10 @@ def build_calibration_figure(
         )
     )
 
+    add_fit_error_bars(
+        figure=figure, measured=x_log10, targets=y_log10,
+        slope=slope, intercept=intercept,
+    )
     figure.update_layout(
         xaxis_title="log10(Intensity [a.u.])",
         yaxis_title="log10(Intensity [calibrated units])",

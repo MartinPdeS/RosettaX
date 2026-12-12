@@ -73,6 +73,7 @@ def build_apply_report_payload(
             "source_channel": str(result.source_channel),
             "output_channels": [str(channel) for channel in result.output_channels],
             "file_count": int(result.file_count),
+            "coverage": result.coverage,
             "warnings": [str(warning) for warning in result.warnings],
             "status": str(result.status),
             "includes_embedded_report": str(result.download_filename)
@@ -301,6 +302,7 @@ def _build_scattering_calibration_details(*, calibration: CalibrationPayload) ->
         "output_quantity": calibration.output_quantity,
         "instrument_response": {
             "measured_channel": str(instrument_response.get("measured_channel") or ""),
+            "fit_direction": instrument_response.get("fit_direction", "coupling_from_signal"),
             "slope": _as_float_or_none(instrument_response.get("slope")),
             "intercept": _as_float_or_none(instrument_response.get("intercept")),
             "r_squared": _as_float_or_none(instrument_response.get("r_squared")),

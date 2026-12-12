@@ -205,6 +205,30 @@ Rosetta reports a warning. Other regions can still supply sizes. A fluorescent
 marker isolated at the scatter floor or ceiling can supply an ordering
 boundary. Its clipped scatter value is excluded from calibration.
 
+If one marker is visible and a larger, dimmer fluorescence band failed
+the baseline fit, Rosetta tests whether the apparent baseline is itself a
+marker. Both candidate markers must pass the scatter fit. In each acquisition
+half, at least half the events within one fluorescence standard deviation
+must fall within a factor of 1.25 of the corresponding scatter center.
+That fraction must be at least three times the fraction in the background
+gate. These experimental checks identify candidate markers only. Rosetta
+leaves the bead diameters blank for detector review.
+
+When exactly one peak is missing between or above the markers, Rosetta
+rechecks a candidate rejected solely because a marker window cut through
+its tails. The check uses the full baseline gate and the first and second
+halves of those events in acquisition order. Each must show a distinct mode
+close to the fitted center. The largest displacement between modes must
+stay within 0.35 fitted log standard deviations. This check cannot recover
+a peak clipped by the detector.
+
+A recovered region shows possible sizes in **Fit details**. Its measured
+positions enter the table with blank diameters. With at least three measured
+peaks and stored fit evidence, select **Validate bead assignments** to test
+the positions against the configured solid-sphere model. Review the proposed
+changes before selecting **Apply suggested changes**. Unresolved sizes can
+remain blank even when a peak repeats in both halves.
+
 If the dim marker is unresolved, Rosetta can assign 400, 600, 799, and
 994 nm when the bright anchor is usable and exactly four validated scatter
 peaks lie above it. If only one fluorescent band is found, Rosetta treats its usable scatter
@@ -237,3 +261,12 @@ and green fluorescence recommendations in
 match a column in the uploaded FCS file. If the instrument is unknown, a
 recommendation is unset, or its column is missing, select the channel manually.
 Any valid existing selection for that role is retained.
+
+Peak position ranges
+--------------------
+
+On the Rosetta scatter plot, horizontal bars span the original fitted
+scatter position and three existing bootstrap repeats, in detector units.
+Hover over a bar to read the range. This describes fit repeatability only.
+It does not quantify confidence in the bead diameter assignment. A bar
+requires three finite positive repeats and a nonzero span.

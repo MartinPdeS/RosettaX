@@ -19,12 +19,13 @@
         125,
         "",
         "",
+        "",
         400,
         600,
         799,
         994
       ],
-      "expected_warning": "Partial result: Found"
+      "expected_warning": "Both acquisition halves support"
     }
   },
   "cross_device/apogee_a60_micro_cal003_2022-01-31.fcs": {
@@ -151,6 +152,7 @@
         "",
         "",
         "",
+        "",
         ""
       ],
       "expected_warning": "No sizes assigned",
@@ -179,10 +181,9 @@
         "",
         "",
         "",
-        "",
         ""
       ],
-      "expected_warning": "Diameters are blank"
+      "expected_warning": "A second marker was recovered"
     }
   },
   "cross_device/bd_facscalibur_cal003_2023-02-08.fcs": {
@@ -811,7 +812,7 @@
         994
       ],
       "expected_warning": "The dim fluorescent marker was not resolved",
-      "expected_curve_r_squared": 0.989676
+      "expected_curve_r_squared": 0.988773
     }
   },
   "cross_device/sony_id7000_experiment_2_beads.fcs": {
@@ -846,7 +847,7 @@
         994
       ],
       "expected_warning": "The dim fluorescent marker was not resolved",
-      "expected_curve_r_squared": 0.98898
+      "expected_curve_r_squared": 0.987975
     }
   },
   "fluorescence/Apogee_APC_MESF_01.fcs": {

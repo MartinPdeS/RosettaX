@@ -44,8 +44,10 @@ equivalent diameter through a target Mie relation. That second step only has a
 single-valued inverse on monotonic intervals.
 
 RosettaX therefore checks whether the full target relation is strictly
-monotonic. If it is not, the workflow automatically selects the largest
-monotonic branch and emits a warning. The export still succeeds, but the report
+monotonic. If it is not, the workflow automatically selects the left-most
+monotonic branch and extends it with a monotonic approximation across the
+selected range. It reports this choice and counts events that require linear
+extrapolation beyond the resolved coupling range. The export still succeeds, but the report
 and result payload make it clear that branch selection happened.
 
 

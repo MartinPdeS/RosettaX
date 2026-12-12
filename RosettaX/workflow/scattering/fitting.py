@@ -16,13 +16,10 @@ def fit_linear_instrument_response(
     force_zero_intercept: bool = True,
 ) -> ScatteringInstrumentResponse:
     """
-    Fit the linear instrument response from measured peaks to modeled coupling.
+    Fit signal in a.u. against fixed optical coupling in W by least squares.
 
-    The fitted model is:
-
-        theoretical_coupling = slope * measured_peak + intercept
-
-    If force_zero_intercept is True, the intercept is fixed to zero.
+    Return the inverse coefficients for converting signals to watts. R squared
+    measures residuals in signal space, including for a zero intercept.
     """
     logger.debug(
         "fit_linear_instrument_response called with measured_channel=%r "
@@ -83,72 +80,25 @@ def fit_linear_instrument_response(
         )
         raise ValueError("At least two valid calibration points are required.")
 
-    if force_zero_intercept:
-        nonzero_mask = measured_array != 0.0
-
-        logger.debug(
-            "fit_linear_instrument_response zero intercept nonzero_count=%r total_count=%r",
-            int(np.sum(nonzero_mask)),
-            measured_array.size,
-        )
-
-        measured_array = measured_array[nonzero_mask]
-        coupling_array = coupling_array[nonzero_mask]
-
-    if measured_array.size < 2:
-        logger.error(
-            "fit_linear_instrument_response failed because nonzero calibration point count=%r.",
-            measured_array.size,
-        )
-        raise ValueError("At least two nonzero measured values are required.")
+    if np.ptp(coupling_array) == 0 or np.ptp(measured_array) == 0:
+        raise ValueError("Distinct coupling and signal values are required.")
 
     if force_zero_intercept:
-        denominator = float(
-            np.sum(
-                measured_array * measured_array,
-            )
-        )
-
-        logger.debug(
-            "fit_linear_instrument_response zero intercept denominator=%r",
-            denominator,
-        )
-
-        if denominator == 0.0:
-            logger.error(
-                "fit_linear_instrument_response failed because denominator is zero."
-            )
-            raise ValueError("Cannot fit zero intercept response with zero denominator.")
-
-        slope = float(
-            np.sum(
-                measured_array * coupling_array,
-            )
-            / denominator
-        )
-
-        intercept = 0.0
-
+        gain = float((coupling_array @ measured_array) / (coupling_array @ coupling_array))
+        offset = 0.0
     else:
-        slope, intercept = np.polyfit(
-            measured_array,
-            coupling_array,
-            deg=1,
-        )
+        centered = coupling_array - coupling_array.mean()
+        gain = float((centered @ (measured_array - measured_array.mean())) / (centered @ centered))
+        offset = float(measured_array.mean() - gain * coupling_array.mean())
 
-        slope = float(
-            slope,
-        )
+    if not np.isfinite(gain) or gain <= 0:
+        raise ValueError("Instrument gain must be finite and positive.")
 
-        intercept = float(
-            intercept,
-        )
-
-    predicted_coupling = slope * measured_array + intercept
-
+    slope = 1.0 / gain
+    intercept = -offset / gain if offset else 0.0
     r_squared = compute_r_squared(
-        observed_values=coupling_array,
-        predicted_values=predicted_coupling,
+        observed_values=measured_array,
+        predicted_values=gain * coupling_array + offset,
     )
 
     if not np.isfinite(slope) or not np.isfinite(intercept) or not np.isfinite(r_squared):
@@ -171,6 +121,7 @@ def fit_linear_instrument_response(
         slope=slope,
         intercept=intercept,
         r_squared=r_squared,
+        fit_direction="signal_from_coupling",
         force_zero_intercept=force_zero_intercept,
     )
 

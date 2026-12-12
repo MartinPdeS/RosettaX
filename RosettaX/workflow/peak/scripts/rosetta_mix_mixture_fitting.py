@@ -216,6 +216,7 @@ def find_mixture_scatter_peaks(
             "mean": position, "std": position * cv, "cv": cv,
             "r2": None, "count": effective_count, "validated": not reasons,
             "rejection_reasons": reasons, "bootstrap_drift_sigma": float(drift[index]),
+            "window_truncation_only": regional_edge and len(reasons) == 1,
             "lower_range_truncation_only": truncated_at_lower_edge and not truncated_at_upper_edge
             and not regional_edge and len(reasons) == 1,
             "bootstrap_positions": (10 ** bootstrap_means[index]).tolist(),
@@ -226,6 +227,77 @@ def find_mixture_scatter_peaks(
         "validated_peaks": [peak for peak in all_peaks if peak["validated"]],
         "method": "log_gaussian_mixture", "bic": float(model.bic(sample)),
         "fit_sample_count": int(sample.size),
+    }
+
+
+def _verify_window_peak(
+    *, peak: dict[str, Any], values: np.ndarray, start: float, stop: float,
+    neighbors: list[dict[str, Any]], minimum_events: int,
+) -> dict[str, Any] | None:
+    """Check a cropped log-scatter mode against the full baseline gate.
+
+    Parameters
+    ----------
+    peak : dict
+        Regional mixture component rejected only for artificial truncation.
+    values : ndarray
+        Positive finite scatter signals in a.u., in acquisition order.
+    start, stop : float
+        Exclusive marker bounds in a.u.
+    neighbors : list of dict
+        Already accepted components from all regions.
+    minimum_events : int
+        Required event support in the central band.
+
+    Returns
+    -------
+    dict or None
+        Supporting mode and split measurements, or None for weak, ambiguous,
+        unstable or acquisition-limited evidence. Bandwidths are relative to
+        the regional fitted log width. This is a repeatability check, not a
+        probability of correct bead identity.
+    """
+    width = np.arcsinh(peak["cv"])
+    if not np.isfinite(width) or width <= 0 or values.size < minimum_events:
+        return None
+    offsets = np.log(values / peak["mean"]) / width
+    # Retain tails across the artificial gate, but never extend the data.
+    if offsets.min() > -2.5 or offsets.max() < 2.5:
+        return None
+    positions = []
+    kernel = gaussian_filter1d(np.eye(1, 17, 8)[0], sigma=2)
+    for index, sample in enumerate((offsets, *np.array_split(offsets, 2))):
+        counts, edges = np.histogram(sample, range=(-4.05, 4.05), bins=81)
+        density = gaussian_filter1d(counts.astype(float), sigma=2)
+        variance = np.convolve(counts, kernel**2, mode="same")
+        # Use the same smoothed Poisson noise estimate as the mixture seeds.
+        # Each half has roughly half the counts and lower signal to noise.
+        threshold = (2.5 if index == 0 else 1.5) * np.sqrt(2 * np.maximum(variance, 1))
+        modes, _ = find_peaks(density, prominence=threshold, width=4)
+        centers = (edges[modes] + edges[modes + 1]) / 2
+        nearby = centers[np.abs(centers) <= 1]
+        if nearby.size != 1 or abs(nearby[0]) > 0.5:
+            return None
+        offset = nearby[0]
+        required = minimum_events if index == 0 else minimum_events / 2
+        if np.count_nonzero(np.abs(sample - offset) <= 1) < required:
+            return None
+        position = float(peak["mean"] * np.exp(offset * width))
+        if not start < position < stop:
+            return None
+        positions.append(position)
+
+    position = peak["mean"]
+    if np.ptp(np.log(positions)) > 0.35 * width:
+        return None
+    for neighbor in neighbors:
+        pooled = np.hypot(width, np.arcsinh(neighbor["cv"])) / np.sqrt(2)
+        if abs(np.log(position / neighbor["mean"])) < 1.5 * pooled:
+            return None
+    return {
+        "validated": True, "window_truncation_only": False, "rejection_reasons": [],
+        "full_gate_mode": positions[0],
+        "split_positions": positions[1:],
     }
 
 
@@ -251,13 +323,33 @@ def fit_marker_regions(
         float(np.log10(values.max(where=observed, initial=0))),
     )
     all_peaks = []
+    pending = []
     for start, stop, capacity in ((0.0, lower, 3), (lower, upper, 3), (upper, np.inf, 4)):
         regional_events = values[(values > start / margin_factor) & (values < stop * margin_factor)]
         analysis = fit(
             values=regional_events, peak_count=min(peak_count, capacity),
             center_bounds=(start, stop), observed_log_bounds=observed_log_bounds, **fit_options,
         )
-        all_peaks.extend(peak for peak in analysis["all_peaks"] if start < peak["mean"] < stop)
+        regional = [peak for peak in analysis["all_peaks"] if start < peak["mean"] < stop]
+        all_peaks.extend(regional)
+        # Only a single missing population in a fixed-size region is eligible.
+        # The lower ladder is open-ended at the acquisition floor.
+        cropped = [peak for peak in regional if peak.get("window_truncation_only")]
+        accepted = sum(peak["validated"] for peak in regional)
+        if start > 0 and peak_count >= capacity and accepted == capacity - 1 and len(cropped) == 1:
+            pending.append((cropped[0], start, stop))
+
+    for peak, start, stop in pending:
+        neighbors = [other for other in all_peaks if other["validated"]]
+        if len(neighbors) >= peak_count:
+            break
+        recovered = _verify_window_peak(
+            peak=peak, values=values[observed], start=start, stop=stop,
+            neighbors=neighbors, minimum_events=fit_options["minimum_events_per_peak"],
+        )
+        if recovered is not None:
+            # Retain the fitted centroid and its existing stability measurements.
+            peak.update(recovered)
     all_peaks.sort(key=lambda peak: peak["mean"])
     return {
         "all_peaks": all_peaks,

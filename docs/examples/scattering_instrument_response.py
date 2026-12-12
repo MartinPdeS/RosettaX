@@ -4,14 +4,14 @@ Fit a scattering instrument response
 
 Scattering calibration first models the optical coupling of each calibration
 standard using the selected Mie and detector settings. RosettaX then fits the
-instrument response from measured peak values to those modeled couplings.
+measured signal against fixed modeled coupling and saves the inverse map.
 
 This compact example focuses on that final fitting step. It uses a
 zero-intercept response, the default behaviour in RosettaX:
 
 .. math::
 
-   \mathrm{coupling} = m\,\mathrm{measured\ peak}.
+   \mathrm{measured\ peak} = g\,\mathrm{coupling}, \qquad m = 1/g.
 
 In an actual workflow, do not invent the coupling values. Let RosettaX compute
 them from the selected particle, medium, wavelength, and detector geometry.

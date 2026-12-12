@@ -37,6 +37,7 @@ def compute_model_for_rows(
     detector_configuration_preset: Any = None,
     detector_angular_weighting_json: Any = None,
     logger: logging.Logger,
+    raise_on_error: bool = False,
 ) -> list[dict[str, str]]:
     """
     Compute Mie scattering model values for all rows in the parameter table.
@@ -94,6 +95,9 @@ def compute_model_for_rows(
 
     logger:
         Logger instance for debug and exception messages.
+
+    raise_on_error : bool, optional
+        Propagate input and simulation failures to the caller for display.
 
     Returns
     -------
@@ -157,6 +161,8 @@ def compute_model_for_rows(
             "detector_gamma_angle_degree",
         )
     except Exception:
+        if raise_on_error:
+            raise
         logger.exception(
             "compute_model_for_rows aborted because optical parameters are invalid."
         )
@@ -204,6 +210,7 @@ def compute_model_for_rows(
             detector_gamma_angle_degree=resolved_detector_gamma_angle_degree,
             detector_configuration_preset=detector_configuration_preset,
             detector_angular_weighting_json=detector_angular_weighting_json,
+            raise_on_error=raise_on_error,
             logger=logger,
         )
 
@@ -224,6 +231,7 @@ def compute_model_for_rows(
         detector_gamma_angle_degree=resolved_detector_gamma_angle_degree,
         detector_configuration_preset=detector_configuration_preset,
         detector_angular_weighting_json=detector_angular_weighting_json,
+        raise_on_error=raise_on_error,
         logger=logger,
     )
 
@@ -245,6 +253,7 @@ def _compute_core_shell_model_for_rows(
     detector_configuration_preset: Any,
     detector_angular_weighting_json: Any,
     logger: logging.Logger,
+    raise_on_error: bool = False,
 ) -> list[dict[str, str]]:
     """
     Compute expected coupling values for the core shell sphere Mie model.
@@ -296,6 +305,9 @@ def _compute_core_shell_model_for_rows(
     logger:
         Logger instance for debug and exception messages.
 
+    raise_on_error : bool, optional
+        Propagate input and simulation failures to the caller for display.
+
     Returns
     -------
     list[dict[str, str]]
@@ -314,6 +326,8 @@ def _compute_core_shell_model_for_rows(
             "shell_refractive_index",
         )
     except Exception:
+        if raise_on_error:
+            raise
         logger.exception(
             "compute_model_for_rows aborted because core shell refractive indices are invalid."
         )
@@ -397,6 +411,8 @@ def _compute_core_shell_model_for_rows(
             detector_angular_weights=detector_angular_weights,
         )
     except Exception:
+        if raise_on_error:
+            raise
         logger.exception(
             "compute_model_for_rows failed during core shell coupling computation."
         )
@@ -455,6 +471,7 @@ def _compute_solid_sphere_model_for_rows(
     detector_configuration_preset: Any,
     detector_angular_weighting_json: Any,
     logger: logging.Logger,
+    raise_on_error: bool = False,
 ) -> list[dict[str, str]]:
     """
     Compute expected coupling values for the solid sphere Mie model.
@@ -497,6 +514,9 @@ def _compute_solid_sphere_model_for_rows(
     logger:
         Logger instance for debug and exception messages.
 
+    raise_on_error : bool, optional
+        Propagate input and simulation failures to the caller for display.
+
     Returns
     -------
     list[dict[str, str]]
@@ -511,6 +531,8 @@ def _compute_solid_sphere_model_for_rows(
             "particle_refractive_index",
         )
     except Exception:
+        if raise_on_error:
+            raise
         logger.exception(
             "compute_model_for_rows aborted because particle refractive index is invalid."
         )
@@ -582,6 +604,8 @@ def _compute_solid_sphere_model_for_rows(
             detector_angular_weights=detector_angular_weights,
         )
     except Exception:
+        if raise_on_error:
+            raise
         logger.exception(
             "compute_model_for_rows failed during solid sphere coupling computation."
         )

@@ -46,6 +46,7 @@ from .report_styles import (
     RUNNING_HEADER_HEIGHT,
 )
 from typing import Any
+from .quality import fit_summary
 
 
 def build_apply_report_pdf_bytes(
@@ -91,6 +92,19 @@ class _PdfReportComposer:
             title="Run summary",
             items=_build_apply_overview_items(report_payload=self.report_payload),
         )
+        coverage = self.report_payload.get("result", {}).get("coverage", [])
+        if coverage:
+            report_tables.draw_table(
+                self,
+                title="Event counts relative to paired standards (n/a means unknown range)",
+                headers=["File", "Output", "Total", "Below", "Within", "Above", "Nonfinite"],
+                rows=[
+                    [str(row[key]) if row[key] is not None else "n/a"
+                     for key in ("file", "output", "total", "below", "within", "above", "nonfinite")]
+                    for row in coverage
+                ],
+                column_weights=[0.22, 0.23, 0.11, 0.11, 0.11, 0.11, 0.11],
+            )
         calibration_rows = _build_selected_calibration_rows(
             report_payload=self.report_payload,
         )
@@ -143,6 +157,14 @@ class _PdfReportComposer:
                     title=f"Calibration evidence{calibration_title_suffix}",
                     items=evidence_items,
                 )
+            saved = self.report_payload.get("saved_calibration_payloads", [])
+            if calibration_index < len(saved) and isinstance(saved[calibration_index], dict):
+                self._draw_key_value_table(
+                    title=f"Fitted response at standards{calibration_title_suffix}",
+                    items=fit_summary(payload=saved[calibration_index]),
+                )
+                if chart_spec and chart_spec.get("line_x_values"):
+                    chart_spec["fit_payload"] = saved[calibration_index]
             if chart_spec is not None:
                 if len(calibration_entries) > 1:
                     chart_spec = dict(chart_spec)

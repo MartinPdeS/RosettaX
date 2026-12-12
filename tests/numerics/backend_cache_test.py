@@ -10,6 +10,8 @@ if __name__ == "__main__":
 import numpy as np
 from RosettaX.pages.p03_scattering.backend import BackEnd
 from unittest.mock import patch
+from types import SimpleNamespace
+from RosettaX.workflow.scattering import backend
 
 
 class Test_ScatteringBackendCache:
@@ -54,3 +56,12 @@ class Test_ScatteringBackendCache:
         assert mocked_compute.call_count == 1
         assert first_result.expected_coupling_values.tolist() == [1.0, 2.0]
         assert second_result.expected_coupling_values.tolist() == [1.0, 2.0]
+
+
+def test_gaussian_source_class_matches_numerical_aperture_api(monkeypatch):
+    """Select the NA-based Gaussian source across the PyMieSim class rename."""
+    sources = SimpleNamespace(GaussianSet=object())
+    monkeypatch.setattr(backend.PyMieSim, "source_set", sources, raising=False)
+    assert BackEnd._gaussian_source_class() is sources.GaussianSet
+    sources.GaussianPlaneWaveSet = object()
+    assert BackEnd._gaussian_source_class() is sources.GaussianPlaneWaveSet

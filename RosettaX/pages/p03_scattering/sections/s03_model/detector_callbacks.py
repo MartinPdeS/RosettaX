@@ -34,17 +34,14 @@ def register_detector_configuration_callbacks(section: Model) -> None:
     @dash.callback(
         dash.Output(section.ids.detector_configuration_preset_detail, "children"),
         dash.Input(section.ids.detector_configuration_preset, "value"),
-        dash.Input(section.ids.wavelength_nm, "value"),
     )
-    def describe_detector_preset(preset_name: Any, wavelength_nm: Any) -> str:
-        """Show the preset wavelength and identify archived presets loaded from profiles."""
+    def describe_detector_preset(preset_name: Any) -> str:
+        """Identify archived presets loaded from profiles."""
         if not preset_name or preset_name == section.model_configuration.custom_detector_preset_name:
             return ""
-        wavelength_value = casting.as_optional_float(wavelength_nm)
-        wavelength = f"Wavelength {wavelength_value:g} nm" if wavelength_value is not None else ""
         if load_detector_configuration_preset(preset_name).get("archived"):
-            return " · ".join(filter(None, (f"Archived preset: {preset_name}", wavelength)))
-        return wavelength
+            return f"Archived preset: {preset_name}"
+        return ""
 
     detected_system_id = section.page.ids.State.system_detection
 
@@ -312,7 +309,7 @@ def register_detector_configuration_callbacks(section: Model) -> None:
             detected_wavelength_nm
             if detected_wavelength_nm is not None
             else current_wavelength_nm,
-            "Detector preset applied." if requested else "",
+            "",
         )
 
     @dash.callback(

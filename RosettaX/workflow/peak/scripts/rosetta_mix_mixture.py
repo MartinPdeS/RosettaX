@@ -150,6 +150,11 @@ class MixtureRosettaScatterPeakProcess(RosettaMixSizeAssignmentProcess):
             marker=lower, scatter_positions=scatter_positions, payload=result.peak_lines_payload,
         )
         unresolved = []
+        recovery_summary = ""
+        diagnostics = result.peak_lines_payload.get("rosetta_debug_diagnostics", {})
+        recovered = {
+            peak["position"] for peak in diagnostics.get("scatter_peaks", []) if peak.get("split_positions")
+        }
         for label, positions, diameters in regions:
             if len(positions) != len(diameters):
                 expected = ", ".join(str(size) for size in diameters)
@@ -159,11 +164,35 @@ class MixtureRosettaScatterPeakProcess(RosettaMixSizeAssignmentProcess):
                 )
                 unsized_reasons.update(dict.fromkeys(positions, unresolved[-1]))
                 continue
+            if recovered.intersection(positions):
+                # A reproducible mode does not establish its bead identity.
+                # Preserve all previously blank cells until detector review.
+                candidates = ", ".join(str(size) for size in diameters)
+                recovered_positions = ", ".join(f"{value:.5g}" for value in positions if value in recovered)
+                unresolved.append(
+                    f"Both acquisition halves support a peak at {recovered_positions} a.u. across the fit window. "
+                    f"Possible sizes {label} in order are {candidates} nm. Select Validate bead assignments to check them."
+                )
+                recovery_summary = unresolved[-1]
+                for position, diameter in zip(positions, diameters, strict=True):
+                    unsized_reasons[position] = f"Possible {diameter} nm bead. The recovered region needs detector review."
+                continue
             assignments.update(
                 (position, float(diameter)) for position, diameter in zip(positions, diameters)
             )
 
         unresolved.extend(dict.fromkeys(reason for x, reason in unsized_reasons.items() if x < lower))
+        markers = result.peak_lines_payload.get("marker_scatter_diagnostics", [])
+        if any(marker.get("recovered_from_baseline") for marker in markers):
+            recovery_summary = (
+                "A second marker was recovered from the presumed fluorescence baseline. "
+                "Both marker bands show distinct scatter populations in both acquisition halves. "
+                "Select Validate bead assignments before using the proposed sizes."
+            )
+            unresolved.append(recovery_summary)
+            for position, diameter in assignments.items():
+                unsized_reasons[position] = f"Possible {diameter:g} nm bead. The recovered marker needs detector review."
+            assignments.clear()
         if any(x == lower or x == upper for x in scatter_positions):
             unresolved.append("A scatter peak coincides with a marker anchor and was left unsized.")
             unsized_reasons.update(dict.fromkeys({lower, upper}.intersection(scatter_positions), unresolved[-1]))
@@ -198,7 +227,8 @@ class MixtureRosettaScatterPeakProcess(RosettaMixSizeAssignmentProcess):
             state=state,
             detail="No sizes assigned:" if unresolved and state is RosettaAssignmentState.UNRESOLVED else "",
             summary=(
-                "Scatter peaks found/expected: " + ", ".join(
+                recovery_summary
+                or "Scatter peaks found/expected: " + ", ".join(
                     f"{len(positions)}/{len(diameters)} {label}" for label, positions, diameters in regions
                 ) + "."
                 if unresolved else ""
@@ -505,11 +535,13 @@ class MixtureRosettaScatterPeakProcess(RosettaMixSizeAssignmentProcess):
         """Retain evidence for detector checks after size assignment."""
         payload = result.peak_lines_payload
         rows = assignment.rows
-        if rows and assignment.needs_confirmation and payload.get("scatter_bootstrap_positions"):
+        # Include unsized rows so the model can test missing populations and
+        # compare the complete measured table with its original snapshot.
+        if rows and (assignment.needs_confirmation or len(rows) >= 3) and payload.get("scatter_bootstrap_positions"):
             payload = dict(
                 payload,
                 rosetta_assignment_evidence={
-                    "rows": [row for row in rows if row.get("particle_diameter_nm")],
+                    "rows": [dict(row) for row in rows],
                     "scatter": payload["scatter_bootstrap_positions"],
                     "markers": payload.get("marker_scatter_diagnostics", []),
                 },

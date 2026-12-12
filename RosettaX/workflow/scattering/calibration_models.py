@@ -185,6 +185,7 @@ class ScatteringInstrumentResponse:
     input_quantity: str = "measured_peak_intensity"
     output_quantity: str = "optical_coupling"
     model_name: str = "linear"
+    fit_direction: str = "coupling_from_signal"
 
     def measured_to_coupling(
         self,
@@ -265,6 +266,7 @@ class ScatteringInstrumentResponse:
                     np.nan,
                 )
             ),
+            fit_direction=str(payload.get("fit_direction", "coupling_from_signal")),
             force_zero_intercept=bool(
                 payload.get(
                     "force_zero_intercept",
@@ -508,6 +510,7 @@ class ScatteringCalibration:
                 input_quantity=instrument_response.input_quantity,
                 output_quantity=instrument_response.output_quantity,
                 model_name=instrument_response.model_name,
+                fit_direction=instrument_response.fit_direction,
             )
 
         metadata = dict(

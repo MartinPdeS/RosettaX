@@ -162,6 +162,18 @@ def apply_scattering_calibration_to_dataframe(
     warnings = list(
         relation_resolution.warnings,
     )
+    relation = relation_resolution.target_mie_relation
+    grid = np.asarray(relation.theoretical_coupling, dtype=float)
+    grid = grid[np.isfinite(grid) & np.isfinite(relation.diameter_nm)]
+    if grid.size >= 2:
+        extrapolated = np.isfinite(estimated_coupling) & (
+            (estimated_coupling < grid.min()) | (estimated_coupling > grid.max())
+        )
+        if extrapolated.any():
+            warnings.append(
+                f"{int(extrapolated.sum())} of {estimated_coupling.size} events required linear "
+                "extrapolation outside the resolved Mie coupling range. Review the target model."
+            )
     reference_peak_roundtrip_warning = _build_reference_peak_roundtrip_warning(
         scattering_calibration=scattering_calibration,
         target_mie_relation=relation_resolution.target_mie_relation,

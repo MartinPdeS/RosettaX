@@ -8,6 +8,7 @@ from RosettaX.ui import WorkflowStep
 from RosettaX.utils import RuntimeConfig, plottings, styling, ui_forms
 from RosettaX.workflow.parameters.table import resolve_mie_model
 from RosettaX.workflow.plotting import PlotOptions
+from RosettaX.workflow.plotting.uncertainty import adjust_fit_bars_for_axis
 from RosettaX.workflow.scattering.rosetta_assignment import (
     VALIDATION_MODEL_FIELDS,
     rosetta_confirmed_rows,
@@ -299,7 +300,7 @@ class Calibration:
             tooltip_text=(
                 "This graph shows the fitted relation between measured "
                 "standard peak intensity and modeled coupling in watts. "
-                "The fitted slope is the instrument gain."
+                "The fit treats coupling as fixed. Horizontal bars and shading show pointwise 95% confidence limits for the mean signal."
             ),
             graph_id=self.ids.graph_calibration,
             plot_options_id=self.ids.instrument_response_plot_options,
@@ -365,15 +366,15 @@ class Calibration:
         return dash.html.Div(
             [
                 self._build_fit_metric(
-                    "Gain",
+                    "Gain [a.u./W]",
                     self.ids.slope_out,
                 ),
                 self._build_fit_metric(
-                    "Offset",
+                    "Offset [a.u.]",
                     self.ids.intercept_out,
                 ),
                 self._build_fit_metric(
-                    "R²",
+                    "Signal R²",
                     self.ids.r_squared_out,
                 ),
             ],
@@ -429,6 +430,7 @@ class Calibration:
             runtime_config,
         )
 
+        label_position = str(visualization_settings["annotation_text_position"])
         return plottings.apply_calibration_chart_style(
             figure,
             marker_size=float(visualization_settings["default_marker_size"]),
@@ -440,9 +442,7 @@ class Calibration:
             legend_vertical_anchor=str(
                 visualization_settings["legend_vertical_anchor"]
             ),
-            annotation_text_position=str(
-                visualization_settings["annotation_text_position"]
-            ),
+            annotation_text_position=label_position,
             margin={
                 "l": 70,
                 "r": 24,
@@ -493,6 +493,7 @@ class Calibration:
             )
         )
 
+        adjust_fit_bars_for_axis(figure=figure)
         return figure
 
     def _apply_plot_options_axis_scales(
@@ -509,6 +510,7 @@ class Calibration:
         figure.update_yaxes(
             type=("log" if PlotOptions.y_log_value in selected_options else "linear")
         )
+        adjust_fit_bars_for_axis(figure=figure)
         return figure
 
     def _resolve_calibration_detector_column(

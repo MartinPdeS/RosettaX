@@ -239,6 +239,7 @@ class MarkerScatterDiagnostic(TypedDict, total=False):
     gated_event_count: int
     validated: bool
     recovered_from_clipped_fluorescence: bool
+    recovered_from_baseline: bool
     scatter_boundary: float
     gate_overlap: float
     above_baseline_fraction: float

@@ -7,6 +7,7 @@ from RosettaX.utils import casting, plottings
 from RosettaX.workflow import scattering
 from RosettaX.workflow.parameters.refractive_index import resolve_refractive_index_value
 from RosettaX.workflow.scattering.backend import BackEnd
+from RosettaX.workflow.plotting.uncertainty import add_signal_intervals
 from typing import Any
 
 logger = logging.getLogger(__name__)
@@ -108,6 +109,7 @@ def build_instrument_response_figure(
     particle_diameters_nm: np.ndarray,
     slope: float,
     intercept: float,
+    force_zero_intercept: bool = False,
 ) -> go.Figure:
     """
     Build the measured signal to modeled coupling-in-watts instrument response figure.
@@ -148,19 +150,13 @@ def build_instrument_response_figure(
         )
     )
 
-    x_min = 0.0
-    x_max = float(np.max(measured_peak_positions))
-
-    if x_max == x_min:
-        fit_x_values = np.asarray([x_min, x_min * 1.01], dtype=float)
-    else:
-        fit_x_values = np.linspace(x_min, x_max, 200)
-
-    fit_y_values = slope * fit_x_values + intercept
+    if not np.isfinite(slope) or slope <= 0:
+        return figure
+    fit_y_values = np.geomspace(expected_coupling_values.min(), expected_coupling_values.max(), 200)
+    fit_x_values = (fit_y_values - intercept) / slope
     fit_mask = (
         np.isfinite(fit_x_values)
         & np.isfinite(fit_y_values)
-        & (fit_x_values >= 0.0)
         & (fit_y_values > 0.0)
     )
 
@@ -174,6 +170,10 @@ def build_instrument_response_figure(
             )
         )
 
+    add_signal_intervals(
+        figure=figure, signals=measured_peak_positions, coupling=expected_coupling_values,
+        slope=slope, intercept=intercept, constrained=force_zero_intercept,
+    )
     figure.update_layout(
         xaxis_title="Measured peak position [a.u.]",
         yaxis_title="Coupling [W]",
@@ -682,6 +682,7 @@ def run_solid_sphere_calibration(
         particle_diameters_nm=build_result.standard_diameters_nm,
         slope=build_result.instrument_response.slope,
         intercept=build_result.instrument_response.intercept,
+        force_zero_intercept=bool(force_zero_intercept),
     )
     right_figure = build_calibration_standard_mie_relation_figure(
         particle_diameters_nm=particle_diameters_nm,
@@ -697,8 +698,8 @@ def run_solid_sphere_calibration(
         model_figure_store=right_figure.to_dict(),
         calibration_store=build_result.calibration.to_dict(),
         bead_table_data=build_result.updated_table_rows,
-        slope_out=f"{build_result.instrument_response.slope:.6g}",
-        intercept_out=f"{build_result.instrument_response.intercept:.6g}",
+        slope_out=f"{1 / build_result.instrument_response.slope:.6g}",
+        intercept_out=f"{-build_result.instrument_response.intercept / build_result.instrument_response.slope or 0.0:.6g}",
         r_squared_out=f"{build_result.instrument_response.r_squared:.6g}",
         apply_status="Instrument response fitted successfully.",
     )
@@ -797,6 +798,7 @@ def run_core_shell_calibration(
         particle_diameters_nm=build_result.standard_diameters_nm,
         slope=build_result.instrument_response.slope,
         intercept=build_result.instrument_response.intercept,
+        force_zero_intercept=bool(force_zero_intercept),
     )
     right_figure = build_calibration_standard_mie_relation_figure(
         particle_diameters_nm=outer_diameters_nm,
@@ -812,8 +814,8 @@ def run_core_shell_calibration(
         model_figure_store=right_figure.to_dict(),
         calibration_store=build_result.calibration.to_dict(),
         bead_table_data=build_result.updated_table_rows,
-        slope_out=f"{build_result.instrument_response.slope:.6g}",
-        intercept_out=f"{build_result.instrument_response.intercept:.6g}",
+        slope_out=f"{1 / build_result.instrument_response.slope:.6g}",
+        intercept_out=f"{-build_result.instrument_response.intercept / build_result.instrument_response.slope or 0.0:.6g}",
         r_squared_out=f"{build_result.instrument_response.r_squared:.6g}",
         apply_status="Core shell instrument response fitted successfully.",
     )

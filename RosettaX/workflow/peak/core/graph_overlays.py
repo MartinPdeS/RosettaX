@@ -1,7 +1,5 @@
 """Peak graph overlays."""
 
-from __future__ import annotations
-
 import logging
 import numpy as np
 import plotly.graph_objs as go
@@ -24,7 +22,7 @@ logger = logging.getLogger(__name__)
 
 
 def add_1d_advanced_overlays(
-    builder: PeakWorkflowGraphBuilder,
+    builder: "PeakWorkflowGraphBuilder",
     *,
     figure: go.Figure,
 ) -> go.Figure:
@@ -105,7 +103,7 @@ def add_1d_advanced_overlays(
 
 
 def add_2d_overlays(
-    builder: PeakWorkflowGraphBuilder,
+    builder: "PeakWorkflowGraphBuilder",
     *,
     figure: go.Figure,
 ) -> go.Figure:
@@ -131,7 +129,7 @@ def add_2d_overlays(
 
 
 def add_x_axis_gate_overlay(
-    builder: PeakWorkflowGraphBuilder,
+    builder: "PeakWorkflowGraphBuilder",
     *,
     figure: go.Figure,
 ) -> go.Figure:
@@ -181,7 +179,7 @@ def add_x_axis_gate_overlay(
 
 
 def add_y_axis_gate_overlay(
-    builder: PeakWorkflowGraphBuilder,
+    builder: "PeakWorkflowGraphBuilder",
     *,
     figure: go.Figure,
 ) -> go.Figure:
@@ -232,8 +230,55 @@ def add_y_axis_gate_overlay(
     return figure
 
 
+def _add_peak_ranges(*, figure: go.Figure, points: list[dict], payload: dict) -> None:
+    """Show the span of original and repeated scatter centers in detector units.
+
+    Use only visible markers and bead peaks. Three bootstrap fits describe
+    repeatability and cannot establish a confidence interval.
+    """
+    repeats = {
+        ("non_fluorescent", entry["position"]): entry.get("replicates")
+        for entry in payload.get("scatter_bootstrap_positions", []) if "position" in entry
+    }
+    for marker in payload.get("marker_scatter_diagnostics", []):
+        selected = marker.get("selected_peak") or {}
+        if marker.get("validated") and "scatter_boundary" not in marker:
+            repeats["marker", selected.get("mean")] = selected.get("bootstrap_positions")
+
+    ranges = []
+    for point in points:
+        center = point["x"]
+        samples = repeats.get((point.get("kind"), center))
+        if not isinstance(samples, (list, tuple)) or len(samples) != 3:
+            continue
+        try:
+            values = np.asarray([center, *samples], dtype=float)
+        except (ValueError, TypeError):
+            continue
+        if not np.isfinite(values).all() or values.min() <= 0 or np.ptp(values) == 0:
+            continue
+        ranges.append((center, point["y"], float(values.min()), float(values.max())))
+    if not ranges:
+        return
+    figure.add_trace(go.Scatter(
+        name="Peak fit range", mode="markers",
+        x=[row[0] for row in ranges], y=[row[1] for row in ranges],
+        marker=dict(color="#263955", symbol="line-ns", line=dict(width=1.5, color="#263955")),
+        error_x=dict(
+            type="data", symmetric=False, color="#263955", thickness=2, width=6,
+            array=[high - center for center, _, _, high in ranges],
+            arrayminus=[center - low for center, _, low, _ in ranges],
+        ),
+        customdata=[[low, high] for _, _, low, high in ranges],
+        hovertemplate=(
+            "Scatter %{x:.6g} a.u.<br>Original + 3 bootstrap fits"
+            "<br>Range [%{customdata[0]:.6g}, %{customdata[1]:.6g}] a.u.<extra></extra>"
+        ),
+    ))
+
+
 def add_selected_peak_markers(
-    builder: PeakWorkflowGraphBuilder,
+    builder: "PeakWorkflowGraphBuilder",
     *,
     figure: go.Figure,
 ) -> go.Figure:
@@ -347,6 +392,7 @@ def add_selected_peak_markers(
         return figure
 
     if is_rosetta_script and any(point.get("kind") in ROSETTA_PEAK_MARKER_STYLES for point in points):
+        _add_peak_ranges(figure=figure, points=points, payload=payload)
         for kind, name in (
             ("non_fluorescent", "Non-fluorescent peak"),
             ("marker", "Fluorescent marker"),
@@ -401,7 +447,7 @@ def add_selected_peak_markers(
 
 
 def add_2d_advanced_overlays(
-    builder: PeakWorkflowGraphBuilder,
+    builder: "PeakWorkflowGraphBuilder",
     *,
     figure: go.Figure,
 ) -> go.Figure:
@@ -481,7 +527,7 @@ def add_2d_advanced_overlays(
 
 
 def add_out_of_x_interval_gate_shading(
-    builder: PeakWorkflowGraphBuilder,
+    builder: "PeakWorkflowGraphBuilder",
     *,
     figure: go.Figure,
     lower_gate: float | None,
@@ -567,7 +613,7 @@ def add_out_of_x_interval_gate_shading(
 
 
 def add_out_of_y_interval_gate_shading(
-    builder: PeakWorkflowGraphBuilder,
+    builder: "PeakWorkflowGraphBuilder",
     *,
     figure: go.Figure,
     lower_gate: float | None,
@@ -623,7 +669,7 @@ def add_out_of_y_interval_gate_shading(
 
 
 def add_vertical_shape_line(
-    builder: PeakWorkflowGraphBuilder,
+    builder: "PeakWorkflowGraphBuilder",
     *,
     figure: go.Figure,
     x: float,
@@ -669,7 +715,7 @@ def add_vertical_shape_line(
 
 
 def add_horizontal_shape_line(
-    builder: PeakWorkflowGraphBuilder,
+    builder: "PeakWorkflowGraphBuilder",
     *,
     figure: go.Figure,
     y: float,
@@ -715,7 +761,7 @@ def add_horizontal_shape_line(
 
 
 def get_visible_axis_range(
-    builder: PeakWorkflowGraphBuilder,
+    builder: "PeakWorkflowGraphBuilder",
     *,
     figure: go.Figure,
     axis_name: str,

@@ -379,7 +379,7 @@ def run_all_checks(*, markdown: Path | None = None) -> int:
         table = [headers, ["---"] * len(headers), *rows]
         lines = ["# Cross-device FCS validation", "",
                  "Scatter and fluorescence are the FCS channels used for bead sizing. "
-                 "R² is the scattering calibration-curve fit for the assigned bead sizes.", ""]
+                 "R² measures the fit of detector signal against modeled coupling for the assigned bead sizes.", ""]
         # GitHub Markdown supports nonbreaking entities in cells. Keep detector
         # names and dates together at punctuation as well as at spaces.
         no_wrap = str.maketrans({" ": "&nbsp;", "-": "-&#8288;", "/": "/&#8288;"})

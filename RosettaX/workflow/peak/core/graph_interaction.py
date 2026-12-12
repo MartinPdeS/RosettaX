@@ -214,7 +214,7 @@ def add_peak_workflow_post_layout_overlays(
         except (TypeError, ValueError):
             pass
         for trace in figure.data:
-            trace.showlegend = trace.name in ("Fluorescent marker", "Non-fluorescent peak", "Excluded by saturation guard")
+            trace.showlegend = trace.name in ("Fluorescent marker", "Non-fluorescent peak", "Excluded by saturation guard", "Peak fit range")
         if baseline_gate is not None and (figure.layout.yaxis.type != "log" or baseline_gate > 0):
             add_rosetta_baseline_shape(figure=figure, baseline_gate=baseline_gate)
 

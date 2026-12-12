@@ -7,6 +7,7 @@ if __name__ == "__main__":
 
 import numpy as np
 import pytest
+from scipy.special import ndtri
 from dataclasses import replace
 from RosettaX.workflow.peak.scripts import rosetta_mix
 from RosettaX.workflow.peak.scripts.base import PeakProcessResult
@@ -15,6 +16,8 @@ from RosettaX.workflow.peak.scripts.rosetta_mix_mixture import (
 )
 from RosettaX.workflow.peak.scripts.rosetta_mix_mixture_fitting import (
     centers_in_observed_valleys,
+    _verify_window_peak,
+    fit_marker_regions,
     find_mixture_scatter_peaks,
 )
 from RosettaX.workflow.peak.scripts.rosetta_mix_models import RosettaEventData
@@ -598,3 +601,113 @@ def test_reversed_marker_candidates_preserve_measured_peaks(
     assert all(row["particle_diameter_nm"] == "" for row in rows)
     assert "1e+04 a.u. scatter" in status and "1000 a.u." in status
     assert "Compute coupling" in status
+
+
+def _ordered_population(*, center: float, count: int = 1000) -> np.ndarray:
+    """Generate exact quantiles from a lognormal population in detector units."""
+    quantiles = (np.arange(count) + 0.5) / count
+    return center * np.exp(0.2 * ndtri(quantiles))
+
+
+@pytest.mark.parametrize("scale", [0.01, 1.0, 1000.0])
+def test_window_recovery_is_scale_invariant(scale):
+    """Recover a measured mode cropped by the lower marker in the middle region."""
+    half = np.concatenate([_ordered_population(center=value) for value in (110, 400, 1500)])
+    result = fit_marker_regions(
+        values=scale * np.tile(half, 2), lower=100 * scale, upper=4000 * scale, peak_count=10,
+        fit=find_mixture_scatter_peaks,
+        fit_options=dict(minimum_events_per_peak=35, minimum_peak_fraction=0.03,
+                         fit_r2_threshold=0.8, fit_cv_threshold=1.0, saturation_intensity=np.inf),
+    )
+    recovered = [peak for peak in result["validated_peaks"] if "split_positions" in peak]
+    assert len(recovered) == 1
+    assert recovered[0]["mean"] == pytest.approx(110 * scale, rel=0.05)
+    np.testing.assert_allclose(recovered[0]["split_positions"], 110 * scale, rtol=0.03)
+
+
+@pytest.mark.parametrize("problem", ["drift", "clipped", "neighbor", "absent", "flat"])
+def test_window_recovery_rejects_unsupported_modes(problem):
+    """Reject drift, true detector clipping, overlapping peaks and background."""
+    half = _ordered_population(center=120)
+    values = np.tile(half, 2)
+    neighbors = []
+    if problem == "drift":
+        values = np.r_[half * 0.94, half * 1.06]
+    elif problem == "clipped":
+        values = values[values > 90]
+    elif problem == "neighbor":
+        neighbors = [{"mean": 140, "cv": 0.2}]
+    elif problem == "absent":
+        values = np.r_[half, half * 3]
+    else:
+        values = np.tile(np.geomspace(30, 480, 2000), 2)
+    assert _verify_window_peak(
+        peak={"mean": 120, "cv": np.sinh(0.2)}, values=values, start=100, stop=4000,
+        neighbors=neighbors, minimum_events=35,
+    ) is None
+
+
+def test_recovered_region_does_not_authorize_calibration(complete_mixture_detection):
+    """Expose the possible order and keep the affected region out of the fit."""
+    result = complete_mixture_detection
+    first_middle = result.table_prefill_rows[3]["measured_peak_position"]
+    result.peak_lines_payload["rosetta_debug_diagnostics"] = {
+        "scatter_peaks": [{"position": first_middle, "split_positions": [first_middle, first_middle]}],
+    }
+    process = MixtureRosettaScatterPeakProcess()
+    rows, warning = process.assign_particle_sizes(result=result)
+    assert [row["particle_diameter_nm"] for row in rows] == ["", 100, 125, "", "", "", 400, 600, 799, 994]
+    assert "147, 203, 296 nm" in warning
+    assert "Validate bead assignments" in warning
+
+
+def test_detector_review_keeps_the_complete_measured_table(complete_mixture_detection):
+    """Match the original table even when some measured rows lack a size."""
+    process = MixtureRosettaScatterPeakProcess()
+    result = complete_mixture_detection
+    result.peak_lines_payload["scatter_bootstrap_positions"] = [
+        {"position": position, "replicates": [position] * 3} for position in result.peak_positions
+    ]
+    assignment = process._assign_particle_sizes(result=result)
+    updated, _ = process._finalize_size_assignment(result=result, assignment=assignment)
+    evidence = updated.peak_lines_payload["rosetta_assignment_evidence"]
+    assert evidence["rows"] == assignment.rows
+    assert evidence["rows"][0]["particle_diameter_nm"] == ""
+    assignment.rows[0]["particle_diameter_nm"] = 70
+    assert evidence["rows"][0]["particle_diameter_nm"] == ""
+
+
+@pytest.mark.parametrize("condition", ["distinct", "common", "drifting", "reversed"])
+def test_scatter_support_for_dim_marker(condition):
+    """Distinguish a dim marker from a shared background or a transient signal."""
+    common = _ordered_population(center=200 if condition == "common" else 20, count=6000)
+    dim_signal = _ordered_population(center=200)
+    bright_signal = _ordered_population(center=100 if condition == "reversed" else 2000)
+    fluorescence = np.repeat([10.0, 100.0, 1000.0], [6000, 1000, 1000])
+    events = RosettaEventData(
+        fluorescence_values=np.tile(fluorescence, 2),
+        scattering_values=np.r_[common, dim_signal, bright_signal, common,
+                                dim_signal * (4 if condition == "drifting" else 1), bright_signal],
+        removed_saturated_event_count=0,
+    )
+    background = {"mean": 10, "count": 12000, "validated": False}
+    dim = {"mean": 100, "std": 10, "count": 2000, "validated": True}
+    bright = {"mean": 1000, "std": 100, "count": 2000, "validated": True}
+    original = rosetta_mix.RosettaFluorescenceAnalysis(
+        analysis={"all_peaks": [background, dim, bright]}, baseline_peak=dim,
+        marker_peaks=[bright], baseline_lower_gate=0, baseline_upper_gate=130, saturation_intensity=2000,
+    )
+    recovered = rosetta_mix._recover_dim_marker(
+        events=events, fluorescence=original, fit_function=find_mixture_scatter_peaks,
+        settings=rosetta_mix.RosettaRunSettings.from_raw_values(
+            peak_count=10, max_events_for_analysis=20000, process_settings={},
+        ),
+    )
+    assert original.baseline_peak is dim
+    if condition == "distinct":
+        alternative, markers = recovered
+        assert alternative.baseline_peak["mean"] == 10
+        assert markers.diagnostics[0]["recovered_from_baseline"]
+        np.testing.assert_allclose(markers.guide_positions, [200, 2000], rtol=0.02)
+    else:
+        assert recovered is None

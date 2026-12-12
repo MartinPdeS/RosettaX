@@ -934,3 +934,30 @@ class Test_SidebarNavigation:
         logo_section = sidebar._build_logo_section()
 
         assert "/" in _collect_component_hrefs(logo_section)
+
+
+def test_compute_coupling_reports_backend_failure(monkeypatch):
+    """Keep setup open and explain a failed computation without replacing bead rows."""
+    section = ReferenceTable(page=SimpleNamespace(ids=ScatteringIds()), section_number=3)
+    callbacks = []
+    monkeypatch.setattr(dash, "callback", lambda *args, **kwargs: callbacks.append)
+    section._register_compute_model_callback()
+    monkeypatch.setattr(dash, "ctx", SimpleNamespace(triggered_id=section.ids.compute_model_btn))
+
+    def fail_simulation(**kwargs):
+        """Simulate an incompatible source constructor."""
+        raise TypeError("build_sequential(): incompatible function arguments")
+
+    monkeypatch.setattr(
+        "RosettaX.workflow.scattering.backend.BackEnd.compute_modeled_coupling_from_diameters",
+        fail_simulation,
+    )
+    rows = [dict(measured_peak_position=5869.6, particle_diameter_nm=125,
+                 particle_refractive_index="Polystyrene(1.59796)", medium_refractive_index="Water(1.33698)")]
+    output = callbacks[0](
+        1, 0, 0, None, "Solid Sphere", rows, 1.33698, 1.59796, None, None, 405,
+        1.3, 0.0, 0.117, 1000, 28.8, 0.0, "Apogee A50-Micro Standard LALS", None, {},
+    )
+    assert output[0] is dash.no_update
+    assert "PyMieSim" in output[-2]
+    assert output[-1] == "setup"

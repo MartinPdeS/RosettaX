@@ -173,6 +173,8 @@ def build_rosetta_debug_diagnostics(
             "cv": peak.get("cv"),
             "validated": bool(peak.get("validated", False)),
             "rejection_reasons": list(peak.get("rejection_reasons") or []),
+            **({"full_gate_mode": peak["full_gate_mode"], "split_positions": peak["split_positions"]}
+               if "split_positions" in peak else {}),
         }
         for index, peak in enumerate(scatter_peaks, start=1)
         if isinstance(peak, dict)

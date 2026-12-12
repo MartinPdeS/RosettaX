@@ -396,6 +396,7 @@ class ScatteringCalibrationStandardTable:
         detector_configuration_preset: Any = None,
         detector_angular_weighting_json: Any = None,
         logger: logging.Logger,
+        raise_on_error: bool = False,
     ) -> list[dict[str, str]]:
         """
         Compute modeled coupling values for the scattering calibration standard rows.
@@ -427,6 +428,7 @@ class ScatteringCalibrationStandardTable:
             detector_configuration_preset=detector_configuration_preset,
             detector_angular_weighting_json=detector_angular_weighting_json,
             logger=logger,
+            raise_on_error=raise_on_error,
         )
 
 

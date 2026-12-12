@@ -298,6 +298,12 @@ class FluorescenceGuidedScatterPeakProcess(BasePeakProcess):
         )
         scatter_fit_function = getattr(self, "scatter_fit_function", None)
         regional_fit = getattr(self, "fit_marker_bounded_scatter", None)
+        if regional_fit is not None and len(markers.diagnostics) == 1 and markers.diagnostics[0].get("validated"):
+            recovered = _recover_dim_marker(
+                events=events, fluorescence=fluorescence, settings=settings, fit_function=scatter_fit_function,
+            )
+            if recovered is not None:
+                fluorescence, markers = recovered
         if regional_fit is not None:
             scatter_fit_function = partial(
                 regional_fit,
@@ -753,6 +759,85 @@ def analyze_rosetta_fluorescence(
         baseline_upper_gate=baseline_upper_gate,
         saturation_intensity=fluorescence_saturation_intensity,
     )
+
+
+def _recover_dim_marker(
+    *, events: RosettaEventData, fluorescence: RosettaFluorescenceAnalysis,
+    settings: RosettaRunSettings, fit_function: Callable[..., dict[str, Any]],
+) -> tuple[RosettaFluorescenceAnalysis, RosettaMarkerScatter] | None:
+    """Check whether the presumed baseline is a dim marker using paired scatter.
+
+    Parameters
+    ----------
+    events : RosettaEventData
+        Aligned scatter and fluorescence signals in detector units.
+    fluorescence : RosettaFluorescenceAnalysis
+        Original single-marker fit.
+    settings : RosettaRunSettings
+        Existing marker acceptance thresholds.
+    fit_function : callable
+        Scatter fitter used by the mixture workflow.
+
+    Returns
+    -------
+    tuple or None
+        Alternative gates and two validated marker fits when both halves
+        show distinct scatter enrichment. Otherwise retain the original fit.
+    """
+    dim = fluorescence.baseline_peak
+    if len(fluorescence.marker_peaks) != 1 or not dim or not dim.get("std"):
+        return None
+    bright = fluorescence.marker_peaks[0]
+    candidates = [
+        peak for peak in fluorescence.analysis.get("all_peaks", [])
+        if not peak.get("validated") and 0 < peak["mean"] < dim["mean"]
+        and peak["count"] > 2 * dim["count"]
+    ]
+    if len(candidates) != 1 or dim["mean"] + dim["std"] >= bright["mean"] - bright["std"]:
+        return None
+    cutoff = float(np.sqrt(candidates[0]["mean"] * dim["mean"]))
+    if cutoff >= dim["mean"] - dim["std"]:
+        return None
+    signal = events.fluorescence_values
+    baseline_mask = (signal > 0) & (signal <= cutoff)
+    if np.count_nonzero(baseline_mask) <= signal.size / 2:
+        return None
+    baseline = {
+        "mean": float(np.median(signal[baseline_mask])),
+        "count": int(baseline_mask.sum()), "validated": True,
+    }
+    alternative = replace(
+        fluorescence, baseline_peak=baseline, baseline_lower_gate=0.0, baseline_upper_gate=cutoff,
+        marker_peaks=[dim, bright],
+        analysis={
+            "all_peaks": [baseline, *fluorescence.analysis["all_peaks"]],
+            "validated_peaks": [baseline, dim, bright],
+        },
+    )
+    markers = find_marker_scatter_points(
+        events=events, fluorescence=alternative, settings=settings, fit_function=fit_function,
+    )
+    if len(markers.diagnostics) != 2 or not all(item.get("validated") for item in markers.diagnostics):
+        return None
+    lower, upper = [item["selected_peak"]["mean"] for item in markers.diagnostics]
+    if not 0 < lower < upper:
+        return None
+
+    # Compare each marker core to the same scatter band among background
+    # events. A common mode in every fluorescence gate is not marker evidence.
+    for marker, center in ((dim, lower), (bright, upper)):
+        core = np.abs(signal - marker["mean"]) <= marker["std"]
+        band = (events.scattering_values >= center / 1.25) & (events.scattering_values <= center * 1.25)
+        for part in (slice(None, signal.size // 2), slice(signal.size // 2, None)):
+            background = baseline_mask[part]
+            selected = core[part]
+            if min(background.sum(), selected.sum()) < settings.minimum_events_per_peak:
+                return None
+            fraction = band[part][selected].mean()
+            if fraction < 0.5 or fraction < 3 * band[part][background].mean():
+                return None
+    markers.diagnostics[0]["recovered_from_baseline"] = True
+    return alternative, markers
 
 
 def find_marker_scatter_points(

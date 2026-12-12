@@ -79,3 +79,63 @@ produced for a collaborator.
 
 If the JSON and PDF tell inconsistent stories, treat that as a documentation
 problem and review the calibration before relying on the export.
+
+Event coverage and fit uncertainty
+----------------------------------
+
+For each file and output, the PDF counts original detector signals below,
+within and above the paired standards. Both endpoints count as within.
+Nonfinite signals are separate. An unknown range is shown as n/a.
+Unassigned populations cannot extend the range. Coverage alone cannot
+verify a peak assignment or rule out saturation.
+
+The fitted response table compares the fitted mean with each standard.
+The pointwise 95% Student t limits describe the geometric mean for log
+fluorescence at fixed signal or the mean signal for new scattering fits
+at fixed coupling. Both models assume independent Gaussian residuals
+with equal variance in fit space.
+They exclude individual event noise, reference uncertainty, optical model
+uncertainty and systematic bias. They are conditional on the assigned peaks.
+A perfect fit cannot establish zero measurement uncertainty.
+
+To evaluate the same limits at individual detector signals, use the inner
+calibration payload and a NumPy array of signals in detector units.
+
+.. code-block:: python
+
+    from RosettaX.workflow.apply_calibration.quality import response_interval, diameter_interval
+
+    fitted, lower, upper = response_interval(payload=payload, signals=signals)
+
+    # For scattering, supply the original target MieRelation.
+    diameter_nm, low_nm, high_nm = diameter_interval(
+        payload=scattering_payload, signals=signals, target=target_relation,
+    )
+
+The functions return NaN outside the paired range. Diameter limits require
+both coupling limits to lie on the original strictly monotonic target curve.
+A missing or inconsistent fit, unresolved residual variance, or ambiguous
+target raises ValueError. These checks leave the exported FCS values unchanged.
+
+Reading error bars
+------------------
+
+New scattering calibrations fit measured signal against fixed modeled coupling.
+Horizontal bars and the shaded band show pointwise 95% Student t confidence
+limits for the mean signal, assuming independent normal signal errors with
+constant variance. These limits exclude peak-specific measurement uncertainty
+and optical input tolerances. The PDF shows horizontal bars at the standards.
+The saved slope and intercept convert signal back to watts. Signal R² measures
+fit quality before inversion. Diameter limits use the inverted confidence
+band when bounded and supported by the target relation. Older calibrations
+retain their original coupling regression and vertical PDF intervals.
+
+Vertical bars on fluorescence and cross-calibration
+plots show the pointwise 95% confidence interval for the fitted response
+at each standard. Hover to read both endpoints. The PDF uses the same
+limits for saved calibration fits. Fluorescence fit coordinates are in
+log10 units. Cross-calibration converts each endpoint back to the original
+units, so the two arms can differ in length. On logarithmic signal axes,
+switch to linear scale to inspect intervals that reach or cross zero.
+Missing bars can indicate insufficient standards or unresolved residual
+scatter. The bars exclude individual event variability.

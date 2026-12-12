@@ -1,6 +1,7 @@
 import dash
 import dash_bootstrap_components as dbc
 import logging
+import PyMieSim
 from ..rosetta_validation import build_validation_results
 from ..s03_model.main import Model as ScatteringModelSection
 from ..s05_calibration import services as calibration_services
@@ -137,6 +138,14 @@ class ReferenceTable:
 
         card = self.layout_builder.get_layout()
         card.class_name = "scattering-coupling-card"
+        backend_notice = []
+        backend_version = getattr(PyMieSim, "__version__", None)
+        if backend_version and backend_version != "6.0.4":
+            backend_notice.append(dbc.Alert(
+                f"Using PyMieSim {backend_version}. Coupling values can differ from the RosettaX reference "
+                "results computed with PyMieSim 6.0.4. Use the same version for calibration and application.",
+                color="warning",
+            ))
         body = card.children[1]
         body.children = dbc.Tabs(
             [
@@ -165,7 +174,10 @@ class ReferenceTable:
                             className="text-body-secondary mb-0",
                         ),
                         dash.html.Div(
-                            self._build_mie_relation_graph_panel(),
+                            [
+                                *backend_notice,
+                                self._build_mie_relation_graph_panel(),
+                            ],
                             id=self.ids.coupling_results_content,
                             hidden=True,
                         ),
@@ -643,6 +655,7 @@ class ReferenceTable:
                 page_state_payload if isinstance(page_state_payload, dict) else None
             )
 
+            triggered_id = dash.ctx.triggered_id
             compute_coupling = partial(
                 ScatteringCalibrationStandardTable.compute_model_for_rows,
                 mie_model=resolved_mie_model,
@@ -660,11 +673,23 @@ class ReferenceTable:
                 detector_configuration_preset=detector_configuration_preset,
                 detector_angular_weighting_json=detector_angular_weighting_json,
                 logger=logger,
+                raise_on_error=triggered_id == self.ids.compute_model_btn,
             )
 
-            computed_rows = compute_coupling(current_rows=current_rows)
+            try:
+                computed_rows = compute_coupling(current_rows=current_rows)
+            except Exception as error:
+                logger.exception("Scattering coupling computation failed.")
+                detail = str(error).strip().splitlines()
+                reason = detail[0][:220] if detail else type(error).__name__
+                if isinstance(error, TypeError) and "incompatible function arguments" in reason:
+                    reason = "The installed PyMieSim API is incompatible. RosettaX targets PyMieSim 6.0.4."
+                return (
+                    *(dash.no_update,) * 6,
+                    f"Coupling computation failed. {reason} Previous results were not updated.",
+                    "setup",
+                )
             sizing_status, validation_plot, suggestions = "", build_validation_results(), None
-            triggered_id = dash.ctx.triggered_id
             if triggered_id in (self.ids.rosetta_validate_btn, self.ids.rosetta_apply_btn):
                 computed_rows, page_state, sizing_status, figure, suggestions = review_rosetta_assignments(
                     computed_rows=computed_rows,
@@ -733,7 +758,10 @@ class ReferenceTable:
                 if self._has_coupling_plot(page_state=page_state):
                     active_tab = "results"
                 else:
-                    status = "Check the detector and bead standards, then compute again."
+                    if any(row.get("expected_coupling") for row in computed_rows):
+                        status = "Coupling was computed, but the Results plot could not be built."
+                    else:
+                        status = "Enter a positive bead diameter for at least one standard and compute again."
             return computed_rows, page_state.to_dict(), sizing_status, validation_plot, None, True, status, active_tab
 
     def _register_post_compute_cleanup_callback(self) -> None:
