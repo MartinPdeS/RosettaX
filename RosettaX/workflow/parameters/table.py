@@ -28,26 +28,26 @@ COLUMN_EXPECTED_CROSS_SECTION_NM2 = "expected_cross_section_nm2"
 
 sphere_table_columns = [
     {
-        "name": "Measured peak position [a.u.]",
+        "name": "Peak [a.u.]",
         "id": COLUMN_MEASURED_PEAK_POSITION,
         "editable": True,
         "type": "numeric",
         "format": Format(precision=1, scheme=Scheme.fixed),
     },
     {
-        "name": "Particle diameter [nm]",
+        "name": "Diameter [nm]",
         "id": COLUMN_PARTICLE_DIAMETER_NM,
         "editable": True,
         "type": "numeric",
     },
     {
-        "name": "Refractive index",
+        "name": "Particle RI",
         "id": COLUMN_PARTICLE_REFRACTIVE_INDEX,
         "editable": True,
         "type": "text",
     },
     {
-        "name": "Medium refractive index",
+        "name": "Medium RI",
         "id": COLUMN_MEDIUM_REFRACTIVE_INDEX,
         "editable": True,
         "type": "text",
@@ -66,14 +66,14 @@ sphere_table_columns = [
 
 core_shell_table_columns = [
     {
-        "name": "Measured peak position [a.u.]",
+        "name": "Peak [a.u.]",
         "id": COLUMN_MEASURED_PEAK_POSITION,
         "editable": True,
         "type": "numeric",
         "format": Format(precision=1, scheme=Scheme.fixed),
     },
     {
-        "name": "Core diameter [nm]",
+        "name": "Core Ø [nm]",
         "id": COLUMN_CORE_DIAMETER_NM,
         "editable": True,
         "type": "numeric",
@@ -85,24 +85,24 @@ core_shell_table_columns = [
         "type": "numeric",
     },
     {
-        "name": "Outer diameter [nm]",
+        "name": "Outer Ø [nm]",
         "id": COLUMN_OUTER_DIAMETER_NM,
         "editable": False,
     },
     {
-        "name": "Medium refractive index",
+        "name": "Medium RI",
         "id": COLUMN_MEDIUM_REFRACTIVE_INDEX,
         "editable": True,
         "type": "text",
     },
     {
-        "name": "Core refractive index",
+        "name": "Core RI",
         "id": COLUMN_CORE_REFRACTIVE_INDEX,
         "editable": True,
         "type": "text",
     },
     {
-        "name": "Shell refractive index",
+        "name": "Shell RI",
         "id": COLUMN_SHELL_REFRACTIVE_INDEX,
         "editable": True,
         "type": "text",

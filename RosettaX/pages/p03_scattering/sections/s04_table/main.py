@@ -1,7 +1,6 @@
 import dash
 import dash_bootstrap_components as dbc
 import logging
-import PyMieSim
 from ..rosetta_validation import build_validation_results
 from ..s03_model.main import Model as ScatteringModelSection
 from ..s05_calibration import services as calibration_services
@@ -138,29 +137,13 @@ class ReferenceTable:
 
         card = self.layout_builder.get_layout()
         card.class_name = "scattering-coupling-card"
-        backend_notice = []
-        backend_version = getattr(PyMieSim, "__version__", None)
-        if backend_version and backend_version != "6.0.4":
-            backend_notice.append(dbc.Alert(
-                f"Using PyMieSim {backend_version}. Coupling values can differ from the RosettaX reference "
-                "results computed with PyMieSim 6.0.4. Use the same version for calibration and application.",
-                color="warning",
-            ))
         body = card.children[1]
         body.children = dbc.Tabs(
             [
                 dbc.Tab(
                     [
                         model_layout.build_optical_configuration_controls(self.model_section),
-                        dash.html.Details(
-                            [
-                                dash.html.Summary("Detector geometry"),
-                                model_layout.build_optical_configuration_visualization(self.model_section),
-                            ],
-                            className="scattering-coupling-geometry",
-                        ),
                         model_layout.build_particle_configuration_section(self.model_section),
-                        dash.html.H4("Bead standards", className="scattering-coupling-standards-title"),
                         *body.children,
                     ],
                     label="Setup",
@@ -174,10 +157,7 @@ class ReferenceTable:
                             className="text-body-secondary mb-0",
                         ),
                         dash.html.Div(
-                            [
-                                *backend_notice,
-                                self._build_mie_relation_graph_panel(),
-                            ],
+                            self._build_mie_relation_graph_panel(),
                             id=self.ids.coupling_results_content,
                             hidden=True,
                         ),
@@ -228,29 +208,16 @@ class ReferenceTable:
 
         return dash.html.Div(
             [
-                dash.html.Div(
-                    [
-                        dash.html.Div(
-                            dash.dcc.Loading(
-                                dash.dcc.Graph(
-                                    id=graph_id,
-                                    responsive=True,
-                                    style=graph_style,
-                                    config=styling.PLOTLY_GRAPH_CONFIG,
-                                ),
-                                type="circle",
-                                color="#0d6efd",
-                                delay_show=150,
-                            ),
-                            style={"minWidth": 0},
-                        )
-                        for graph_id in (self.ids.graph_model, self.ids.graph_diameter_peak_position)
-                    ],
-                    style={
-                        "display": "grid",
-                        "gridTemplateColumns": "repeat(auto-fit, minmax(min(20rem, 100%), 1fr))",
-                        "gap": "16px",
-                    },
+                dash.dcc.Loading(
+                    dash.dcc.Graph(
+                        id=self.ids.graph_model,
+                        responsive=True,
+                        style=graph_style,
+                        config=styling.PLOTLY_GRAPH_CONFIG,
+                    ),
+                    type="circle",
+                    color="#0d6efd",
+                    delay_show=150,
                 ),
                 PlotOptions.build_component(
                     component_id=self.ids.mie_relation_plot_options,
@@ -266,7 +233,7 @@ class ReferenceTable:
         """
         logger.debug("Registering scattering calibration standard table callbacks.")
 
-        self.model_section.register_callbacks()
+        self.model_section.register_callbacks(include_preview=False)
         register_reference_table_validation(self.ids)
         self._register_table_default_population_callback()
         self._register_table_callbacks()
@@ -531,7 +498,6 @@ class ReferenceTable:
             dash.Output(self.ids.rosetta_validation_review, "data"),
             dash.Output(self.ids.rosetta_apply_btn, "disabled"),
             dash.Output(self.ids.compute_model_status, "children"),
-            dash.Output(self.ids.coupling_tabs, "active_tab"),
             dash.Input(self.ids.compute_model_btn, "n_clicks"),
             dash.Input(self.ids.rosetta_validate_btn, "n_clicks"),
             dash.Input(self.ids.rosetta_apply_btn, "n_clicks"),
@@ -602,7 +568,6 @@ class ReferenceTable:
                 return (
                     *(dash.no_update,) * 6,
                     "Enter a positive whole number for Detector sampling, then click Compute coupling again.",
-                    dash.no_update,
                 )
 
             resolved_mie_model = parameters.table.resolve_mie_model(
@@ -686,8 +651,10 @@ class ReferenceTable:
                     reason = "The installed PyMieSim API is incompatible. RosettaX targets PyMieSim 6.0.4."
                 return (
                     *(dash.no_update,) * 6,
-                    f"Coupling computation failed. {reason} Previous results were not updated.",
-                    "setup",
+                    dash.html.Span(
+                        f"Coupling computation failed. {reason} Previous results were not updated.",
+                        role="alert", **{"data-severity": "error", "data-diagnostics-source": "Compute coupling"},
+                    ),
                 )
             sizing_status, validation_plot, suggestions = "", build_validation_results(), None
             if triggered_id in (self.ids.rosetta_validate_btn, self.ids.rosetta_apply_btn):
@@ -702,7 +669,7 @@ class ReferenceTable:
                 )
                 validation_plot = build_validation_results(figure=figure)
                 if suggestions is not None:
-                    return dash.no_update, page_state.to_dict(), sizing_status, validation_plot, suggestions, False, "", dash.no_update
+                    return dash.no_update, page_state.to_dict(), sizing_status, validation_plot, suggestions, False, ""
             else:
                 evidence = page_state.rosetta_assignment_evidence
                 model_settings = {field: compute_coupling.keywords[field] for field in VALIDATION_MODEL_FIELDS}
@@ -742,6 +709,7 @@ class ReferenceTable:
                     logger=logger,
                 ),
                 calibration_diameter_peak_graph_payload=calibration_services.build_calibration_standard_diameter_peak_position_figure(
+                    peak_payload=page_state.scattering_peak_lines_payload,
                     current_table_rows=computed_rows,
                     mie_model=resolved_mie_model,
                 ).to_dict(),
@@ -753,16 +721,16 @@ class ReferenceTable:
                 len(computed_rows),
             )
 
-            status, active_tab = "", dash.no_update
-            if triggered_id == self.ids.compute_model_btn:
-                if self._has_coupling_plot(page_state=page_state):
-                    active_tab = "results"
+            status = ""
+            if triggered_id == self.ids.compute_model_btn and not self._has_coupling_plot(page_state=page_state):
+                if any(row.get("expected_coupling") for row in computed_rows):
+                    status = "Coupling was computed, but the Results plot could not be built."
                 else:
-                    if any(row.get("expected_coupling") for row in computed_rows):
-                        status = "Coupling was computed, but the Results plot could not be built."
-                    else:
-                        status = "Enter a positive bead diameter for at least one standard and compute again."
-            return computed_rows, page_state.to_dict(), sizing_status, validation_plot, None, True, status, active_tab
+                    status = "Enter a positive bead diameter for at least one standard and compute again."
+                status = dash.html.Span(
+                    status, **{"data-severity": "warning", "data-diagnostics-source": "Compute coupling"},
+                )
+            return computed_rows, page_state.to_dict(), sizing_status, validation_plot, None, True, status
 
     def _register_post_compute_cleanup_callback(self) -> None:
         """

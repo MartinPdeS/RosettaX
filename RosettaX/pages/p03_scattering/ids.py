@@ -192,20 +192,12 @@ class CalibrationSectionIds:
         return f"{self.prefix}-fit-instrument-response-button"
 
     @property
-    def force_zero_intercept_toggle(self) -> str:
-        return f"{self.prefix}-force-zero-intercept-toggle"
-
-    @property
     def graph_calibration(self) -> str:
         return f"{self.prefix}-instrument-response-graph"
 
     @property
     def graph_model(self) -> str:
         return f"{self.prefix}-calibration-standard-mie-relation-graph"
-
-    @property
-    def graph_diameter_peak_position(self) -> str:
-        return f"{self.prefix}-calibration-standard-diameter-peak-position-graph"
 
     @property
     def coupling_tabs(self) -> str:

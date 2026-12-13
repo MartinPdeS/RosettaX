@@ -33,8 +33,9 @@ def test_fcs_inspector_uses_one_open_card(monkeypatch) -> None:
     header, body = card.children
     assert isinstance(header.children, html.H1)
     assert isinstance(body, dbc.CardBody)
-    _, upload_panel, report = body.children
-    upload, loading = upload_panel.children
+    upload_panel, report = body.children
+    upload, progress, loading = upload_panel.children
+    assert progress.className == "rosettax-stream-upload-progress"
     assert upload.id == "fcs-inspector-upload"
     assert loading.children.id == "fcs-inspector-status"
     assert report.id == "fcs-inspector-report"

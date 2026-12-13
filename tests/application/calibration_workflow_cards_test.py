@@ -141,7 +141,7 @@ def test_calibration_workflow_cards_have_expected_open_state_and_tooltips(
         assert f"{section_key}. {step.title}" in _collect_text(card.children[0])
         assert step.number == section_key
         assert step.title in overview_text
-        assert step.description in overview_text
+        assert step.description not in overview_text
         if page_name != "cross-calibration":
             section = page.sections[int(section_key)]
             assert workflow_header.get_workflow_step(workflow_step=section.workflow_step) == step

@@ -56,6 +56,12 @@ def test_single_population_is_not_split_and_result_is_deterministic():
     result = fit_populations(values=values)
     assert len(result["validated_peaks"]) == 1
     assert result == fit_populations(values=values)
+    peak = result["validated_peaks"][0]
+    lower, upper = peak["position_ci95"]
+    assert lower < peak["mean"] < upper
+    assert np.sqrt(lower * upper) == pytest.approx(peak["mean"])
+    expected = ndtri(0.975) * np.std(np.log10(values)) / np.sqrt(len(values))
+    assert np.log10(upper / peak["mean"]) == pytest.approx(expected, rel=0.03)
 
 
 def test_truncation_diagnostics_distinguish_a_regional_fit_window():

@@ -1217,15 +1217,22 @@ class RuntimeConfig:
         """
         Update the runtime configuration using dotted paths.
 
-        Example
-        -------
-        runtime_config.update_paths(
-            **{
-                "ui.theme_mode": "light",
-                "ui.show_graphs": True,
-                "optics.wavelength_nm": 532,
-            }
-        )
+        Parameters
+        ----------
+        **path_value_pairs : Any
+            New values keyed by dotted configuration paths.
+
+        Examples
+        --------
+        .. code-block:: python
+
+            runtime_config.update_paths(
+                **{
+                    "ui.theme_mode": "light",
+                    "ui.show_graphs": True,
+                    "optics.wavelength_nm": 532,
+                }
+            )
         """
         logger.debug(
             "RuntimeConfig.update_paths called with path_value_pairs=%r",

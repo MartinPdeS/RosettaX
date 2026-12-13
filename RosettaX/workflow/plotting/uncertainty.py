@@ -1,8 +1,45 @@
 """Plot fitted response intervals separately from observed standards."""
 
+from decimal import Decimal
 import numpy as np
 import plotly.graph_objects as go
 from RosettaX.workflow.fit_intervals import fitted_response_limits
+
+
+def format_interval(*, center: float, lower: float, upper: float) -> tuple[str, str, str]:
+    """Format a point estimate and bounds at a shared reporting precision.
+
+    Parameters
+    ----------
+    center, lower, upper : float
+        Estimate and interval endpoints in the same physical units.
+
+    Returns
+    -------
+    tuple of str
+        Estimate and limits rounded to two significant digits in the smaller
+        nonzero half-width. No rounding is applied to the underlying data.
+    """
+    values = tuple(Decimal(str(value)) for value in (center, lower, upper))
+    estimate, low, high = values
+    if not all(value.is_finite() for value in values) or not low <= estimate <= high or low == high:
+        return tuple(str(value) for value in values)
+
+    width = min(distance for distance in (estimate - low, high - estimate) if distance)
+    place = Decimal(format(width, ".1e")).adjusted() - 1
+    rounded = [round(value, -place) for value in values]
+    if place > 0 or place < -5:
+        return tuple(format(value, "e").replace("e+", "e") if value else "0" for value in rounded)
+    return tuple(format(value, "f") for value in rounded)
+
+
+def _fit_labels(*, center: np.ndarray, lower: np.ndarray, upper: np.ndarray, label: str, unit: str) -> list[str]:
+    """Build hover labels for aligned one-dimensional fit estimates and bounds."""
+    labels = []
+    for value, left, right in zip(center, lower, upper, strict=True):
+        estimate, low, high = format_interval(center=value, lower=left, upper=right)
+        labels.append(f"{label} {estimate}{unit}<br>Pointwise 95% CI [{low}, {high}]{unit}")
+    return labels
 
 
 def add_fit_error_bars(
@@ -47,10 +84,8 @@ def add_fit_error_bars(
         ),
         meta={"fit_interval": True},
         customdata=np.column_stack([lower, upper]).tolist(),
-        hovertemplate=(
-            "Signal %{x:.6g}<br>Fitted response %{y:.6g}<br>"
-            "Pointwise 95% CI [%{customdata[0]:.6g}, %{customdata[1]:.6g}]<extra></extra>"
-        ),
+        hovertext=_fit_labels(center=center, lower=lower, upper=upper, label="Fitted response", unit=""),
+        hovertemplate="Signal %{x:.6g}<br>%{hovertext}<extra></extra>",
     ))
 
 
@@ -102,10 +137,8 @@ def add_signal_intervals(
         ),
         meta={"signal_interval": True}, showlegend=False,
         customdata=np.column_stack([center, lower, upper]).tolist(),
-        hovertemplate=(
-            "Coupling %{y:.6g} W<br>Fitted mean signal %{x:.6g} a.u.<br>"
-            "Pointwise 95% CI [%{customdata[1]:.6g}, %{customdata[2]:.6g}] a.u.<extra></extra>"
-        ),
+        hovertext=_fit_labels(center=center, lower=lower, upper=upper, label="Fitted mean signal", unit=" a.u."),
+        hovertemplate="Coupling %{y:.6g} W<br>%{hovertext}<extra></extra>",
     ))
 
 

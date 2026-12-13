@@ -128,7 +128,8 @@
             }
 
             if (compactPanel) {
-                progress.textContent = "Completed";
+                // The server supplies the filename after validating the upload.
+                progress.textContent = "";
             } else {
                 progress.textContent = uploaded.length === 1
                     ? "Upload complete."

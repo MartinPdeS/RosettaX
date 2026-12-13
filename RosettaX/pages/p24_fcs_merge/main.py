@@ -24,19 +24,14 @@ class FCSMergePage:
                 ui_forms.build_fcs_tool_card(
                     title="FCS Merge",
                     children=[
-                        html.P(
-                            "Upload at least two compatible FCS files. RosettaX checks the FCS revision, detector settings, "
-                            "marker labels, instrument, and compensation. The merged file keeps events in upload order "
-                            "and uses the first file’s detector order and FCS revision.",
-                            className="mb-0",
-                        ),
+                        html.P("Select at least two compatible files. Events follow upload order. The first file sets detector order and FCS version.", className="small text-body-secondary mb-0"),
                         ui_forms.build_upload_panel(
                             upload_id=self.ids.upload,
                             prompt_text="Select FCS files to merge",
                             accepted_file_extensions=".fcs",
                             multiple=True,
                             status_id=self.ids.upload_feedback,
-                            initial_text="No files loaded.",
+                            initial_text="", compact=True,
                         ),
                         dbc.Button(
                             "Download merged FCS file",
@@ -131,7 +126,7 @@ class FCSMergePage:
             except Exception as exception:
                 return (
                     dash.no_update,
-                    f"Merge failed: {type(exception).__name__}: {exception}",
+                    ui_forms.build_diagnostics_message(message=f"Merge failed: {exception}", source="Merge FCS files", severity="error"),
                 )
 
         return self

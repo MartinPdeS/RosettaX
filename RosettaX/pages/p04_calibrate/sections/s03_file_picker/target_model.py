@@ -307,7 +307,7 @@ class TargetModelLayout:
                     },
                 ),
                 dbc.Alert(
-                    "Target Mie relation status will appear here.",
+                    "",
                     id=self.ids.target_mie_relation_status,
                     color="secondary",
                     style={

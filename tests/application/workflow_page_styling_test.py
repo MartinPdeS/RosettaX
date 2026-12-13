@@ -51,58 +51,32 @@ class Test_WorkflowPageStyling:
             "gray",
         ]
 
-    def test_fluorescence_header_uses_shared_header_card_and_step_colors(self) -> None:
-        """Check fluorescence header uses shared header card and step colors."""
-        section = SimpleNamespace(
-            card_color=styling.get_workflow_page_header_color(),
+    def test_calibration_headers_share_a_compact_progress_row(self) -> None:
+        """Show the current step and keep explanations available on hover."""
+        section = SimpleNamespace(card_color=styling.get_workflow_page_header_color())
+        for card in (
+            fluorescence_header_layout.get_layout(section),
+            ScatteringHeader(page=SimpleNamespace()).get_layout(),
+        ):
+            progress = card.children.children[1]
+            assert progress.className == "workflow-steps"
+            assert "workflow-step--current" in progress.children[0].className
+            assert "workflow-step--pending" in progress.children[1].className
+            assert progress.children[0].title
+            assert len(progress.children[0].children) == 2
+
+    def test_compact_progress_keeps_navigation_and_completion_state(self) -> None:
+        """Keep all section buttons reachable as work progresses."""
+        header = WorkflowHeader(
+            title="Calibration", description="",
+            steps=[WorkflowStep(title=name) for name in ("Load", "Fit", "Save")],
         )
-
-        card = fluorescence_header_layout.get_layout(section)
-
-        assert styling.build_rgba("green", 0.75) in card.style["borderLeft"]
-
-        step_row = card.children.children[1]
-        first_step_card = step_row.children[0].children
-        second_step_card = step_row.children[1].children
-
-        first_step_badge_style = first_step_card.children.children[0].children[0].style
-        second_step_badge_style = second_step_card.children.children[0].children[0].style
-
-        assert first_step_badge_style["backgroundColor"] == styling.build_rgba(
-            "yellow",
-            0.12,
-        )
-        assert second_step_badge_style["backgroundColor"] == styling.build_rgba(
-            "blue",
-            0.12,
-        )
-
-    def test_scattering_header_uses_shared_header_card_and_step_colors(self) -> None:
-        """Check scattering header uses shared header card and step colors."""
-        header = ScatteringHeader(
-            page=SimpleNamespace(),
-            card_color=styling.get_workflow_page_header_color(),
-        )
-
-        card = header.get_layout()
-
-        assert styling.build_rgba("green", 0.75) in card.style["borderLeft"]
-
-        step_row = card.children.children[1]
-        first_step_card = step_row.children[0].children
-        fifth_step_card = step_row.children[4].children
-
-        first_step_badge_style = first_step_card.children.children[0].children[0].style
-        fifth_step_badge_style = fifth_step_card.children.children[0].children[0].style
-
-        assert first_step_badge_style["backgroundColor"] == styling.build_rgba(
-            "yellow",
-            0.12,
-        )
-        assert fifth_step_badge_style["backgroundColor"] == styling.build_rgba(
-            "purple",
-            0.12,
-        )
+        steps = header.build_progress(completed_count=1, page_name="scattering").children
+        assert [step.id["section"] for step in steps] == ["1", "2", "3"]
+        assert [step.children[0].children for step in steps] == ["✓", "2", "3"]
+        assert "workflow-step--complete" in steps[0].className
+        assert "workflow-step--current" in steps[1].className
+        assert "workflow-step--pending" in steps[2].className
 
     def test_workflow_progress_identifies_complete_current_and_blocked_steps(self) -> None:
         """Check workflow progress identifies complete current and blocked steps."""

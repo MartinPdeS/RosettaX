@@ -90,8 +90,7 @@
     padding: 0.9rem;
 }
 
-.peak-strictness-control,
-.peak-result {
+.peak-strictness-control {
     border: 1px solid var(--rosettax-border-color);
     border-radius: 0.65rem;
     background: var(--rosettax-surface-background);
@@ -104,8 +103,7 @@
 .peak-result {
     --peak-result-accent: var(--bs-primary, #0d6efd);
     margin-block: 0.75rem 0.35rem;
-    padding: 0.65rem 0.85rem;
-    background: color-mix(in srgb, var(--peak-result-accent) 5%, var(--rosettax-surface-background));
+    padding: 0;
     color: var(--rosettax-text-color);
     min-width: 0;
 }
@@ -177,13 +175,6 @@
     margin-block-start: 0.65rem;
     min-width: 0;
     font-size: 0.88rem;
-}
-
-.peak-result-details > summary {
-    width: fit-content;
-    padding-block: 0.15rem;
-    font-weight: 600;
-    cursor: pointer;
 }
 
 .peak-result-outcome {
@@ -362,81 +353,117 @@
     }
 }
 
-.app-diagnostics {
-    position: fixed;
-    inset: 0.75rem 0 auto auto;
-    z-index: 1040;
-    max-width: calc(100vw - 1rem);
-    color: var(--rosettax-text-color, #212529);
+.workflow-steps {
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    gap: .5rem;
+    margin-top: .5rem;
 }
 
-.app-diagnostics > summary {
-    width: fit-content;
-    margin-left: auto;
-    padding: 0.5rem 0.75rem;
-    cursor: pointer;
-    border: 1px solid var(--rosettax-border-color);
-    border-right: 0;
-    border-radius: 0.5rem 0 0 0.5rem;
-    background: var(--rosettax-surface-background);
-    font-weight: 600;
+.workflow-step {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    padding: .5rem .3rem;
+    min-height: 44px;
+    text-align: left;
+    line-height: 1.25;
+    background: transparent;
+    border: 0;
+    border-bottom: 2px solid var(--rosettax-border-color);
+    font-size: .9rem;
+    color: var(--rosettax-text-color);
+    overflow-wrap: anywhere;
 }
 
-.app-diagnostics-panel {
-    width: min(560px, calc(100vw - 1rem));
-    box-sizing: border-box;
-    max-height: 65vh;
-    overflow: auto;
-    padding: 1rem;
-    border: 1px solid var(--rosettax-border-color);
-    border-radius: 0.5rem 0 0 0.5rem;
-    background: var(--rosettax-surface-background);
-    box-shadow: var(--bs-box-shadow-sm);
+button.workflow-step:hover { background: var(--rosettax-control-background); }
+.workflow-step--current { border-color: #4279d8; font-weight: 650; }
+.workflow-step--complete { border-color: #268566; }
+
+.workflow-step-number {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 50%;
+    background: var(--rosettax-control-background);
+    font-variant-numeric: tabular-nums;
+}
+
+.workflow-step--current .workflow-step-number { color: white; background: #265cb9; }
+.workflow-step--complete .workflow-step-number { color: white; background: #187456; }
+
+@media (max-width: 760px) {
+    .workflow-steps { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .25rem; }
+}
+
+.workflow-toggle-label {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+}
+
+.rosettax-application-shell .card:has(> .card-header .workflow-toggle) {
+    box-shadow: none !important;
+}
+
+.app-diagnostics, .app-diagnostics-inline, .workflow-toggle { overflow-wrap: anywhere; }
+.app-diagnostics { font-size: .9rem; }
+#app-diagnostics-badge { font-weight: 600; }
+.app-diagnostics-message {
+    display: block;
+    padding: .5rem 0;
+    width: 100%;
+    border: none;
+    border-top: 1px solid var(--rosettax-border-color);
+    background: transparent;
+    text-align: left;
+    color: inherit;
+}
+.app-diagnostics-message strong { display: block; }
+.app-diagnostics-message:hover strong { text-decoration: underline; }
+
+#page-content .alert:empty,
+.rosettax-upload-panel .rosettax-stream-upload-progress:empty,
+.rosettax-upload-system:empty { display: none; }
+
+#page-content .alert:is(.alert-warning, .alert-danger, .alert-success, .alert-secondary, .alert-info) {
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    color: var(--rosettax-text-color);
+    padding: 0 !important;
+    font-size: .9rem;
+    overflow-wrap: anywhere;
+}
+
+#page-content :is([data-severity="warning"], .alert-warning) { --notice-color: #d78a19; }
+#page-content :is([data-severity="error"], .alert-danger) { --notice-color: #da4956; }
+
+#page-content :is([data-severity], .alert-warning, .alert-danger):not(.app-diagnostics, .app-diagnostics-inline, :empty)::before {
+    content: "";
+    display: inline-block;
+    width: .55rem;
+    height: .55rem;
+    border-radius: 50%;
+    background: var(--notice-color);
+    margin-inline-end: .45rem;
+    vertical-align: .08em;
+}
+#page-content .app-diagnostics > summary::before {
+    content: "";
+    width: .55rem;
+    height: .55rem;
+    border-radius: 50%;
+    background: var(--notice-color);
 }
 
 @media (max-width: 575px) {
-    .app-diagnostics {
-        position: static;
-        width: fit-content;
-        margin: 0.5rem 0 0 auto;
-    }
-
-    .peak-action-button {
-        min-height: 2.75rem;
-    }
-}
-
-[data-diagnostics-routed] {
-    display: none !important;
-}
-
-.app-diagnostics[data-severity="warning"] > summary {
-    background: #fff1d6;
-    color: #784000;
-    border-color: #d98220;
-}
-
-.app-diagnostics[data-severity="error"] > summary {
-    background: #fde8e8;
-    color: #8b1d25;
-    border-color: #c45056;
-}
-
-#app-diagnostics-badge {
-    margin-left: 0.5rem;
-    font-size: 0.75em;
-    font-weight: 700;
-}
-
-.app-diagnostics-message + .app-diagnostics-message {
-    margin-top: 1rem;
-    padding-top: 1rem;
-    border-top: 1px solid var(--bs-border-color);
-}
-
-.app-diagnostics-message > h3 {
-    font-size: 0.95rem;
-    margin-bottom: 0.4rem;
+    .peak-action-button { min-height: 2.75rem; }
 }
 
 .rosettax-profile-description {
@@ -664,12 +691,36 @@
     .scattering-coupling-tabs.nav-tabs::before { transition: none; }
 }
 
-.scattering-coupling-geometry {
-    margin: 8px 0 16px;
+:is(.app-diagnostics, .peak-result-details, .app-diagnostics-inline details, details.app-diagnostics-inline, .rosettax-export-details-slot details) > summary {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem;
+    min-height: 2rem;
+    padding-inline: 2px 6px;
+    font-weight: 600;
+    font-size: .9rem;
+    list-style: none;
+    cursor: pointer;
 }
 
-.scattering-coupling-geometry summary { cursor: pointer; }
-.scattering-coupling-standards-title { margin: 0 0 8px; }
+:is(.app-diagnostics, .peak-result-details, .app-diagnostics-inline details, details.app-diagnostics-inline, .rosettax-export-details-slot details) > summary::-webkit-details-marker { display: none; }
+
+:is(.app-diagnostics, .peak-result-details, .app-diagnostics-inline details, details.app-diagnostics-inline, .rosettax-export-details-slot details) > summary::after,
+.workflow-toggle::after {
+    content: "";
+    flex: none;
+    width: .5rem;
+    height: .5rem;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    transform: translateY(-2px) rotate(45deg);
+}
+
+:is(.app-diagnostics, .peak-result-details, .app-diagnostics-inline details, details.app-diagnostics-inline, .rosettax-export-details-slot details)[open] > summary::after,
+.card:has(> .collapse.show) > .card-header .workflow-toggle::after {
+    transform: translateY(2px) rotate(225deg);
+}
 
 /* Anchor the portal to Dash's field wrapper and retain its choice of vertical side. */
 .scattering-coupling-card .dash-dropdown-wrapper > [data-radix-popper-content-wrapper] {
@@ -694,21 +745,14 @@
     white-space: normal;
 }
 
-.detector-preset-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: .75rem;
-    margin-block-end: .75rem;
-}
-
-.detector-preset-header h4 { font-size: 1rem; font-weight: 700; margin: 0; }
-
 .detector-preset-selectors {
     display: grid;
-    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1.4fr) minmax(0, .65fr);
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1.4fr) minmax(0, .8fr) auto;
+    align-items: end;
     gap: .625rem;
 }
+
+.detector-preset-selectors > .btn { min-height: 34px; }
 
 .detector-preset-selectors label {
     display: block;
@@ -728,18 +772,24 @@
 .detector-preset-feedback:not(:empty) { margin-block-start: .5rem; }
 
 /* Size containment can change the containing block for fixed dropdown popups. */
+@media (max-width: 760px), (min-width: 992px) and (max-width: 1100px) {
+    .detector-preset-selectors { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
 @media (max-width: 480px) {
     .detector-preset-selectors { grid-template-columns: minmax(0, 1fr); }
+    .detector-preset-selectors > .btn { justify-self: start; }
 }
 
 .rosettax-reference-table-action {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: .75rem;
+    gap: 8px;
+    margin-top: 8px;
 }
 
-.rosettax-reference-table-action > .btn { margin-inline-start: auto; }
+.rosettax-reference-table-action > [role="status"]:empty { display: none; }
 
 .rosettax-reference-table-action > .btn-primary {
     color: #fff;
@@ -802,26 +852,37 @@
 }
 
 .rosettax-upload-panel--compact .rosettax-stream-upload-progress,
-.rosettax-upload-panel--compact .alert {
-    min-block-size: 1lh;
+.rosettax-upload-panel--compact .alert:not(:empty) {
+    margin-block-start: .375rem;
     font-size: .875rem;
     overflow-wrap: anywhere;
 }
 
 .rosettax-upload-panel--compact .rosettax-stream-upload-progress {
-    margin-block-start: .375rem;
     color: var(--bs-secondary-color);
 }
 
-.rosettax-upload-system {
-    min-block-size: 1lh;
-    margin-block-start: .375rem;
-    overflow-wrap: anywhere;
-    font-weight: 600;
+.rosettax-upload-summary {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: .75rem;
+    overflow-x: auto;
+    scrollbar-width: thin;
+    font-size: .9rem;
 }
 
-@media (max-width: 480px) {
-    .rosettax-upload-system { min-block-size: 2lh; }
+.rosettax-upload-summary:not(:has([data-severity="error"])) {
+    white-space: nowrap;
+}
+
+.rosettax-upload-panel--compact:has([data-rosettax-uploading="true"]) > .rosettax-upload-summary,
+.rosettax-upload-summary:has([data-severity="error"]) .rosettax-upload-system {
+    display: none;
+}
+
+.rosettax-upload-system {
+    font-weight: 600;
 }
 
 .rosettax-upload-system.is-recognized {
@@ -845,4 +906,153 @@
     width: fit-content;
     max-width: 100%;
     cursor: pointer;
+}
+
+/* Focus overrides the inline section colors only on collapsible workflow cards. */
+#page-content .card:has(> .card-header > .workflow-toggle) {
+    --section-fill: #f4f6f9;
+    --section-ink: #202936;
+    --section-open-fill: #f1f6ff;
+    --section-open-ink: #1e509c;
+    --section-open-border: #d6dfe9;
+    background: var(--section-fill) !important;
+    border: 1px solid transparent !important;
+    border-radius: 12px !important;
+    box-shadow: none !important;
+}
+
+:root:has(#theme-link[href*="slate" i]) #page-content .card:has(> .card-header > .workflow-toggle) {
+    --section-fill: #353c46;
+    --section-ink: #e4e9f1;
+    --section-open-fill: #243b59;
+    --section-open-ink: #bedaff;
+    --section-open-border: #43566f;
+}
+
+#page-content .card-header:has(> .workflow-toggle) {
+    padding: 10px 16px !important;
+    border: none !important;
+    border-radius: 11px !important;
+    background: transparent !important;
+    color: var(--section-ink) !important;
+}
+
+#page-content .card:has(> .card-header > .workflow-toggle):has(> :is(.collapse.show, .collapsing)) {
+    background: var(--rosettax-surface-background) !important;
+    border-color: var(--section-open-border) !important;
+    box-shadow: 0 3px 10px #162b450a !important;
+}
+
+#page-content .card:has(> :is(.collapse.show, .collapsing)) > .card-header:has(> .workflow-toggle) {
+    background: var(--section-open-fill) !important;
+    color: var(--section-open-ink) !important;
+    border-radius: 11px 11px 0 0 !important;
+}
+
+#page-content .card-header:has(> .workflow-toggle) + :is(.collapse, .collapsing) > .card-body {
+    padding: 12px 16px 14px !important;
+}
+
+#page-content :is(details > summary, .workflow-toggle, .plot-tools-toggle):focus-visible {
+    outline: 2px solid var(--bs-primary);
+    outline-offset: 3px;
+    border-radius: 5px;
+}
+
+#page-content .btn:not(.btn-link, .btn-close, .dropdown-toggle) {
+    min-height: 34px;
+    padding: 6px 12px;
+    border-radius: 7px;
+    font: 600 .875rem/1.35 var(--bs-body-font-family, system-ui);
+}
+
+#page-content :is(.d-flex, .d-inline-flex):has(> .btn + .btn) {
+    gap: 8px !important;
+}
+
+#page-content .dash-table-container .dash-spreadsheet-container .dash-spreadsheet-inner :is(th, td):not(.focused, .cell--selected) {
+    border-color: color-mix(in srgb, currentColor 12%, transparent) !important;
+}
+
+#page-content .dash-table-container .dash-spreadsheet-container .dash-spreadsheet-inner :is(th, td) {
+    font-family: var(--bs-body-font-family, system-ui) !important;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.35;
+}
+
+#page-content .dash-table-container .dash-spreadsheet-container th .column-header-name {
+    text-decoration: none;
+    white-space: normal;
+    overflow-wrap: normal;
+}
+
+#page-content .table {
+    --bs-table-border-color: color-mix(in srgb, currentColor 14%, transparent);
+    font-size: .875rem;
+    font-variant-numeric: tabular-nums;
+    margin-bottom: .5rem;
+}
+
+#page-content .table th { font-weight: 600; }
+#page-content .table :is(th, td) { padding: .375rem .625rem; }
+
+@media (pointer: coarse) {
+    #page-content .btn:not(.btn-link, .btn-close, .dropdown-toggle),
+    #page-content details > summary { min-height: 44px; }
+}
+
+/* Keep native Plotly tools and shortcuts available without covering the data. */
+#page-content .plot-tools-toggle {
+    position: absolute;
+    z-index: 2;
+    pointer-events: auto;
+    width: 36px;
+    height: 32px;
+    padding: 0;
+    border-radius: 8px;
+    border: 1px solid var(--rosettax-border-color);
+    color: var(--rosettax-text-color);
+    background: var(--rosettax-surface-background);
+    line-height: 1;
+    font-size: 12px;
+    letter-spacing: 1px;
+    cursor: pointer;
+}
+
+#page-content .plot-tools-toggle:is(:hover, [aria-expanded="true"]) {
+    background: var(--rosettax-control-background);
+    border-color: var(--bs-primary);
+}
+
+#page-content .plot-tools-toggle[aria-expanded="false"] ~ .modebar {
+    display: none;
+}
+
+#page-content .plot-tools-toggle[aria-expanded="true"] ~ .modebar {
+    margin-top: var(--rosettax-tools-offset, 0);
+    background: var(--rosettax-surface-background);
+    border-radius: 8px;
+    box-shadow: 0 2px 10px #142b4826;
+    padding: 3px;
+    opacity: 1;
+}
+
+#page-content .plot-tools-toggle ~ .modebar .modebar-group {
+    opacity: 1;
+    background: transparent !important;
+    padding: 0;
+}
+
+#page-content .rosettax-reference-table .dash-spreadsheet-inner .dash-cell:not(.dash-select-cell) {
+    min-width: 7rem !important;
+    overflow-wrap: break-word !important;
+}
+
+#page-content .dash-table-container .dash-spreadsheet-inner :is(.dash-cell, .dash-header) :is(input, .dash-cell-value, .column-header-name) {
+    font-family: var(--bs-body-font-family, system-ui) !important;
+    font-variant-numeric: tabular-nums;
+}
+
+#page-content .rosettax-reference-table .dash-spreadsheet-inner tr:hover .dash-cell:not(.focused, .cell--selected) {
+    background-color: var(--rosettax-control-background) !important;
 }

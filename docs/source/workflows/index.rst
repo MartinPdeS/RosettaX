@@ -1,20 +1,23 @@
 Workflow guides
 ===============
 
-RosettaX is easiest to understand when each workflow is treated as a separate
-modeling question.
-
-* :doc:`fluorescence` explains the log-log fluorescence regression and saved payload.
-* :doc:`scattering` explains the optical assumptions, material handling, and linear instrument-response fit.
-* :doc:`peak_identification` explains the automatic and manual population-selection methods.
-* :doc:`systems` catalogs flow-cytometer detector systems and 3D geometry figures.
-* :doc:`apply` explains how saved calibrations are validated and applied to new FCS files.
+Choose the calibration that matches your standards. Use the same detector
+channel and acquisition settings for the bead and sample recordings.
 
 .. toctree::
     :maxdepth: 1
+    :caption: Calibration
 
     fluorescence
     scattering
+    apply
+
+.. toctree::
+    :maxdepth: 1
+    :caption: Measurement checks
+
     peak_identification
     systems
-    apply
+
+For unexpected results, see :doc:`../troubleshooting`. To compare documented
+runs across instruments, see :doc:`../validation`.

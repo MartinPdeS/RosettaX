@@ -5,12 +5,53 @@
     const pendingPlots = new WeakSet();
     const inset = 4;
 
+    function setExpanded(button, expanded) {
+        button.setAttribute("aria-expanded", String(expanded));
+        button.title = expanded ? "Hide plot tools" : "Show plot tools";
+    }
+
+    function installToggle(toolbar) {
+        const container = toolbar.parentElement;
+        let button = container.querySelector(".plot-tools-toggle");
+        if (button) return button;
+        button = document.createElement("button");
+        button.type = "button";
+        button.className = "plot-tools-toggle";
+        button.setAttribute("aria-label", "Plot tools");
+        button.textContent = "•••";
+        toolbar.setAttribute("role", "group");
+        toolbar.setAttribute("aria-label", "Plot actions");
+        setExpanded(button, false);
+        button.addEventListener("click", () => {
+            button.focus({preventScroll: true});
+            setExpanded(button, button.getAttribute("aria-expanded") !== "true");
+            schedulePosition(toolbar.closest(plotSelector));
+        });
+        container.addEventListener("keydown", event => {
+            if (event.key === "Escape" && button.getAttribute("aria-expanded") === "true") {
+                setExpanded(button, false);
+                button.focus();
+            }
+        });
+        container.addEventListener("focusout", event => {
+            if (!container.contains(event.relatedTarget)) setExpanded(button, false);
+        });
+        container.prepend(button);
+        return button;
+    }
+
     function positionToolbar(plot) {
         const layout = plot._fullLayout;
         const toolbar = plot.querySelector(toolbarSelector);
         const area = layout?._size;
         if (!toolbar || !area || area.w <= 2 * inset || area.h <= 2 * inset) return;
 
+        if (plot.closest("#page-content") && !plot._context.staticPlot) {
+            const button = installToggle(toolbar);
+            button.style.top = Math.max(0, area.t - 38) + "px";
+            button.style.right = Math.max(inset, layout.width - area.l - area.w) + "px";
+            toolbar.style.setProperty("--rosettax-tools-offset", Math.max(0, 36 - area.t) + "px");
+        }
         toolbar.classList.add("rosettax-positioned-modebar");
         toolbar.style.setProperty("--rosettax-modebar-top", `${area.t + inset}px`);
         toolbar.style.setProperty("--rosettax-modebar-right", `${layout.width - area.l - area.w + inset}px`);

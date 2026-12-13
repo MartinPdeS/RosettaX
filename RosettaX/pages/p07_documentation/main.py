@@ -1,6 +1,7 @@
 import dash
 import dash_bootstrap_components as dbc
 from .components import build_documentation_container
+from .guides import GUIDES, guide_layout
 from .validation import (
     VALIDATION_PATH,
     WORKFLOWS,
@@ -9,40 +10,37 @@ from .validation import (
 )
 from dash import dcc, html
 from functools import partial
-from RosettaX.utils import styling, ui_forms
 
 DOCUMENTATION_TOPICS = (
-    (
-        "Setup and instruments",
-        (
-            ("Install RosettaX", "/documentation/install-local", "Install a local copy from a release."),
-            ("Supported flow cytometers", "/documentation/supported-cytometers", "Find your instrument and its detector presets."),
-        ),
-    ),
-    (
-        "Scattering and optics",
-        (
-            ("System model and optics", "/documentation/system-model", "Understand detector geometry and angular collection."),
-            ("Material refractive index", "/documentation/refractive-index", "See how material names resolve to refractive indices."),
-        ),
-    ),
-    (
-        "Peak detection and fitting",
-        (
-            ("Peak process scripts", "/documentation/peak-scripts", "See how each peak detection method selects bead populations."),
-            ("Regression models", "/documentation/regression-models", "Review the equations that fit calibration curves."),
-        ),
-    ),
-    (
-        "Calibration files and validation",
-        (
-            ("Fluorescence validation", f"{VALIDATION_PATH}/fluorescence", "Compare fluorescence peak counts and MESF calibration fits."),
-            ("Scattering validation", f"{VALIDATION_PATH}/scattering", "Review Rosetta bead size assignments and scattering fits."),
-            ("Calibration file format", "/documentation/calibration-payload", "Inspect the fields saved in a calibration JSON file."),
-            ("Apply calibration checks", "/documentation/apply-checks", "Check input compatibility and scattering limits."),
-            ("Reports and provenance", "/documentation/reports", "See which settings and results are recorded in exports."),
-        ),
-    ),
+    ("Calibration guides", tuple(
+        (GUIDES[slug].title, f"/documentation/{slug}", GUIDES[slug].summary)
+        for slug in ("fluorescence", "scattering", "apply")
+    )),
+    ("Getting started", (
+        ("Install RosettaX", "/documentation/install-local", "Run a local copy on your computer."),
+        ("Tutorials", "/tutorials", "Follow a guided workflow."),
+        ("Sample files", "/sample-files", "Download bead recordings to practice with."),
+    )),
+    ("Instruments and optics", (
+        ("Supported cytometers & 3D geometry", "/documentation/supported-cytometers", "Rotate detector presets and check channel names."),
+        ("System model and optics", "/documentation/system-model", "Review illumination and angular collection."),
+        ("Refractive index", "/documentation/refractive-index", "Look up particle and medium properties."),
+    )),
+    ("Peaks and calibration models", (
+        ("Peak identification", "/documentation/peak-scripts", "Compare automatic scripts and Rosetta assignments."),
+        ("Regression models", "/documentation/regression-models", "Review fit equations and assumptions."),
+        ("Application checks", "/documentation/apply-checks", "Check channel compatibility and sizing limits."),
+    )),
+    ("Files and reports", (
+        (GUIDES["fcs-tools"].title, "/documentation/fcs-tools", GUIDES["fcs-tools"].summary),
+        ("Calibration file format", "/documentation/calibration-payload", "Find saved coefficients and metadata in JSON."),
+        ("Reports and provenance", "/documentation/reports", "Trace exported results to their settings."),
+    )),
+    ("Validation and support", (
+        ("Fluorescence validation", f"{VALIDATION_PATH}/fluorescence", "Compare peak counts and MESF fits by recording."),
+        ("Scattering validation", f"{VALIDATION_PATH}/scattering", "Inspect bead sizes and fits across instruments."),
+        ("Troubleshooting", "/help", "Resolve upload, peak, fit and export problems."),
+    )),
 )
 
 
@@ -59,23 +57,12 @@ class DocumentationPage:
         """Build the documentation index with guides grouped by topic."""
         return build_documentation_container(
             [
-                dbc.Card(
-                    dbc.CardBody(
-                        html.Header(
-                            [
-                                html.H1("Documentation", id=self._id("hero")),
-                                html.P("Guides for setting up, building, and applying a calibration."),
-                            ],
-                            className="rosettax-docs-intro",
-                            style={"padding": "0"},
-                        ),
-                        style=ui_forms.build_workflow_section_body_style(),
-                    ),
-                    style=ui_forms.build_workflow_section_card_style(
-                        color_name=styling.get_workflow_page_header_color(),
-                        style_overrides={"marginBottom": "16px"},
-                    ),
-                ),
+                html.Header([
+                    html.H1("Documentation", id=self._id("hero")),
+                    html.Label("Search guides", htmlFor=self._id("search"), className="visually-hidden"),
+                    dbc.Input(id=self._id("search"), type="search", placeholder="Search guides, methods and tools…"),
+                ], className="rosettax-docs-intro rosettax-docs-heading"),
+                html.Div(id=self._id("matches"), role="status", className="rosettax-docs-matches"),
                 html.Nav(
                     [
                         html.Section(
@@ -103,7 +90,8 @@ class DocumentationPage:
                     className="rosettax-docs-topics",
                     **{"aria-label": "Documentation topics"},
                 ),
-            ]
+            ],
+            class_name="rosettax-docs-index",
         )
 
 
@@ -118,6 +106,14 @@ dash.register_page(
     order=5,
     layout=layout,
 )
+
+for slug, guide in GUIDES.items():
+    dash.register_page(
+        f"{__name__}.{slug}",
+        path=f"/documentation/{slug}",
+        name=guide.title,
+        layout=partial(guide_layout, slug=slug),
+    )
 
 dash.register_page(
     f"{__name__}.validation",

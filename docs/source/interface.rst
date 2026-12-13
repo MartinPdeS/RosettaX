@@ -23,6 +23,9 @@ Cross-calibration
 Apply calibration
     Apply a saved calibration to one or more FCS files and export calibrated artifacts.
 
+FCS Inspector
+    Check channel names and acquisition metadata before selecting a detector.
+
 Visualize data
     Inspect FCS data visually before or alongside calibration workflows.
 
@@ -53,53 +56,35 @@ Settings
     The Settings editor on the hosted app requires administrator sign-in.
 
 Documentation
-    In-app under-the-hood reference for model assumptions, regression logic,
-    calibration file structure, and apply guardrails.
+    Search guide titles and descriptions, open a calibration walkthrough,
+    or inspect the 3D detector viewer under **Instruments and optics**.
 
 Help
     Compact support page focused on getting started, troubleshooting, and
     diagnostics.
 
 
-How to read the interface
--------------------------
-
-Most RosettaX pages follow the same pattern:
-
-* an upload or selection surface
-* a preview surface such as a graph or calibration table
-* a fit or compute action
-* a save or export surface
-
-Treat this as a review pipeline rather than a sequence of buttons. If a graph,
-table, or parameter block looks wrong, stop there and correct it before moving
-forward.
-
 Scattering model controls
 -------------------------
 
-Start scattering calibration by selecting a detector preset or using
-**Auto-detect**. Manual optical geometry, detector sampling, angular settings,
-and angular weighting are grouped under **Advanced optical and detector
-settings**. Those controls are only needed when a preset does not describe the
-instrument or when an expert adjustment is required.
+In **Compute coupling → Setup**, verify the brand, model and detector.
+Use **Auto-detect** after selecting the scatter channel. Check the bead
+standards and select **Compute coupling**. Open **Results** to compare
+modeled coupling with measured peak positions.
+
+To rotate or zoom a detector, open **Documentation → Supported cytometers
+& 3D geometry** and select a model with a 3D view. Exploring the model
+leaves the calibration unchanged.
 
 Navigation
 ----------
 
-The sidebar is organized by task. **Calibrations** contains fluorescence,
-scattering, cross-calibration, and apply-calibration workflows. **FCS tools**
-contains data visualization and FCS-file slicing. **Manage** contains the
-profile and sample files, while **Learn** contains documentation and help.
-
+The sidebar groups the calibration workflows under **Calibration**.
+Use **FCS data tools** to inspect, visualize, slice or merge recordings.
+**Guides & examples** contains sample files, tutorials, documentation and help.
 
 Saved outputs
 -------------
 
-RosettaX produces two documentation-grade outputs:
-
-* a saved calibration JSON that preserves the calibration relation and metadata
-* a PDF apply report that summarizes one successful apply-export run
-
-Those outputs are related but not interchangeable. The JSON is the reusable
-calibration record. The PDF is the run summary.
+Keep the calibration JSON for reuse. The :doc:`PDF report <reports>`
+records the settings, warnings and results of a specific export.

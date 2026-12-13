@@ -4,10 +4,13 @@ import dash_bootstrap_components as dbc
 import math
 from dash import html
 from decimal import Decimal
+from RosettaX.workflow.plotting.uncertainty import format_interval
 from typing import Any
 
 
-def build_rosetta_result_panel(*, status: str = "", peak_lines_payload: Any = None) -> html.Details:
+def build_rosetta_result_panel(
+    *, status: str = "", peak_lines_payload: Any = None, run_attempted: bool = False,
+) -> html.Details:
     """Show the current Rosetta outcome and the status of the calibration table.
 
     Parameters
@@ -16,6 +19,8 @@ def build_rosetta_result_panel(*, status: str = "", peak_lines_payload: Any = No
         Message returned by peak detection.
     peak_lines_payload : dict or None
         Detection results containing sizing, event counts, and fit diagnostics.
+    run_attempted : bool, optional
+        Identify explicit detection attempts that returned only a status message.
 
     Returns
     -------
@@ -27,7 +32,7 @@ def build_rosetta_result_panel(*, status: str = "", peak_lines_payload: Any = No
     detection_issue = peak_lines_payload.get("rosetta_detection_issue")
     sizing = peak_lines_payload.get("rosetta_sizing")
     event_counts = peak_lines_payload.get("rosetta_event_counts", {})
-    ready = not status and not preview and not detection_issue and not isinstance(sizing, dict)
+    ready = not (preview or run_attempted or sizing or detection_issue)
 
     assigned_count = sizing.get("assigned_row_count", 0) if isinstance(sizing, dict) else 0
     measured_count = sizing.get("measured_row_count", 0) if isinstance(sizing, dict) else 0
@@ -37,12 +42,12 @@ def build_rosetta_result_panel(*, status: str = "", peak_lines_payload: Any = No
     diagnosis = sizing.get("summary") if isinstance(sizing, dict) else ""
     diagnosis = diagnosis or peak_lines_payload.get("rosetta_detection_summary")
     failed = isinstance(sizing, dict) and sizing.get("state") == "failed"
-    if ready:
-        title, tone = "Rosetta ready", "preview"
-        summary = "Select Detect peaks to begin."
-    elif preview:
+    if preview:
         title, tone = "Rosetta preview", "preview"
         summary = "Select Detect peaks to update the calibration table."
+    elif ready:
+        title, tone = "Rosetta ready", "preview"
+        summary = "" if status else "Select Detect peaks to begin."
     elif failed or (assigned_count == 0 and (detection_issue or not measured_count)):
         title, tone = "Rosetta detection stopped", "error"
         summary = "Table unchanged."
@@ -57,7 +62,7 @@ def build_rosetta_result_panel(*, status: str = "", peak_lines_payload: Any = No
         if needs_confirmation:
             summary += " The assigned diameters are provisional."
 
-    show_failure = bool(diagnosis and assigned_count < 2 and not preview)
+    show_failure = bool(diagnosis and assigned_count < 2 and tone != "preview")
     if show_failure:
         title = f"Sizing failed · {assigned_count} {'diameter' if assigned_count == 1 else 'diameters'} assigned"
         tone = "error"
@@ -120,8 +125,8 @@ def build_rosetta_result_panel(*, status: str = "", peak_lines_payload: Any = No
     return html.Details([html.Summary(summary_content), panel], className="peak-result-details")
 
 
-def build_rosetta_debug_panel(*, peak_lines_payload: dict[str, Any], status: str = "") -> html.Details:
-    """Build a collapsed Custom Rosetta diagnostic section.
+def build_rosetta_debug_panel(*, peak_lines_payload: dict[str, Any], status: str = "") -> html.Div:
+    """Show evidence directly beneath the Rosetta result metrics.
 
     Parameters
     ----------
@@ -132,8 +137,8 @@ def build_rosetta_debug_panel(*, peak_lines_payload: dict[str, Any], status: str
 
     Returns
     -------
-    html.Details
-        A collapsed details panel.
+    html.Div
+        Status and available evidence tables.
     """
     diagnostics = peak_lines_payload.get("rosetta_debug_diagnostics")
     diagnostics = diagnostics if isinstance(diagnostics, dict) else {}
@@ -142,15 +147,32 @@ def build_rosetta_debug_panel(*, peak_lines_payload: dict[str, Any], status: str
         guide for guide in peak_lines_payload.get("scatter_guide_annotations", [])
         if guide.get("kind") in {"marker", "non_fluorescent"}
     ]
+    intervals = {}
+    for entry in peak_lines_payload.get("peak_position_intervals") or []:
+        try:
+            position = float(entry["position"])
+            lower, upper = map(float, entry["limits"])
+        except (KeyError, TypeError, ValueError):
+            continue
+        if 0 < lower < position < upper < math.inf:
+            intervals[position] = format_interval(center=position, lower=lower, upper=upper)
     if plotted_guides:
+        guide_rows = []
+        for guide in plotted_guides:
+            position = guide["x"]
+            estimate, lower, upper = intervals.get(position, (_format_position(value=position), None, None))
+            cells = [html.Td(guide["label"]), html.Td(estimate)]
+            if intervals:
+                cells.append(html.Td(f"[{lower}, {upper}]" if lower else "—"))
+            guide_rows.append(html.Tr(cells))
+        headers = [html.Th("Label"), html.Th("Peak [a.u.]")]
+        if intervals:
+            headers.append(html.Th("95% CI [a.u.]"))
         sections.append(html.Div([
             html.Strong("Size labels shown on the graph"),
             dbc.Table([
-                html.Thead(html.Tr([html.Th("Label"), html.Th("Scatter position [a.u.]")])),
-                html.Tbody([
-                    html.Tr([html.Td(guide["label"]), html.Td(_format_position(value=guide["x"]))])
-                    for guide in plotted_guides
-                ]),
+                html.Thead(html.Tr(headers)),
+                html.Tbody(guide_rows),
             ], size="sm", responsive=True),
         ]))
     thresholds = diagnostics.get("thresholds", {})
@@ -271,7 +293,7 @@ def build_rosetta_debug_panel(*, peak_lines_payload: dict[str, Any], status: str
                     )
                 if reason:
                     reasons.append(reason)
-            displayed_rows.append(dict(row, assigned_size=label or "Unassigned", rejection_reasons=reasons))
+            displayed_rows.append(dict(row, assigned_size=label or "Unassigned", rejection_reasons=reasons, interval=intervals.get(position)))
         sections.append(
             _build_rosetta_debug_table(
                 title="Non-fluorescent scatter candidates",
@@ -282,10 +304,7 @@ def build_rosetta_debug_panel(*, peak_lines_payload: dict[str, Any], status: str
     if not sections:
         sections.append(html.P("No additional fit details were recorded."))
 
-    return html.Details(
-        [html.Summary("Show evidence" if peak_lines_payload.get("rosetta_detection_summary") or (peak_lines_payload.get("rosetta_sizing") or {}).get("summary") else "Fit details"), html.Div(sections, className="peak-result-details-content")],
-        className="peak-result-details",
-    )
+    return html.Div(sections, className="peak-result-details-content")
 
 
 def _build_rosetta_debug_table(*, title: str, rows: list[dict[str, Any]]) -> Any:
@@ -311,7 +330,7 @@ def _build_rosetta_debug_table(*, title: str, rows: list[dict[str, Any]]) -> Any
     for row in rows:
         reasons = row.get("rejection_reasons") or []
         position = row.get("position", row.get("mean"))
-        position_cell = _format_position(value=position)
+        position_cell = row["interval"][0] if row.get("interval") else _format_position(value=position)
         if scatter_candidates and isinstance(position, (int, float)) and math.isfinite(position):
             position_cell = html.Button(
                 position_cell, type="button", className="peak-position-button",

@@ -101,6 +101,27 @@ class Test_PeakMutationStatus:
         assert children[0] != ""
         assert children[1] == ""
 
+    def test_detector_change_keeps_rosetta_neutral(self) -> None:
+        """Keep setup guidance visible without reporting a detection failure."""
+        process = "Rosetta Script Mixture"
+        message = "Warning: The detector selection changed. Detect peaks again to refill the calibration table."
+        result = mutation.render_peak_transition(
+            transition=mutation.PeakTransition(status=message),
+            process_name=process, status_component_ids=[{"process": process}],
+        )
+        disclosure = result.status_children[0]
+        assert disclosure.children[0].children == "Rosetta details"
+        assert disclosure.children[1].children[2].children[0].children == message
+
+    def test_run_without_detected_peaks_reports_failure(self) -> None:
+        """Keep the failure badge when detection returns no diagnostic payload."""
+        process = "Rosetta Script Mixture"
+        result = mutation.render_peak_transition(
+            transition=mutation.PeakTransition(status="Run completed with no detected peaks."),
+            process_name=process, status_component_ids=[{"process": process}], run_attempted=True,
+        )
+        assert result.status_children[0].children[0].children[1].children == "Failed"
+
     def test_rosetta_preview_describes_candidates_without_claiming_table_updates(self) -> None:
         """Distinguish preview candidates from committed calibration rows."""
         disclosure = build_rosetta_result_panel(
@@ -115,7 +136,7 @@ class Test_PeakMutationStatus:
         assert disclosure.children[0].children == "Rosetta details"
         assert panel.children[0].children[0].children == "Rosetta preview"
         assert len(panel.children[0].children) == 1
-        assert panel.children[2].children[1].children[0].children.startswith("Select Detect peaks to update the calibration table.")
+        assert panel.children[2].children[0].children.startswith("Select Detect peaks to update the calibration table.")
         metrics = {row.children[0].children: row.children[1].children for row in panel.children[1].children}
         assert metrics == {"Sized peaks": "5", "Excluded peaks": "0", "Events analyzed": "24,000", "Fluorescence valley": "—"}
 
@@ -136,10 +157,10 @@ class Test_PeakMutationStatus:
         assert "peak-result-outcome--succeeded" in outcome.className
         assert panel.children[0].children[0].children == "Rosetta detection complete · 5 sizes assigned"
         assert len(panel.children[0].children) == 1
-        assert panel.children[2].children[1].children[0].children.startswith("Calibration table updated. The assigned diameters are provisional.")
+        assert panel.children[2].children[0].children.startswith("Calibration table updated. The assigned diameters are provisional.")
 
     def test_ambiguous_gate_explanation_stays_in_fit_details(self) -> None:
-        """Keep only the outcome outside the collapsed fit information."""
+        """Show gate guidance directly below the result metrics."""
         reason = "The scatter peak assignments are sensitive to the fluorescence gate."
         disclosure = build_rosetta_result_panel(
             status=reason,
@@ -152,13 +173,13 @@ class Test_PeakMutationStatus:
         assert panel.children[0].children[0].children == "Rosetta detection stopped"
         assert len(panel.children[0].children) == 1
         details = panel.children[2]
-        assert details.children[0].children == "Fit details"
-        assert details.children[1].children[0].children == f"Table unchanged. {reason}"
+        assert isinstance(details, mutation.html.Div)
+        assert details.children[0].children == f"Table unchanged. {reason}"
         assert panel.children[1].children[-1].children[0].children == "Fluorescence valley"
 
 
-    def test_failed_assignment_shows_reason_above_collapsed_evidence(self) -> None:
-        """Expose the failed sizing rule before opening the candidate tables."""
+    def test_failed_assignment_shows_reason_above_inline_evidence(self) -> None:
+        """Expose the failed sizing rule and evidence together."""
         diagnosis = "1 usable marker; 3 scatter peaks above it, 4 required."
         disclosure = build_rosetta_result_panel(
             peak_lines_payload={"rosetta_sizing": {"summary": diagnosis, "measured_row_count": 8}},
@@ -170,7 +191,8 @@ class Test_PeakMutationStatus:
         assert "peak-result-outcome--failed" in outcome.className
         assert heading.children == "Sizing failed · 0 diameters assigned"
         assert explanation.children == diagnosis
-        assert panel.children[2].children[0].children == "Show evidence"
+        assert isinstance(panel.children[2], mutation.html.Div)
+        assert "Peaks without a diameter: 8" in panel.children[2].children[0].children
 
     def test_rosetta_ready_collapses_the_entire_card(self) -> None:
         """Keep the heading, four metrics, and fit details behind one disclosure."""
@@ -183,4 +205,4 @@ class Test_PeakMutationStatus:
         assert panel.children[0].children[0].children == "Rosetta ready"
         metric_values = [row.children[1].children for row in panel.children[1].children]
         assert metric_values == ["—"] * 4
-        assert panel.children[2].children[0].children == "Fit details"
+        assert panel.children[2].children[0].children == "Select Detect peaks to begin."

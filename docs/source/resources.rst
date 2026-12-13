@@ -1,14 +1,18 @@
 Resources
 =========
 
-Supporting material for RosettaX workflows, troubleshooting, reports, and
-worked examples is grouped in this section.
+.. toctree::
+    :caption: Setup and support
+    :maxdepth: 1
+
+    installation
+    interface
+    troubleshooting
 
 .. toctree::
-    :maxdepth: 2
+    :caption: Results and examples
+    :maxdepth: 1
 
-    workflows/index
-    troubleshooting
-    references
     reports
     gallery/index
+    references

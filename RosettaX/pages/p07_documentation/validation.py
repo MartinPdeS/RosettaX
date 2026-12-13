@@ -3,7 +3,7 @@
 import csv
 import dash_bootstrap_components as dbc
 import json
-from .components import build_documentation_container
+from .components import build_documentation_container, build_documentation_guide_header
 from dash import dcc, html
 from RosettaX.utils.directories import asset_directory
 from RosettaX.workflow.validation_recordings import validation_case_slug
@@ -23,13 +23,19 @@ def validation_layout(*, workflow: str = "", **_kwargs) -> dbc.Container:
     """Show the selected workflow table or links to both validation pages."""
     if workflow not in WORKFLOWS:
         return build_documentation_container([
+            dcc.Link("← Documentation", href="/documentation", className="rosettax-docs-back"),
             html.H1("Calibration validation"),
             html.Ul([html.Li(dcc.Link(f"{name.title()} validation", href=f"{VALIDATION_PATH}/{name}")) for name in WORKFLOWS]),
         ])
     rows = recording_rows(workflow=workflow)
     columns = [name for name in rows[0] if name != "Status"]
     return build_documentation_container([
-        html.H1(f"{workflow.title()} validation"),
+        build_documentation_guide_header(
+            hero_id=f"documentation-validation-{workflow}",
+            title=f"{workflow.title()} validation",
+            description="Select View plots to inspect the events and any available fit for a recording.",
+            related=[("Calibration guide", f"/documentation/{workflow}"), ("Regression models", "/documentation/regression-models")],
+        ),
         dbc.Table(
             [
                 html.Thead(html.Tr([html.Th("Status"), html.Th("Plots"), *[html.Th(name) for name in columns]])),

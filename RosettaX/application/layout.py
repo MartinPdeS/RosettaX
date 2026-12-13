@@ -31,6 +31,15 @@ def build_main_content() -> html.Div:
 
     return html.Div(
         [
+            html.Details([
+                html.Summary([
+                    "Diagnostics",
+                    html.Span(id="app-diagnostics-badge", role="status"),
+                ]),
+                html.Div([
+                    html.Div(id="app-diagnostics-messages"),
+                ], className="app-diagnostics-panel"),
+            ], id="app-diagnostics", className="app-diagnostics", hidden=True),
             html.Div(
                 dash.page_container,
                 style={
@@ -188,16 +197,6 @@ def build_application_layout() -> html.Div:
             dcc.Location(id="url"),
             *stores,
             theme_link,
-            html.Details([
-                html.Summary([
-                    "Diagnostics",
-                    html.Span(id="app-diagnostics-badge", role="status", hidden=True),
-                ]),
-                html.Div([
-                    html.P("No warnings or errors.", id="app-diagnostics-empty", className="mb-0"),
-                    html.Div(id="app-diagnostics-messages"),
-                ], className="app-diagnostics-panel"),
-            ], id="app-diagnostics", className="app-diagnostics", hidden=True),
             html.Div(
                 [
                     html.Details(

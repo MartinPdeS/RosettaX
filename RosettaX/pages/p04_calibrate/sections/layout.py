@@ -28,7 +28,7 @@ def build_page_layout(page, sections) -> dbc.Container:
                 style={
                     "display": "flex",
                     "flexDirection": "column",
-                    "gap": "18px",
+                    "gap": "10px",
                     "padding": "0px",
                 },
             ),

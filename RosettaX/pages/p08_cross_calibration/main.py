@@ -94,7 +94,7 @@ class CrossCalibrationPage:
                     style={
                         "display": "flex",
                         "flexDirection": "column",
-                        "gap": "18px",
+                        "gap": "10px",
                     },
                 ),
             ],
@@ -120,28 +120,24 @@ class CrossCalibrationPage:
                 [
                     dbc.Col(
                         self._build_upload_panel(
-                            title="Primary reference calibration",
                             upload_id=self.ids.primary_upload,
                             feedback_id=self.ids.primary_feedback,
                             summary_id=self.ids.primary_summary,
                             button_text=services.build_upload_prompt_text(
                                 "primary reference",
                             ),
-                            empty_summary_text="No primary calibration loaded.",
                         ),
                         xs=12,
                         lg=6,
                     ),
                     dbc.Col(
                         self._build_upload_panel(
-                            title="Secondary routine-bead calibration",
                             upload_id=self.ids.secondary_upload,
                             feedback_id=self.ids.secondary_feedback,
                             summary_id=self.ids.secondary_summary,
                             button_text=services.build_upload_prompt_text(
                                 "secondary routine-bead",
                             ),
-                            empty_summary_text="No secondary calibration loaded.",
                         ),
                         xs=12,
                         lg=6,
@@ -190,51 +186,20 @@ class CrossCalibrationPage:
     def _build_upload_panel(
         self,
         *,
-        title: str,
         upload_id: str,
         feedback_id: str,
         summary_id: str,
         button_text: str,
-        empty_summary_text: str,
-    ) -> dbc.Card:
-        return dbc.Card(
-            dbc.CardBody(
-                [
-                    html.H5(
-                        title,
-                        style={"marginBottom": "10px"},
-                    ),
-                    ui_forms.build_upload_panel(
-                        upload_id=upload_id,
-                        prompt_text=button_text,
-                        accepted_file_extensions=".json",
-                        multiple=False,
-                        status_id=feedback_id,
-                        initial_text="No file loaded.",
-                    ),
-                    html.Hr(),
-                    html.Div(
-                        [
-                            html.Strong("Summary"),
-                            html.Div(
-                                self._build_summary_children([empty_summary_text]),
-                                id=summary_id,
-                                style={
-                                    "marginTop": "8px",
-                                    "display": "flex",
-                                    "flexDirection": "column",
-                                    "gap": "4px",
-                                    "opacity": 0.86,
-                                },
-                            ),
-                        ]
-                    ),
-                ]
+    ) -> html.Div:
+        """Keep each file selector and its populated summary together."""
+        return html.Div([
+            ui_forms.build_upload_panel(
+                upload_id=upload_id, prompt_text=button_text,
+                accepted_file_extensions=".json", multiple=False,
+                status_id=feedback_id, initial_text="", compact=True,
             ),
-            style=ui_forms.build_workflow_subpanel_card_style(
-                color_name=styling.get_workflow_section_color(1),
-            ),
-        )
+            html.Div(id=summary_id, className="d-flex flex-column gap-1 small"),
+        ])
 
     def _build_summary_children(
         self,
@@ -302,7 +267,7 @@ class CrossCalibrationPage:
                         {"name": "Bead", "id": "Bead"},
                         {"name": "Secondary peak", "id": "Secondary peak"},
                         {
-                            "name": "Primary calibrated value",
+                            "name": "Calibrated primary",
                             "id": "Primary calibrated value",
                         },
                         {"name": "Primary peak", "id": "Primary peak"},
@@ -383,12 +348,12 @@ class CrossCalibrationPage:
         def upload_primary_calibration(
             contents: Any,
             filename: Any,
-        ) -> tuple[Any, str, list[Any]]:
+        ) -> tuple[Any, Any, list[Any]]:
             if not contents:
                 return (
                     dash.no_update,
-                    "No file loaded.",
-                    ["No primary calibration loaded."],
+                    "",
+                    [],
                 )
 
             try:
@@ -403,8 +368,8 @@ class CrossCalibrationPage:
             except Exception as exception:
                 return (
                     dash.no_update,
-                    f"{type(exception).__name__}: {exception}",
-                    self._build_summary_children(["No primary calibration loaded."]),
+                    ui_forms.build_diagnostics_message(message=str(exception), source="Primary calibration", severity="error"),
+                    [],
                 )
 
             return (
@@ -429,12 +394,12 @@ class CrossCalibrationPage:
         def upload_secondary_calibration(
             contents: Any,
             filename: Any,
-        ) -> tuple[Any, str, list[Any]]:
+        ) -> tuple[Any, Any, list[Any]]:
             if not contents:
                 return (
                     dash.no_update,
-                    "No file loaded.",
-                    ["No secondary calibration loaded."],
+                    "",
+                    [],
                 )
 
             try:
@@ -449,8 +414,8 @@ class CrossCalibrationPage:
             except Exception as exception:
                 return (
                     dash.no_update,
-                    f"{type(exception).__name__}: {exception}",
-                    self._build_summary_children(["No secondary calibration loaded."]),
+                    ui_forms.build_diagnostics_message(message=str(exception), source="Secondary calibration", severity="error"),
+                    [],
                 )
 
             return (
@@ -483,7 +448,7 @@ class CrossCalibrationPage:
             secondary_summary: Any,
             runtime_config_data: Any,
             axis_options: list[str] | None,
-        ) -> tuple[Any, str, Any, list[dict[str, Any]]]:
+        ) -> tuple[Any, Any, Any, list[dict[str, Any]]]:
             if not n_clicks:
                 return (
                     dash.no_update,
@@ -504,7 +469,7 @@ class CrossCalibrationPage:
                 )
                 return (
                     dash.no_update,
-                    "Load a primary and a secondary calibration first.",
+                    ui_forms.build_diagnostics_message(message="Load both calibrations first.", source="Cross-calibration", severity="error"),
                     empty_figure,
                     [],
                 )
@@ -522,7 +487,7 @@ class CrossCalibrationPage:
                 )
                 return (
                     dash.no_update,
-                    f"Failed to build transfer calibration: {type(exception).__name__}: {exception}",
+                    ui_forms.build_diagnostics_message(message=f"Could not fit transfer relation. {exception}", source="Cross-calibration", severity="error"),
                     empty_figure,
                     [],
                 )

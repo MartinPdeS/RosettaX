@@ -30,7 +30,7 @@ def build_page_layout(page, sections) -> dash.html.Div:
                 style={
                     "display": "flex",
                     "flexDirection": "column",
-                    "gap": "18px",
+                    "gap": "10px",
                 },
             ),
         ]

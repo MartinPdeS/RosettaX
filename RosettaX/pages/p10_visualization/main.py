@@ -30,18 +30,14 @@ class VisualizationPage:
                 ui_forms.build_fcs_tool_card(
                     title="Visualization",
                     children=[
-                        html.P(
-                            "Upload FCS files with matching channels, FCS versions, and detector voltages. "
-                            "Then select a file and channels to plot.",
-                            className="mb-0",
-                        ),
+                        html.P("Use files with matching channels, FCS versions and detector voltages.", className="small text-body-secondary mb-0"),
                         ui_forms.build_upload_panel(
                             upload_id=self.ids.upload,
                             prompt_text="Select one or more compatible FCS files",
                             accepted_file_extensions=".fcs",
                             multiple=True,
                             status_id=self.ids.upload_feedback,
-                            initial_text="No file loaded.",
+                            initial_text="", compact=True,
                         ),
                         self._build_plot_workspace(default_controls=default_controls),
                     ],

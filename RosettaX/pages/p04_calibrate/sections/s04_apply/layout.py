@@ -33,7 +33,7 @@ def build_export_feedback(*, result: CalibrationExportResult) -> tuple[str, dict
     """
     calibration = result.calibration_result
     if calibration is None:
-        return "Export failed.", {"summary": "Export details (error)", "body": result.status, "open": True}
+        return "Export failed.", {"summary": "Export details (error)", "body": ui_forms.build_diagnostics_message(message=result.status, source="Apply and export", severity="error"), "open": True}
 
     warnings = list(calibration.warnings)
     if result.report_note and result.report_warning:

@@ -246,33 +246,12 @@ class Calibration:
                     n_clicks=0,
                     color="primary",
                 ),
-                dbc.Checklist(
-                    id=self.ids.force_zero_intercept_toggle,
-                    options=[
-                        {
-                            "label": "Force intercept = 0",
-                            "value": "force_zero_intercept",
-                        }
-                    ],
-                    value=["force_zero_intercept"],
-                    switch=True,
-                    inline=True,
-                    persistence=True,
-                    persistence_type="session",
-                    style={
-                        "marginLeft": "10px",
-                    },
-                ),
                 ui_forms.build_info_badge(
                     tooltip_target_id=self.compute_model_tooltip_target_id,
                 ),
                 dbc.Tooltip(
                     (
-                        "Compute the fitted instrument response from the measured "
-                        "standard peak positions and the modeled coupling values in watts "
-                        "values currently present in the calibration standard table. "
-                        "Use the current measured peak positions and modeled standard "
-                        "coupling values to compute the scattering instrument response."
+                        "Fit measured peak positions against modeled coupling with the intercept fixed at zero."
                     ),
                     id=self.compute_model_tooltip_id,
                     target=self.compute_model_tooltip_target_id,
@@ -591,7 +570,6 @@ class Calibration:
         self._register_fit_calibration_callback()
         self._register_left_graph_callback()
         self._register_right_graph_callback()
-        self._register_diameter_peak_position_graph_callback()
 
     def _register_graph_style_callback(self) -> None:
         """
@@ -601,18 +579,17 @@ class Calibration:
         @dash.callback(
             dash.Output(self.ids.graph_calibration, "style"),
             dash.Output(self.ids.graph_model, "style"),
-            dash.Output(self.ids.graph_diameter_peak_position, "style"),
             dash.Input("runtime-config-store", "data"),
             prevent_initial_call=False,
         )
         def update_graph_styles(
             runtime_config_data: Any,
-        ) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any]]:
+        ) -> tuple[dict[str, Any], dict[str, Any]]:
             graph_style = self._build_graph_style(
                 runtime_config_data,
             )
 
-            return graph_style, dict(graph_style), dict(graph_style)
+            return graph_style, dict(graph_style)
 
     def _register_fit_calibration_callback(self) -> None:
         """
@@ -670,7 +647,6 @@ class Calibration:
             dash.State(
                 self.page.ids.Parameters.detector_angular_weighting_json, "value"
             ),
-            dash.State(self.ids.force_zero_intercept_toggle, "value"),
             prevent_initial_call=True,
         )
         def fit_scattering_instrument_response(
@@ -694,14 +670,8 @@ class Calibration:
             detector_gamma_angle_degree: Any,
             detector_configuration_preset: Any,
             detector_angular_weighting_json: Any,
-            force_zero_intercept_toggle_value: Any,
         ) -> tuple[Any, Any, Any, Any, Any, Any]:
             del n_clicks
-
-            force_zero_intercept = bool(
-                isinstance(force_zero_intercept_toggle_value, list)
-                and "force_zero_intercept" in force_zero_intercept_toggle_value
-            )
 
             page_state = ScatteringPageState.from_dict(
                 page_state_payload if isinstance(page_state_payload, dict) else None
@@ -755,7 +725,7 @@ class Calibration:
                 detector_gamma_angle_degree=detector_gamma_angle_degree,
                 detector_configuration_preset=detector_configuration_preset,
                 detector_angular_weighting_json=detector_angular_weighting_json,
-                force_zero_intercept=force_zero_intercept,
+                force_zero_intercept=True,
                 simulated_curve_point_count=self.simulated_curve_point_count,
                 logger=logger,
             )
@@ -921,51 +891,11 @@ class Calibration:
                 plot_options=plot_options,
             )
 
-            return self.style_calibration_figure(
+            figure = self.style_calibration_figure(
                 figure=figure,
                 runtime_config_data=runtime_config_data,
             )
-
-    def _register_diameter_peak_position_graph_callback(self) -> None:
-        """Register measured peak position versus diameter graph rendering."""
-
-        @dash.callback(
-            dash.Output(self.ids.graph_diameter_peak_position, "figure"),
-            dash.Input(self.page.ids.State.page_state_store, "data"),
-            dash.Input(self.ids.mie_relation_plot_options, "value"),
-            dash.State("runtime-config-store", "data"),
-            prevent_initial_call=False,
-        )
-        def update_diameter_peak_position_graph(
-            page_state_payload: Any,
-            plot_options: Any,
-            runtime_config_data: Any,
-        ) -> go.Figure:
-            page_state = ScatteringPageState.from_dict(
-                page_state_payload if isinstance(page_state_payload, dict) else None
-            )
-            stored_figure = page_state.calibration_diameter_peak_graph_payload
-
-            if not stored_figure:
-                figure = plottings._make_info_figure(
-                    "No data yet."
-                )
-            else:
-                try:
-                    figure = go.Figure(stored_figure)
-                except Exception:
-                    logger.exception(
-                        "Failed to render standard diameter versus measured peak position graph."
-                    )
-                    figure = plottings._make_info_figure(
-                        "Could not render graph."
-                    )
-
-            figure = self._apply_plot_options_axis_scales(
+            return services.overlay_measured_peaks(
                 figure=figure,
-                plot_options=plot_options,
-            )
-            return self.style_calibration_figure(
-                figure=figure,
-                runtime_config_data=runtime_config_data,
+                peak_payload=page_state.calibration_diameter_peak_graph_payload,
             )

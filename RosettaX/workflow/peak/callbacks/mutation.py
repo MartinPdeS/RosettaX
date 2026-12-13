@@ -715,6 +715,7 @@ def handle_run_action(
         preview_only=preview_only,
     )
     return render_peak_transition(
+        run_attempted=not preview_only,
         transition=transition, status_component_ids=status_component_ids, process_name=target_process_name,
     )
 
@@ -724,6 +725,7 @@ def render_peak_transition(
     transition: PeakTransition,
     status_component_ids: list[dict[str, Any]],
     process_name: str,
+    run_attempted: bool = False,
 ) -> PeakMutationOutput:
     """Convert workflow state, table rows, and feedback into Dash outputs."""
     if transition.status is None:
@@ -731,7 +733,7 @@ def render_peak_transition(
     else:
         status_children = build_status_children(
             status_component_ids=status_component_ids, target_process_name=process_name,
-            status=transition.status, debug_payload=transition.debug_payload,
+            status=transition.status, debug_payload=transition.debug_payload, run_attempted=run_attempted,
         )
 
     return PeakMutationOutput(
@@ -802,12 +804,15 @@ def build_status_children(
     target_process_name: str,
     status: str,
     debug_payload: Any = None,
+    run_attempted: bool = False,
 ) -> list[Any]:
     """
     Build status children for pattern matched status outputs.
     """
     if target_process_name.startswith("Rosetta Script"):
-        status_component = build_rosetta_result_panel(status=status, peak_lines_payload=debug_payload)
+        status_component = build_rosetta_result_panel(
+            status=status, peak_lines_payload=debug_payload, run_attempted=run_attempted,
+        )
     else:
         status_component = build_status_alert(status=status)
 

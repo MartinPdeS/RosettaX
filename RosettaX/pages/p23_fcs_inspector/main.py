@@ -21,14 +21,13 @@ class FCSInspectorPage:
                 dbc.CardHeader(html.H1("FCS Inspector", className="h4 mb-0")),
                 dbc.CardBody(
                     [
-                        html.P("Upload an FCS file to review its metadata and detector channels."),
                         ui_forms.build_upload_panel(
                             upload_id=f"{self.prefix}-upload",
-                            prompt_text="Select an FCS file",
+                            prompt_text="Select an FCS file to inspect",
                             accepted_file_extensions=".fcs",
                             multiple=False,
                             status_id=f"{self.prefix}-status",
-                            initial_text="No file loaded.",
+                            initial_text="", compact=True,
                         ),
                         html.Div(id=f"{self.prefix}-report"),
                     ],

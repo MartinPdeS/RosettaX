@@ -1,6 +1,4 @@
 .rosettax-export-status-slot {
-    block-size: 2.8rem;
-    overflow: auto;
     font-size: .9rem;
     overflow-wrap: anywhere;
 }
@@ -10,9 +8,12 @@
 }
 
 .rosettax-export-details-slot {
-    block-size: 9.25rem;
     min-inline-size: 0;
     font-size: .875rem;
+}
+
+.rosettax-export-details-slot:has(.rosettax-export-detail-content:empty) {
+    display: none;
 }
 
 .rosettax-export-details-slot summary {

@@ -102,20 +102,6 @@ def build_optical_configuration_controls(section: Model) -> dash.html.Div:
                 [
                     dash.html.Div(
                         [
-                            dash.html.H4("Detector preset", id=control_ids.detector_configuration_heading),
-                            dbc.Button(
-                                "Auto-detect",
-                                id=control_ids.detector_configuration_auto_detect_button,
-                                n_clicks=0,
-                                color="light",
-                                size="sm",
-                                className="peak-action-button peak-action-button--auto",
-                            ),
-                        ],
-                        className="detector-preset-header",
-                    ),
-                    dash.html.Div(
-                        [
                             dash.html.Div([
                                 dash.html.Label("Brand", htmlFor=control_ids.detector_configuration_brand),
                                 dash.dcc.Dropdown(
@@ -153,6 +139,14 @@ def build_optical_configuration_controls(section: Model) -> dash.html.Div:
                                     persistence_type="session",
                                 ),
                             ]),
+                            dbc.Button(
+                                "Auto-detect",
+                                id=control_ids.detector_configuration_auto_detect_button,
+                                n_clicks=0,
+                                color="light",
+                                size="sm",
+                                className="peak-action-button peak-action-button--auto",
+                            ),
                         ],
                         className="detector-preset-selectors",
                     ),
@@ -161,6 +155,7 @@ def build_optical_configuration_controls(section: Model) -> dash.html.Div:
                         id=control_ids.detector_configuration_auto_detect_status,
                         role="status",
                         className="detector-preset-feedback",
+                        **{"data-severity": "warning", "data-diagnostics-source": "Detector selection"},
                     ),
                     dash.dcc.Dropdown(
                         id=control_ids.detector_configuration_preset,
@@ -173,7 +168,7 @@ def build_optical_configuration_controls(section: Model) -> dash.html.Div:
                     ),
                 ],
                 role="group",
-                **{"aria-labelledby": control_ids.detector_configuration_heading},
+                **{"aria-label": "Detector preset"},
             ),
             dash.html.Div(
                 dash.html.Div(

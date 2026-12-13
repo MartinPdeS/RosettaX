@@ -13,7 +13,7 @@ if TYPE_CHECKING:
 logger = logging.getLogger(__name__)
 
 
-def register_callbacks(section: Model) -> None:
+def register_callbacks(section: Model, *, include_preview: bool = True) -> None:
     """
     Register parameter callbacks.
     """
@@ -24,7 +24,8 @@ def register_callbacks(section: Model) -> None:
     detector_callbacks.register_detector_configuration_callbacks(section)
     register_detector_numerical_aperture_warning_callback(section)
     register_detector_input_validation_callback(section)
-    preview_callbacks.register_optical_configuration_preview_callback(section)
+    if include_preview:
+        preview_callbacks.register_optical_configuration_preview_callback(section)
     profile_callbacks.register_runtime_sync_callbacks(section)
 
 

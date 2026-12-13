@@ -114,23 +114,14 @@ class SampleFilesPage:
                 color_name=BRAND_COLORS.get(manufacturer, "blue"),
             ))
         return html.Div([
-            dbc.Alert(
-                "Each cytometer model has one representative recording from the cross-device validation suite. "
-                "Downloads retain the channels used for scatter and green fluorescence analysis. "
-                "Acquisition settings can vary by instrument and run.",
-                color="light", className="mt-3",
-            ),
+            html.P("One recording per model. Acquisition settings vary by instrument and run.", className="mt-3 text-body-secondary"),
             *(self._build_download_grid(cards=cards, heading=manufacturer)
               for manufacturer, cards in sorted(cards_by_manufacturer.items())),
         ])
 
     def _build_download_sections(self) -> html.Div:
         """List the summer school recordings by instrument and bead standard."""
-        sections = [dbc.Alert(
-            "The Flow Cytometry Summer School is held each summer at Amsterdam UMC. "
-            "These recordings support hands-on practice with bead standards and calibration.",
-            color="light", className="mt-3",
-        )]
+        sections = [html.P("Practice recordings from the Flow Cytometry Summer School at Amsterdam UMC.", className="mt-3 text-body-secondary")]
         for instrument, prefix, duration, color in (
             ("Apogee", "apogee", "1_min", "green"),
             ("Northern Lights", "northern_lights", "2_min", "cyan"),

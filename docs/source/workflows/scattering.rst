@@ -38,7 +38,9 @@ preset manually in **Compute coupling**.
 
 Choose the **Detector** or select **Auto-detect** after choosing a scatter
 channel in **Detect peaks**.
-The preset wavelength appears below the selectors, alongside the geometry preview.
+To inspect the optics, open **Documentation → Supported cytometers & 3D geometry**
+and select your model. Choose a preset under **3D detector geometry**.
+Drag to rotate and scroll to zoom. This selection leaves your calibration settings unchanged.
 
 If your company would like RosettaX to support another cytometer, contact the
 maintainer with an example FCS file, the detector naming you want recognized,
@@ -55,14 +57,15 @@ diameter and measured-peak values, computes modeled coupling for those standard
 particles, and then fits the measured peaks against those theoretical coupling
 values.
 
-The current instrument-response model is linear:
+The scattering workflow fixes the intercept at zero and fits the gain
+:math:`g` in detector units per watt.
 
 .. math::
 
-	\mathrm{theoretical\_coupling} = m \cdot \mathrm{measured\_peak} + b
+    \mathrm{measured\ peak} = g \cdot \mathrm{modeled\ coupling}
 
-The default behavior is to force the intercept to zero. RosettaX stores the fit
-parameters and ``R^2`` in the ``instrument_response`` block.
+RosettaX stores the inverse gain, zero intercept and signal :math:`R^2`
+in the ``instrument_response`` block.
 
 
 Material refractive indices

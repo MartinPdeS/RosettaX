@@ -131,12 +131,12 @@ class FluorescenceReferenceTable:
 
     columns: list[dict[str, Any]] = [
         {
-            "name": "Intensity [a.u.]",
+            "name": "Peak [a.u.]",
             "id": column_measured_intensity,
             "editable": True,
         },
         {
-            "name": "Intensity [standard units]",
+            "name": "Reference [standard units]",
             "id": column_calibrated_intensity,
             "editable": True,
         },

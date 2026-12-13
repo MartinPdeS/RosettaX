@@ -196,7 +196,7 @@ def build_upload_widget(
 
 def build_diagnostics_message(*, message: str, source: str, severity: str) -> html.Div:
     """Mark an action failure or warning for the application diagnostics drawer."""
-    return html.Div(message, **{"data-severity": severity, "data-diagnostics-source": source})
+    return html.Div(message, role="alert" if severity == "error" else "status", **{"data-severity": severity, "data-diagnostics-source": source})
 
 
 def build_upload_status(
@@ -224,6 +224,7 @@ def build_upload_panel(
     accepted_file_extensions: str,
     multiple: bool,
     initial_text: str,
+    status_details: list[Any] | None = None,
     compact: bool = False,
     limit_total_size: bool = False,
 ) -> html.Div:
@@ -239,6 +240,8 @@ def build_upload_panel(
         Comma-separated extensions accepted by the file selector.
     multiple : bool
         Whether a selection may contain multiple files.
+    status_details : list, optional
+        Instrument details displayed beside the filename below the selector.
     compact : bool, optional
         Use a compact selector and status spacing.
     limit_total_size : bool, optional
@@ -249,6 +252,17 @@ def build_upload_panel(
     html.Div
         Upload panel for embedding in a workflow card.
     """
+    status = dcc.Loading(
+        build_upload_status(
+            status_id=status_id,
+            initial_text=initial_text,
+            class_name="mb-0" if compact else "mb-0 mt-3",
+        ),
+        type="default",
+    )
+    if status_details:
+        status = html.Div([status, *status_details], className="rosettax-upload-summary")
+
     return html.Div(
         [
             build_upload_widget(
@@ -260,14 +274,7 @@ def build_upload_panel(
                 limit_total_size=limit_total_size,
             ),
             *([html.Div(className="rosettax-stream-upload-progress", role="status")] if compact else []),
-            dcc.Loading(
-                build_upload_status(
-                    status_id=status_id,
-                    initial_text=initial_text,
-                    class_name="mb-0" if compact else "mb-0 mt-3",
-                ),
-                type="default",
-            ),
+            status,
         ],
         className="rosettax-upload-panel rosettax-upload-panel--compact" if compact else "rosettax-upload-panel",
     )

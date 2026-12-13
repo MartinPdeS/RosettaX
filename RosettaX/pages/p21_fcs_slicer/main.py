@@ -23,30 +23,25 @@ class FCSSlicerPage:
                 ui_forms.build_fcs_tool_card(
                     title="Slicing",
                     children=[
-                        html.P(
-                            "Upload FCS files with matching channels, FCS versions, and detector voltages. "
-                            "Choose the channels to keep. Sliced files preserve event values and detector order. "
-                            "Unsupported vendor metadata is omitted.",
-                            className="mb-0",
-                        ),
+                        html.P("Keep selected channels in their original order. Files must match in channels, FCS version and detector voltages. Unsupported vendor metadata is omitted.", className="small text-body-secondary mb-0"),
                         ui_forms.build_upload_panel(
                             upload_id=self.ids.upload,
                             prompt_text="Select one or more FCS files",
                             accepted_file_extensions=".fcs",
                             multiple=True,
                             status_id=self.ids.upload_feedback,
-                            initial_text="No files loaded.",
+                            initial_text="", compact=True,
                         ),
                         dcc.Dropdown(
                             id=self.ids.channels,
                             options=[],
                             value=[],
                             multi=True,
-                            placeholder="Upload a compatible FCS batch first",
+                            placeholder="Channels to keep",
                         ),
                         dbc.Checkbox(id=self.ids.drop_spillover, label="Omit spillover metadata from all sliced files", value=False),
                         html.Div(
-                            "No channels available.",
+                            "",
                             id=self.ids.selection_feedback,
                             style={"opacity": 0.76},
                         ),
@@ -127,7 +122,7 @@ class FCSSlicerPage:
         )
         def update_export_state(file_store: Any, selected_channels: Any):
             if not isinstance(file_store, dict):
-                return True, "No channels available."
+                return True, ""
 
             batch = UploadedFileBatch.from_dict(file_store)
             available_channels = list(batch.reference_column_names)
@@ -176,7 +171,7 @@ class FCSSlicerPage:
                     "pass drop_spillover=True to discard",
                     "keep those detectors or select “Omit spillover metadata from all sliced files”",
                 )
-                return dash.no_update, f"Export failed: {message}"
+                return dash.no_update, ui_forms.build_diagnostics_message(message=f"Export failed: {message}", source="Slice FCS files", severity="error")
 
         return self
 

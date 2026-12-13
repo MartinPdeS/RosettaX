@@ -21,7 +21,7 @@ class WorkflowStep:
     title : str
         Title used in the overview and the section card.
     description : str
-        Description shown in the overview and used as the default hover text.
+        Hover text for the progress step and fallback help for its section.
     color_name : str, optional
         Assigned accent color.
     hover_description : str, optional
@@ -51,13 +51,13 @@ class WorkflowHeader:
     description : str
         Explanatory text shown from the header info hover.
     steps : Sequence[WorkflowStep]
-        Ordered step cards shown in the header and progress updates.
+        Ordered steps shown in the header and progress updates.
     card_color : str, optional
         Header card accent color.
     column_kwargs : dict[str, Any], optional
-        Responsive column settings used to lay out the step cards.
+        Legacy column settings accepted for compatibility.
     compact_steps : bool, optional
-        Keep step cards in one row and scroll horizontally when space is limited.
+        Legacy layout flag. All workflows now use responsive progress links.
     show_description_tooltip : bool, optional
         Show an info icon for the description beside the workflow title.
     """
@@ -126,7 +126,7 @@ class WorkflowHeader:
         description_tooltip_id: str | None = None,
         alert: Any | None = None,
     ) -> dbc.Card:
-        """Render the workflow title, description hover, and step cards."""
+        """Render the workflow title, hover help and progress links."""
         return build_workflow_page_header(
             title=self.title,
             description=self.description if self.show_description_tooltip else "",
@@ -188,15 +188,6 @@ def build_workflow_page_header(
     resolved_tooltip_id = (
         description_tooltip_id or f"{tooltip_prefix}-description-tooltip"
     )
-    resolved_column_kwargs = {
-        "xs": 12,
-        "md": 6,
-        "lg": 4,
-        "style": {"marginBottom": "10px"},
-    }
-    if column_kwargs:
-        resolved_column_kwargs.update(column_kwargs)
-
     children: list[Any] = [
         ui_forms.build_section_intro(
             title=title,
@@ -210,44 +201,18 @@ def build_workflow_page_header(
     if alert is not None:
         children.append(alert)
 
-    resolved_steps = _resolve_workflow_steps(steps)
-
-    if progress_id is not None:
-        children.append(
-            html.Div(
-                build_workflow_step_cards(
-                    steps=resolved_steps,
-                    completed_count=0,
-                    page_name=step_target_page_name,
-                    column_kwargs=resolved_column_kwargs,
-                    compact=compact_steps,
-                ),
-                id=progress_id,
-            )
-        )
-    else:
-        children.append(
-            dbc.Row(
-                [
-                    dbc.Col(
-                        _build_step_card(
-                            step,
-                            page_name=step_target_page_name,
-                        ),
-                        **resolved_column_kwargs,
-                    )
-                    for step in resolved_steps
-                ],
-                className="g-2",
-            )
-        )
+    progress = build_workflow_step_cards(
+        steps=steps, completed_count=0, page_name=step_target_page_name,
+        column_kwargs=column_kwargs or {}, compact=compact_steps,
+    )
+    children.append(html.Div(progress, id=progress_id) if progress_id is not None else progress)
 
     card_kwargs: dict[str, Any] = {
         "style": styling.merge_style(
             ui_forms.build_workflow_section_card_style(
                 color_name=card_color or styling.get_workflow_page_header_color(),
             ),
-            {"marginBottom": "16px"},
+            {"marginBottom": "0", "border": "0", "borderLeft": "0", "boxShadow": "none", "background": "transparent"},
             style_overrides,
         ),
     }
@@ -257,7 +222,7 @@ def build_workflow_page_header(
     return dbc.Card(
         dbc.CardBody(
             children,
-            style=ui_forms.build_workflow_section_body_style(),
+            style={"padding": "0"},
         ),
         **card_kwargs,
     )
@@ -348,157 +313,35 @@ def build_workflow_step_cards(
     page_name: str | None,
     column_kwargs: dict[str, Any],
     compact: bool = False,
-) -> dbc.Row | html.Div:
-    """Build state-aware workflow cards that navigate to their sections."""
-    step_list = _resolve_workflow_steps(steps)
-    bounded_completed_count = max(0, min(int(completed_count), len(step_list)))
-    active_index = min(bounded_completed_count, max(len(step_list) - 1, 0))
-    if compact:
-        return html.Div(
-            [
-                html.Div(
-                    _build_step_card(
-                        step,
-                        state=(
-                            "complete"
-                            if index < bounded_completed_count
-                            else "current"
-                            if index == active_index
-                            else "blocked"
-                        ),
-                        page_name=page_name,
-                    ),
-                    style={"flex": "1 0 148px", "minWidth": "0"},
-                )
-                for index, step in enumerate(step_list)
-            ],
-            style={
-                "display": "flex",
-                "flexWrap": "nowrap",
-                "gap": "8px",
-                "overflowX": "auto",
-                "paddingBottom": "8px",
-                "scrollbarWidth": "thin",
-                "width": "100%",
-            },
-        )
-    return dbc.Row(
-        [
-            dbc.Col(
-                _build_step_card(
-                    step,
-                    state=(
-                        "complete"
-                        if index < bounded_completed_count
-                        else "current"
-                        if index == active_index
-                        else "blocked"
-                    ),
-                    page_name=page_name,
-                ),
-                **column_kwargs,
-            )
-            for index, step in enumerate(step_list)
-        ],
-        className="g-2",
-    )
+) -> html.Div:
+    """Render compact progress links with the original workflow callback IDs.
 
-
-def _build_step_card(
-    step: WorkflowStep,
-    *,
-    state: str | None = None,
-    page_name: str | None = None,
-) -> dbc.Card | html.Button:
-    state_labels = {
-        "complete": ("Complete", "success"),
-        "current": ("Current", "primary"),
-        "blocked": ("Not ready", "secondary"),
-    }
-    state_label, state_color = state_labels.get(state, ("", "secondary"))
-    card = dbc.Card(
-        dbc.CardBody(
-            [
-                html.Div(
-                    [
-                        html.Div(
-                            step.number,
-                            style={
-                                "width": "28px",
-                                "height": "28px",
-                                "borderRadius": "50%",
-                                "display": "flex",
-                                "alignItems": "center",
-                                "justifyContent": "center",
-                                "fontWeight": "700",
-                                "fontSize": "0.9rem",
-                                "backgroundColor": styling.build_rgba(
-                                    step.color_name, 0.12
-                                ),
-                                "border": f"1px solid {styling.build_rgba(step.color_name, 0.35)}",
-                            },
-                        ),
-                        dbc.Badge(
-                            state_label,
-                            color=state_color,
-                            pill=True,
-                            style={"visibility": "visible" if state else "hidden"},
-                        ),
-                    ],
-                    style={
-                        "display": "flex",
-                        "alignItems": "center",
-                        "justifyContent": "space-between",
-                        "marginBottom": "10px",
-                    },
-                ),
-                html.H6(step.title, style={"marginBottom": "6px"}),
-                html.P(
-                    step.description,
-                    style={
-                        "marginBottom": "0px",
-                        "fontSize": "0.86rem",
-                        "opacity": 0.78,
-                    },
-                ),
-            ],
-            style={"height": "100%", "padding": "14px"},
-        ),
-        style=ui_forms.build_workflow_subpanel_card_style(
-            color_name=step.color_name,
-            style_overrides={
-                "height": "100%",
-                "background": ui_forms.build_workflow_section_header_style(
-                    color_name=step.color_name,
-                )["background"],
-            },
-        ),
-    )
-
-    if page_name is None:
-        return card
-
-    section_key = str(step.number)
-    return html.Button(
-        card,
-        id={
-            "type": WORKFLOW_STEP_CARD_ID_TYPE,
-            "page": page_name,
-            "section": section_key,
-        },
-        n_clicks=0,
-        type="button",
-        style={
-            "border": "0",
-            "background": "transparent",
-            "padding": "0",
-            "width": "100%",
-            "height": "100%",
-            "textAlign": "left",
-            "cursor": "pointer",
-        },
-        **{"aria-label": f"Toggle step {step.number}: {step.title}"},
-    )
+    The responsive layout adapts to the available width. The column and
+    compact arguments remain accepted for existing callers.
+    """
+    items = []
+    for index, step in enumerate(_resolve_workflow_steps(steps)):
+        state = "complete" if index < completed_count else "current" if index == completed_count else "pending"
+        content = [
+            html.Span("✓" if state == "complete" else step.number, className="workflow-step-number"),
+            html.Span(step.title),
+        ]
+        props = {
+            "className": f"workflow-step workflow-step--{state}",
+            "title": step.description,
+            "aria-label": f"Step {step.number}. {step.title}. {state.capitalize()}",
+        }
+        if state == "current":
+            props["aria-current"] = "step"
+        if page_name is None:
+            items.append(html.Div(content, **props))
+        else:
+            items.append(html.Button(
+                content, type="button", n_clicks=0,
+                id={"type": WORKFLOW_STEP_CARD_ID_TYPE, "page": page_name, "section": str(step.number)},
+                **props,
+            ))
+    return html.Div(items, className="workflow-steps", role="group", **{"aria-label": "Workflow progress"})
 
 
 def _resolve_workflow_steps(

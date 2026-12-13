@@ -144,6 +144,6 @@ def register_upload_callbacks(
             return (
                 dash.no_update,
                 dash.no_update,
-                services.build_upload_error_text(exc),
+                dash.html.Span(services.build_upload_error_text(exc), role="alert", **{"data-severity": "error"}),
                 *((dash.no_update,) if table_reset else ()),
             )

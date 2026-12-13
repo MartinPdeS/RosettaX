@@ -9,7 +9,7 @@ if __name__ == "__main__":
 
 import dash
 import importlib
-from RosettaX.utils.upload_limits import get_max_upload_bytes
+from RosettaX.utils.upload_limits import format_upload_size, get_max_upload_bytes
 
 
 def _find_component_by_id(component, target_id: str):
@@ -55,7 +55,7 @@ def test_upload_uses_configured_file_size_limit(monkeypatch) -> None:
 
     assert upload is not None
     assert upload.max_size == get_max_upload_bytes()
-    assert "Maximum file size:" in " ".join(_collect_text(layout))
+    assert f"{format_upload_size(upload.max_size)} max per file" in " ".join(_collect_text(layout))
 
 
 def test_slicing_card_groups_channel_selection_and_download(monkeypatch) -> None:

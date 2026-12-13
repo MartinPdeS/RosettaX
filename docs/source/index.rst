@@ -13,91 +13,55 @@ RosettaX documentation
    :width: 420px
    :class: only-dark
 
-.. container:: rx-hero
-
-    Calibrate exported FCS data for fluorescence and scattering workflows
-    and reapply saved calibrations to experimental files.
-    This reference focuses on practical workflow guidance and the modeling
-    details behind each output.
-
-    | **Date**: |today|
-    | **Version**: |version|
-
-
-Choose your path
-----------------
+Choose a task
+-------------
 
 .. container:: rx-card-grid
 
     .. container:: rx-card
 
-        **First run and setup**
+        **Create or apply a calibration**
 
-        Start here if you are configuring RosettaX for the first time or walking
-        through the interface.
-
-        - :doc:`quickstart`
-        - :doc:`interface`
-        - :doc:`troubleshooting`
+        * :doc:`Start with a bead file <quickstart>`
+        * :doc:`Calibrate fluorescence <workflows/fluorescence>`
+        * :doc:`Calibrate scattering <workflows/scattering>`
+        * :doc:`Apply a calibration <workflows/apply>`
 
     .. container:: rx-card
 
-        **Calibration workflows**
+        **Check a measurement**
 
-        Follow the complete workflow sequence for fluorescence, scattering, peak
-        identification, and apply-calibration steps.
-
-        - :doc:`workflows/index`
-        - :doc:`workflows/fluorescence`
-        - :doc:`workflows/scattering`
-        - :doc:`workflows/peak_identification`
-        - :doc:`workflows/apply`
-        - :doc:`validation`
+        * :doc:`Identify bead populations <workflows/peak_identification>`
+        * :doc:`Check detector geometry <workflows/systems>`
+        * :doc:`Review validation recordings <validation>`
+        * :doc:`Investigate a problem <troubleshooting>`
 
     .. container:: rx-card
 
-        **Modeling and internals**
+        **Understand the results**
 
-        Use these pages when you want the theory, assumptions, and implementation
-        references behind the calculations and generated reports.
-
-        - :doc:`theory`
-        - :doc:`references`
-        - :doc:`reports`
-        - :doc:`code`
+        * :doc:`Review model assumptions <theory>`
+        * :doc:`Run worked examples <gallery/index>`
+        * :doc:`Interpret an export report <reports>`
+        * :doc:`Find scientific references <references>`
 
     .. container:: rx-card
 
-        **Worked examples**
+        **Set up RosettaX**
 
-        Run small, inspectable examples that use the same fitting functions as
-        the application. They are a good companion to a first calibration run.
-
-        - :doc:`gallery/index`
-
-
-Recommended reading order
--------------------------
-
-If you want the technical picture first, read these pages in order:
-
-#. :doc:`theory`
-#. :doc:`workflows/index`
-#. :doc:`references`
-#. :doc:`reports`
-
-
-Full documentation map
-----------------------
+        * :doc:`Install or deploy RosettaX <installation>`
+        * :doc:`Find an FCS tool <interface>`
+        * :doc:`Browse the Python API <code>`
+        * :doc:`Read the privacy policy <privacy>`
 
 .. toctree::
     :maxdepth: 2
     :hidden:
 
     Start <quickstart>
-    Guide <interface>
+    Workflows <workflows/index>
     Validation <validation>
     Theory <theory>
-    API <code>
     Resources <resources>
+    API <code>
     Privacy policy <privacy>

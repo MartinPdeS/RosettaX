@@ -105,10 +105,7 @@ class ReferenceTableLayout:
         """
         action_children: list[Any] = []
         if self.action_config is not None:
-            action_children = [
-                dash.html.Div(style={"height": "12px"}),
-                self._build_action_block(),
-            ]
+            action_children = [self._build_action_block()]
         if self.action_config is not None and self.action_config.position == "before":
             children = [*action_children, self._build_reference_table_block()]
         else:
@@ -151,6 +148,15 @@ class ReferenceTableLayout:
                 dash.dash_table.DataTable(
                     id=self.ids.bead_table,
                     columns=self.table_columns,
+                    tooltip_header={
+                        "measured_peak_position": "Measured peak position in arbitrary units",
+                        "particle_refractive_index": "Particle refractive index",
+                        "medium_refractive_index": "Medium refractive index",
+                        "core_refractive_index": "Core refractive index",
+                        "shell_refractive_index": "Shell refractive index",
+                        "core_diameter_nm": "Core diameter in nanometres",
+                        "outer_diameter_nm": "Outer diameter in nanometres",
+                    },
                     data=self.table_data,
                     **{
                         **self._build_table_options(),
@@ -169,35 +175,20 @@ class ReferenceTableLayout:
             ]
         )
 
-        if self.config.show_add_row_button:
-            children.append(self._build_add_row_button_row())
+        if self.config.show_add_row_button and (not self.action_config or self.action_config.position == "before"):
+            children.append(dash.html.Div(self._build_add_row_button(), className="mt-2"))
 
-        return dash.html.Div(
-            children,
-            className="rosettax-reference-table",
-        )
+        return dash.html.Div(children, className="rosettax-reference-table")
 
-    def _build_add_row_button_row(self) -> dash.html.Div:
-        """
-        Build the add row button row.
-        """
-        return dash.html.Div(
-            [
-                dbc.Button(
-                    self.config.add_row_button_label,
-                    id=self.ids.add_row_btn,
-                    n_clicks=0,
-                    color=self.config.add_row_button_color,
-                    outline=self.config.add_row_button_outline,
-                    size="sm",
-                )
-            ],
-            style={
-                "marginTop": "10px",
-                "display": "flex",
-                "gap": "8px",
-                "alignItems": "center",
-            },
+    def _build_add_row_button(self) -> dbc.Button:
+        """Build the same secondary action for standalone and paired table controls."""
+        return dbc.Button(
+            self.config.add_row_button_label,
+            id=self.ids.add_row_btn,
+            n_clicks=0,
+            color=self.config.add_row_button_color,
+            outline=self.config.add_row_button_outline,
+            size="sm",
         )
 
     def _build_action_block(self) -> dash.html.Div:
@@ -207,15 +198,9 @@ class ReferenceTableLayout:
         if self.action_config is None:
             raise RuntimeError("Cannot build action block without action_config.")
 
-        button_style = (
-            self.action_config.button_style
-            if isinstance(self.action_config.button_style, dict)
-            else {
-                "marginTop": "12px",
-            }
-        )
-
         children: list[Any] = []
+        if self.config.show_add_row_button and self.action_config.position == "after":
+            children.append(self._build_add_row_button())
         if self.action_config.status_id:
             children.append(dash.html.Span(
                 id=self.action_config.status_id,
@@ -228,7 +213,8 @@ class ReferenceTableLayout:
             id=self.action_config.button_id,
             n_clicks=0,
             color=self.action_config.button_color,
-            style=button_style,
+            style=self.action_config.button_style or {},
+            class_name="ms-auto",
         ))
 
         if self.action_config.description is not None:

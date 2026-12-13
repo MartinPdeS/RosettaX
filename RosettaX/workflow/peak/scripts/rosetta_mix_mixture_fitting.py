@@ -5,8 +5,49 @@ from collections.abc import Callable
 from scipy.ndimage import gaussian_filter1d
 from scipy.optimize import linear_sum_assignment
 from scipy.signal import find_peaks, peak_widths
+from scipy.special import ndtri
 from sklearn.mixture import GaussianMixture
 from typing import Any
+
+
+def _center_half_widths(*, model: GaussianMixture, sample: np.ndarray) -> np.ndarray:
+    """Estimate conditional 95% Wald half widths for fitted log10 centers.
+
+    Parameters
+    ----------
+    model : GaussianMixture
+        Selected univariate model with k components, including background.
+    sample : ndarray, shape (n, 1)
+        Independent log10 signals actually used to fit this model.
+
+    Returns
+    -------
+    ndarray, shape (k,)
+        Approximate half widths in decades. NaN denotes unresolved information.
+        Conditional on the gate and component model, excluding acquisition drift.
+    """
+    responsibilities = model.predict_proba(sample)
+    scales = np.sqrt(model.covariances_[:, 0, 0])
+    residuals = (sample - model.means_[:, 0]) / scales
+    # Outer products of per-event likelihood scores estimate joint information.
+    # Include nuisance widths and all but one weight logit to account for overlap.
+    scores = np.column_stack((
+        responsibilities * residuals,
+        responsibilities * (residuals**2 - 1),
+        (responsibilities - model.weights_)[:, :-1],
+    ))
+    information = scores.T @ scores
+    unavailable = np.full(scales.shape, np.nan)
+    if not np.isfinite(information).all():
+        return unavailable
+    try:
+        if np.linalg.cond(information) >= 1 / np.sqrt(np.finfo(float).eps):
+            return unavailable
+        variances = np.diag(np.linalg.inv(information))[:scales.size]
+    except np.linalg.LinAlgError:
+        return unavailable
+    # The center scores use units of one component standard deviation.
+    return ndtri(0.975) * scales * np.sqrt(variances)
 
 
 def find_mixture_scatter_peaks(
@@ -126,6 +167,7 @@ def find_mixture_scatter_peaks(
     model = min(models, key=lambda fitted: fitted.bic(sample))
     means = model.means_[:, 0]
     deviations = np.sqrt(model.covariances_[:, 0, 0])
+    half_widths = _center_half_widths(model=model, sample=sample)
     drift = np.zeros(means.size)
     bootstrap_means = np.empty((means.size, 3))
     for repeat in range(3):
@@ -221,6 +263,11 @@ def find_mixture_scatter_peaks(
             and not regional_edge and len(reasons) == 1,
             "bootstrap_positions": (10 ** bootstrap_means[index]).tolist(),
         })
+        # Selection diagnostics can recover truncated peaks but cannot restore
+        # the missing tail needed for a reliable center interval.
+        width = half_widths[index]
+        if not reasons and np.isfinite(width) and 0 < width < 300 - abs(center):
+            all_peaks[-1]["position_ci95"] = [float(10 ** (center - width)), float(10 ** (center + width))]
     all_peaks.sort(key=lambda peak: peak["mean"])
     return {
         "all_peaks": all_peaks,

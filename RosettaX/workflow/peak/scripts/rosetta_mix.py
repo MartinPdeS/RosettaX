@@ -1035,6 +1035,7 @@ def find_marker_scatter_points(
                     "r2": scatter_peak.get("r2"),
                     "cv": scatter_peak.get("cv"),
                     "bootstrap_positions": scatter_peak.get("bootstrap_positions"),
+                    "position_ci95": scatter_peak.get("position_ci95"),
                 },
                 "rejected_peaks": [],
                 "recovered_from_clipped_fluorescence": clipped_gate is not None,
@@ -1254,6 +1255,14 @@ def build_rosetta_detection_result(
         "y_upper_gate": fluorescence.baseline_upper_gate,
         "fluorescence_saturation_intensity": float(fluorescence.saturation_intensity),
     }
+    measured_peaks = [
+        *scatter.analysis.get("validated_peaks", []),
+        *(item.get("selected_peak") or {} for item in markers.diagnostics),
+    ]
+    peak_lines_payload["peak_position_intervals"] = [
+        {"position": float(peak["mean"]), "limits": peak["position_ci95"]}
+        for peak in measured_peaks if peak.get("position_ci95")
+    ]
     scatter_bootstrap = [
         {"position": peak["mean"], "replicates": peak["bootstrap_positions"]}
         for peak in scatter.analysis.get("validated_peaks", [])

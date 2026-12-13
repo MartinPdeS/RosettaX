@@ -9,6 +9,7 @@ if __name__ == "__main__":
 
 import numpy as np
 import pytest
+from RosettaX.workflow.plotting.uncertainty import format_interval
 from RosettaX.workflow.plotting.models import (
     AxisOptions,
     HistogramOptions,
@@ -142,3 +143,16 @@ def test_density_resolves_nearly_identical_coordinates():
         colormap_log_scale=False, number_of_bins=5,
     )
     np.testing.assert_array_equal(values, [2, 2, 1])
+
+
+@pytest.mark.parametrize(("center", "lower", "upper", "expected"), [
+    (5869.6, 5759.57, 5981.75, ("5.87e3", "5.76e3", "5.98e3")),
+    (1.234567, 1.231111, 1.237999, ("1.2346", "1.2311", "1.2380")),
+    (5.4e-7, 5.1e-7, 5.7e-7, ("5.40e-7", "5.10e-7", "5.70e-7")),
+    (31.0, 30, 33, ("31.0", "30.0", "33.0")),
+    (-1.0, -1.02, -0.5, ("-1.000", "-1.020", "-0.500")),
+    (2, 2, 2, ("2", "2", "2")),
+])
+def test_interval_display_precision(center, lower, upper, expected):
+    """Align the value and both endpoints to the more precise half-width."""
+    assert format_interval(center=center, lower=lower, upper=upper) == expected

@@ -120,6 +120,7 @@ def make_collapsible_section_card(
             ),
             dash.html.Span(
                 collapse_label(is_open=is_open),
+                className="workflow-toggle-label",
                 id=_component_id(
                     id_type=TOGGLE_LABEL_ID_TYPE,
                     page_name=page_name,
@@ -138,6 +139,7 @@ def make_collapsible_section_card(
         ),
         n_clicks=0,
         role="button",
+        className="workflow-toggle",
         tabIndex=0,
         style={
             "display": "flex",

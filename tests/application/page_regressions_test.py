@@ -203,8 +203,7 @@ class Test_ScatteringModelLayout:
         assert section.ids.detector_configuration_model in component_ids
         assert section.ids.detector_configuration_type in component_ids
         assert section.ids.detector_configuration_preset in component_ids
-        heading = _find_component_by_id(layout, section.ids.detector_configuration_heading)
-        assert heading.children == "Detector preset"
+        assert "Detector preset" not in _collect_text(layout)
         assert {"Brand", "Model", "Detector", "Auto-detect"}.issubset(_collect_text(layout))
 
         custom_values_container = _find_component_by_id(
@@ -259,6 +258,8 @@ def test_compute_coupling_action_follows_the_standards_table() -> None:
     assert results_props["tab_id"] == "results"
     assert not results_props.get("disabled", False)
     empty_results, results_content = results.children
+    assert "Diagnostics" not in _collect_text(results)
+    assert "RosettaX reference version" not in " ".join(_collect_text(results))
     assert empty_results.id == section.ids.coupling_results_empty
     assert results_content.id == section.ids.coupling_results_content
     assert results_content.hidden
@@ -268,8 +269,11 @@ def test_compute_coupling_action_follows_the_standards_table() -> None:
     assert table_position < action_position
     assert "Compute coupling" in _collect_text(setup.children[action_position])
     assert section.ids.compute_model_status in children_ids[action_position]
+    assert "Detector geometry" not in _collect_text(setup)
+    assert section.model_section.ids.optical_configuration_preview not in _collect_component_ids(setup)
     assert section.ids.graph_model not in _collect_component_ids(setup)
-    assert {section.ids.graph_model, section.ids.graph_diameter_peak_position} <= _collect_component_ids(results)
+    assert section.ids.graph_model in _collect_component_ids(results)
+    assert sum(isinstance(child, dash.dcc.Graph) for child in results_content._traverse()) == 1
     for columns in (section.sphere_table_columns, section.core_shell_table_columns):
         assert columns[-1]["name"] == "Cross section [nm²]"
 
@@ -519,6 +523,26 @@ class Test_DocumentationPage:
         assert page._id("reports") not in component_ids
         assert "How detector support works" not in text_nodes
 
+    def test_workflow_guides_link_to_tools_and_documentation(self, monkeypatch) -> None:
+        """Check that the searchable index and each guide expose a complete path."""
+        monkeypatch.setattr(dash, "register_page", lambda *args, **kwargs: None)
+        documentation = importlib.import_module("RosettaX.pages.p07_documentation.main")
+        index = documentation.layout()
+        assert "documentation-search" in _collect_component_ids(index)
+        assert "documentation-matches" in _collect_component_ids(index)
+        links = _collect_component_hrefs(index)
+        assert {"/help", "/sample-files", "/tutorials"} <= links
+        for slug, destination in (
+            ("fluorescence", "/fluorescence"),
+            ("scattering", "/scattering"),
+            ("apply", "/calibrate"),
+            ("fcs-tools", "/fcs-inspector"),
+        ):
+            assert f"/documentation/{slug}" in links
+            guide = documentation.guide_layout(slug=slug)
+            assert {"/documentation", destination} <= _collect_component_hrefs(guide)
+            assert documentation.GUIDES[slug].title in _collect_text(guide)
+
     def test_layout_links_to_documentation_deep_dive_pages(self, monkeypatch) -> None:
         """Check layout links to documentation deep dive pages."""
         monkeypatch.setattr(dash, "register_page", lambda *args, **kwargs: None)
@@ -677,7 +701,9 @@ class Test_DocumentationDeepDivePages:
                 assert len(graphs) == 1 + has_fit
                 assert all(graph["data"] for graph in graphs)
                 assert f"{validation.VALIDATION_PATH}/{workflow}" in _collect_component_hrefs(detail)
-            assert expected == links
+            assert links == expected | {
+                "/documentation", f"/documentation/{workflow}", "/documentation/regression-models",
+            }
 
     def test_supported_cytometers_page_layout_contains_catalog_and_contact(
         self, monkeypatch
@@ -695,6 +721,11 @@ class Test_DocumentationDeepDivePages:
         hrefs = _collect_component_hrefs(layout)
 
         assert "Supported Flow Cytometers" in text_nodes
+        assert cytometer_docs_main.GEOMETRY_ID not in _collect_component_ids(layout)
+        assert cytometer_docs_main.PRESET_ID not in _collect_component_ids(layout)
+        assert "/documentation/supported-cytometers/agilent-novocyte" in hrefs
+        additional = cytometer_docs_main.build_model_detail_page(model="agilent-novocyte")
+        assert "Agilent NovoCyte FSC" in _find_component_by_id(additional, cytometer_docs_main.PRESET_ID).options
         assert "FACSCanto II" not in text_nodes
         assert "/documentation/supported-cytometers/sony-id7000" in hrefs
         assert "FACSymphony A5" in text_nodes
@@ -706,7 +737,16 @@ class Test_DocumentationDeepDivePages:
         monkeypatch.setattr(dash, "register_page", lambda *args, **kwargs: None)
         page = importlib.import_module("RosettaX.pages.p12_docs_supported_cytometers.main")
         monkeypatch.setattr(page.ModelConfiguration, "build_optical_configuration_preview_figure", lambda **_: {})
-        assert "Apogee A60-Micro Standard SALS" in _collect_text(page.build_model_detail_page(model="apogee-a60-micro"))
+        layout = page.build_model_detail_page(model="apogee-a60-micro")
+        assert page.GEOMETRY_ID in _collect_component_ids(layout)
+        selector = _find_component_by_id(layout, page.PRESET_ID)
+        assert "Apogee A60-Micro Standard SALS" in selector.options
+        assert "Apogee A60-Micro Modified MALS" in selector.options
+        assert "Generic detector" not in selector.options
+        _, settings = page.update_geometry("Apogee A60-Micro Modified MALS")
+        assert "Modified MALS" in settings
+        assert "_path" not in settings
+        assert page.GEOMETRY_ID not in _collect_component_ids(page.build_model_detail_page(model="bd-facsymphony-a5"))
         assert "BD FACSymphony A5" in _collect_text(page.build_model_detail_page(model="bd-facsymphony-a5"))
 
     def test_regression_models_page_layout_contains_fit_descriptions(
@@ -959,5 +999,22 @@ def test_compute_coupling_reports_backend_failure(monkeypatch):
         1.3, 0.0, 0.117, 1000, 28.8, 0.0, "Apogee A50-Micro Standard LALS", None, {},
     )
     assert output[0] is dash.no_update
-    assert "PyMieSim" in output[-2]
-    assert output[-1] == "setup"
+    assert "PyMieSim" in output[-1].children
+    assert output[-1].role == "alert"
+
+
+def test_compute_coupling_leaves_tab_selection_to_user(monkeypatch):
+    """Update results without writing to the selected tab."""
+    section = ReferenceTable(page=SimpleNamespace(ids=ScatteringIds()), section_number=3)
+    dependencies = []
+
+    def capture(*args, **kwargs):
+        """Collect the registered Dash dependencies."""
+        dependencies.extend(args)
+        return lambda callback: callback
+
+    monkeypatch.setattr(dash, "callback", capture)
+    section._register_compute_model_callback()
+    outputs = [item.component_id for item in dependencies if isinstance(item, dash.Output)]
+    assert section.ids.bead_table in outputs
+    assert section.ids.coupling_tabs not in outputs

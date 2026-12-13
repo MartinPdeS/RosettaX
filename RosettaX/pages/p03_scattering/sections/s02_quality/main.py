@@ -29,7 +29,6 @@ class DataQuality:
                 ),
             )),
             dbc.CardBody([
-                dash.html.P("Inspect the selected channels and the latest peak detection before fitting. This review is optional."),
                 dbc.Button("Test data quality", id=ids.run, color="primary", n_clicks=0),
                 dash.dcc.Store(id=ids.snapshot),
                 dash.html.Div("Select a file and detector channels, then test data quality.", id=ids.result, style={"marginTop": "12px"}),

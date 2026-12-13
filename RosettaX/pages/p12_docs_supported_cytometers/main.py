@@ -20,6 +20,74 @@ PAGE_NAME = "documentation-supported-cytometers"
 SUPPORTED_CYTOMETERS = supported_cytometers()
 
 CATALOG_PATH = "/documentation/supported-cytometers"
+PRESET_ID = f"{PAGE_NAME}-preset"
+GEOMETRY_ID = f"{PAGE_NAME}-geometry"
+SETTINGS_ID = f"{PAGE_NAME}-settings"
+
+
+def _preset_models(*, model: str) -> tuple[str, ...]:
+    """Map validation recording labels to installed optical layouts."""
+    apogee = {"A60 Micro": "A60-Micro", "A50 Micro": "A50-Micro", "MicroPLUS": "MicroPLUS"}
+    if model in apogee:
+        return (f"{apogee[model]} Standard", f"{apogee[model]} Modified")
+    return (model,)
+
+
+def _detector_names(*, model: str) -> list[str]:
+    """List the detector presets for one instrument."""
+    models = _preset_models(model=model)
+    return [
+        name for name, preset in load_detector_configuration_presets().items()
+        if preset.get("instrument") in models
+    ]
+
+
+def _geometry_viewer(*, preset_names: list[str]) -> dbc.Card:
+    """Render one interactive scene at a time to limit WebGL usage."""
+    return build_documentation_card(
+        title="3D detector geometry",
+        subtitle="Drag to rotate. Scroll to zoom. The preview assumes a medium refractive index of 1.333.",
+        body=[
+            html.Label("Detector preset", htmlFor=PRESET_ID, className="visually-hidden"),
+            dcc.Dropdown(id=PRESET_ID, options=preset_names, value=preset_names[0], clearable=False),
+            dcc.Loading(dcc.Graph(
+                id=GEOMETRY_ID,
+                config={"responsive": True, "displaylogo": False, "scrollZoom": True},
+                style={"height": "clamp(340px, 52vh, 560px)"},
+            )),
+            html.Details([
+                html.Summary("Preset settings"),
+                html.Pre(id=SETTINGS_ID, className="small mt-2 mb-0", style={"whiteSpace": "pre-wrap", "overflowWrap": "anywhere"}),
+            ]),
+        ],
+        min_height="unset",
+    )
+
+
+@dash.callback(
+    dash.Output(GEOMETRY_ID, "figure"),
+    dash.Output(SETTINGS_ID, "children"),
+    dash.Input(PRESET_ID, "value"),
+)
+def update_geometry(preset_name: str):
+    """Build the selected detector scene and its public preset settings."""
+    preset = load_detector_configuration_presets().get(preset_name)
+    if not preset or not preset.get("instrument"):
+        raise dash.exceptions.PreventUpdate
+    figure = ModelConfiguration.build_optical_configuration_preview_figure(
+        detector_numerical_aperture=preset["detector_numerical_aperture"],
+        detector_cache_numerical_aperture=preset.get("detector_cache_numerical_aperture", 0),
+        blocker_bar_numerical_aperture=preset.get("blocker_bar_numerical_aperture", 0),
+        medium_refractive_index=1.333,
+        detector_phi_angle_degree=preset.get("detector_phi_angle_degree", 0),
+        detector_gamma_angle_degree=preset.get("detector_gamma_angle_degree", 0),
+        detector_sampling=preset["detector_sampling"],
+        detector_configuration_preset=preset_name,
+    )
+    settings = {key: value for key, value in preset.items() if not key.startswith("_")}
+    return figure, json.dumps(settings, indent=2, sort_keys=True)
+
+
 def model_slug(*, brand: str, model: str) -> str:
     """Return the stable URL segment for a supported instrument."""
     manufacturer = {"Beckman Coulter": "beckman-coulter", "Miltenyi Biotec": "miltenyi"}.get(brand, brand)
@@ -33,16 +101,26 @@ MODEL_DETAILS = {
 }
 
 
+def _additional_models() -> dict[str, tuple[str, str]]:
+    """Keep preset-only instruments separate from validation recordings."""
+    recorded = {layout for _, model in MODEL_DETAILS.values() for layout in _preset_models(model=model)}
+    instruments = {
+        (preset["manufacturer"], preset["instrument"])
+        for preset in load_detector_configuration_presets().values()
+        if preset.get("instrument") and preset["instrument"] not in recorded
+    }
+    return {model_slug(brand=brand, model=model): (brand, model) for brand, model in sorted(instruments)}
+
+
 def build_model_detail_page(*, model: str = "", **_kwargs) -> dbc.Container:
     """Show the Rosetta channels and any packaged detector geometry."""
     back_link = html.A("Supported cytometers", href=CATALOG_PATH)
-    if model not in MODEL_DETAILS:
+    instrument_model = MODEL_DETAILS.get(model) or _additional_models().get(model)
+    if instrument_model is None:
         return build_documentation_container([html.H2("Detector model unavailable"), back_link])
 
-    brand, display_name = MODEL_DETAILS[model]
-    preset_model = {"A60 Micro": "A60-Micro Standard", "A50 Micro": "A50-Micro Standard", "MicroPLUS": "MicroPLUS Standard"}.get(
-        display_name, display_name,
-    )
+    brand, display_name = instrument_model
+    preset_model = _preset_models(model=display_name)[0]
     instruments = load_instrument_catalog()["instruments"]
     instrument = next((entry for entry in instruments.values() if entry.get("model") == preset_model), {})
     channels = instrument.get("rosetta_channels", {})
@@ -51,42 +129,7 @@ def build_model_detail_page(*, model: str = "", **_kwargs) -> dbc.Container:
             "FACSymphony A5": {"scattering": ["SSC-H"], "green_fluorescence": ["BB515-H"]},
             "Northern Lights": {"scattering": ["SSC-H"], "green_fluorescence": ["B2-H"]},
         }.get(display_name, {})
-    detector_cards = []
-    for preset_name, preset in load_detector_configuration_presets().items():
-        if preset.get("instrument") != preset_model:
-            continue
-        figure = ModelConfiguration.build_optical_configuration_preview_figure(
-            detector_numerical_aperture=preset["detector_numerical_aperture"],
-            detector_cache_numerical_aperture=preset.get("detector_cache_numerical_aperture", 0),
-            blocker_bar_numerical_aperture=preset.get("blocker_bar_numerical_aperture", 0),
-            medium_refractive_index=1.333,
-            detector_phi_angle_degree=preset.get("detector_phi_angle_degree", 0),
-            detector_gamma_angle_degree=preset.get("detector_gamma_angle_degree", 0),
-            detector_sampling=preset["detector_sampling"],
-            detector_configuration_preset=preset_name,
-        )
-        preset_settings = {key: value for key, value in preset.items() if key != "description"}
-        preset_json = json.dumps(preset_settings, indent=2, sort_keys=True)
-        detector_cards.append(html.Section(
-            [
-                html.H2(preset_name, className="h5 mb-2"),
-                dbc.Row([
-                    dbc.Col(dcc.Graph(
-                        figure=figure,
-                        config={"responsive": True, "displaylogo": False},
-                        style={"height": "380px"},
-                    ), lg=8),
-                    dbc.Col([
-                        html.Pre(
-                            preset_json,
-                            className="small overflow-auto mb-0 p-3 border rounded",
-                            style={"height": "340px", "whiteSpace": "pre-wrap", "overflowWrap": "anywhere"},
-                        ),
-                    ], lg=4),
-                ], className="g-3 align-items-center"),
-            ],
-            className="border rounded p-3",
-        ))
+    preset_names = _detector_names(model=display_name)
     return build_documentation_container(
         [
             build_documentation_guide_header(
@@ -105,8 +148,8 @@ def build_model_detail_page(*, model: str = "", **_kwargs) -> dbc.Container:
                     ], className="mb-0")],
                     min_height="unset",
                 ),
-                html.Div(detector_cards, className="d-grid gap-3", style={"gridAutoRows": "1fr"}) if detector_cards else None,
-                *([] if detector_cards else [dbc.Alert(
+                _geometry_viewer(preset_names=preset_names) if preset_names else None,
+                *([] if preset_names else [dbc.Alert(
                     "A 3D preview is available when RosettaX has a dedicated geometry preset for the model. "
                     "This model has a validation recording but no packaged geometry preset.",
                     color="secondary", className="mb-0",
@@ -135,13 +178,20 @@ class SupportedCytometersDocumentationPage:
                 build_documentation_guide_header(
                     hero_id=self._id("hero"),
                     title="Supported Flow Cytometers",
-                    description="See which instruments have FCS recordings in the Rosetta validation suite and browse packaged detector presets.",
+                    description="Select a model to see its channels and available 3D detector views.",
                     related=[
                         ("Peak scripts", "/documentation/peak-scripts"),
                         ("Regression models", "/documentation/regression-models"),
                     ],
                 ),
                 self._supported_cytometers_card(),
+                html.Details([
+                    html.Summary("Additional models without validation recordings"),
+                    html.Ul([
+                        html.Li(html.A(f"{brand} {model}", href=f"{CATALOG_PATH}/{slug}"))
+                        for slug, (brand, model) in _additional_models().items()
+                    ], className="mt-2 mb-0"),
+                ], className="mt-3"),
                 html.Div(style={"height": "18px"}),
                 dbc.Row(
                     [
@@ -164,6 +214,7 @@ class SupportedCytometersDocumentationPage:
 
     def _supported_cytometers_card(self) -> dbc.Card:
         """List instrument models represented in cross-device Rosetta validation."""
+        available_models = {preset.get("instrument") for preset in load_detector_configuration_presets().values()}
         return build_documentation_card(
             title="Supported cytometers",
             subtitle="Each model has a recording in the Rosetta validation suite. Some recordings exercise warning paths when the data cannot support sizing.",
@@ -174,7 +225,7 @@ class SupportedCytometersDocumentationPage:
                         html.Tr([
                             html.Td(brand),
                             html.Td(html.A(model, href=f"{CATALOG_PATH}/{model_slug(brand=brand, model=model)}")),
-                            html.Td("Available" if model in {"A60 Micro", "FACSLyric", "FACSymphony A1", "Aurora"} else "—"),
+                            html.Td("Available" if available_models.intersection(_preset_models(model=model)) else "—"),
                         ])
                         for brand, models in SUPPORTED_CYTOMETERS.items()
                         for model in models

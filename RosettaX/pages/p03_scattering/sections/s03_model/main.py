@@ -73,6 +73,6 @@ class Model:
         """Build the section layout."""
         return layout.get_layout(self)
 
-    def register_callbacks(self) -> None:
+    def register_callbacks(self, *, include_preview: bool = True) -> None:
         """Register the section callbacks."""
-        callbacks.register_callbacks(self)
+        callbacks.register_callbacks(self, include_preview=include_preview)

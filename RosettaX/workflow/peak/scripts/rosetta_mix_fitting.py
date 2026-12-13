@@ -2,6 +2,7 @@
 
 import logging
 import numpy as np
+from scipy.special import stdtrit
 from collections.abc import Callable
 from typing import Any
 
@@ -360,6 +361,16 @@ def find_fit_validate_peaks_1d(
                 "rejection_reasons": rejection_reasons,
             }
         )
+
+        if is_valid and fit_count > 1:
+            # The fitted center is the count-weighted mean of log10 bin centers.
+            # Undo the display CV transform and correct the population variance.
+            log_scale = np.arcsinh(fit_cv)
+            width = stdtrit(fit_count - 1, 0.975) * log_scale / np.sqrt(fit_count - 1)
+            if np.isfinite(width) and 0 < width < 700 - abs(np.log(fit_mean)):
+                all_peaks[-1]["position_ci95"] = [
+                    float(fit_mean * np.exp(-width)), float(fit_mean * np.exp(width)),
+                ]
 
     all_peaks_sorted = sorted(all_peaks, key=lambda peak: float(peak["mean"]))
 

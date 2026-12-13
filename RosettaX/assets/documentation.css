@@ -18,26 +18,80 @@
     margin: 0;
 }
 
+.rosettax-docs-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+
+.rosettax-docs-heading input {
+    width: min(100%, 24rem);
+    padding: 0.55rem 0.8rem;
+    border: 1px solid var(--rosettax-border-color);
+    border-radius: 0.6rem;
+    font: inherit;
+    background: var(--rosettax-surface-background);
+    color: inherit;
+}
+
+.rosettax-docs-heading label {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+}
+
+.rosettax-docs-matches:not(:empty) {
+    margin-bottom: 1rem;
+    color: var(--bs-secondary-color);
+}
+
 .rosettax-docs-topics {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 23rem), 1fr));
-    gap: 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+    gap: 1.6rem 2.25rem;
 }
 
 .rosettax-docs-topics section {
     min-width: 0;
-    border: 1px solid var(--rosettax-border-color);
-    border-radius: 0.75rem;
-    background: var(--rosettax-surface-background);
 }
 
 #page-content nav.rosettax-docs-topics h2 {
-    font-size: 1rem;
+    font-size: 1.13rem;
     font-weight: 750;
     margin: 0;
-    padding: 0.85rem 1rem;
-    background: var(--rosettax-control-background);
-    border-radius: 0.7rem 0.7rem 0 0;
+    padding-bottom: 0.55rem;
+    border-bottom: 2px solid var(--rosettax-border-color);
+}
+
+.rosettax-docs-steps {
+    max-width: 76ch;
+    padding-left: 1.6rem;
+    margin-bottom: 1.5rem;
+}
+
+.rosettax-docs-steps li {
+    padding: 0.9rem 0 0.9rem 0.5rem;
+    border-top: 1px solid var(--rosettax-border-color);
+}
+
+.rosettax-docs-steps li::marker {
+    color: var(--bs-primary);
+    font-weight: 700;
+}
+
+#page-content .rosettax-docs-guide .rosettax-docs-steps h2 {
+    font-size: 1.12rem;
+    font-weight: 700;
+    margin-bottom: 0.3rem;
+}
+
+.rosettax-docs-steps p {
+    margin: 0;
+    line-height: 1.5;
 }
 
 .rosettax-docs-topics ul {
@@ -54,12 +108,13 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 0.15rem 0.75rem;
-    padding: 0.75rem 1rem;
+    padding: 0.55rem 0.25rem;
     text-decoration: none;
+    color: var(--rosettax-text-color);
 }
 
 .rosettax-docs-topics li:last-child a {
-    border-radius: 0 0 0.7rem 0.7rem;
+    border-radius: 0 0 0.3rem 0.3rem;
 }
 
 .rosettax-docs-topics a:hover,

@@ -27,6 +27,9 @@ globals().update(
     )
 )
 
+# Release builds publish the version list at the GitHub Pages site root.
+html_theme_options["switcher"]["json_url"] = "https://martinpdes.github.io/RosettaX/version_switcher.json"
+
 # Refresh figures and table data from the same reports published in the repository.
 sys.path.insert(0, str(ROOT / "docs"))
 extensions = [*extensions, "validation_figures"]

@@ -7,7 +7,7 @@ from RosettaX.utils import casting, plottings
 from RosettaX.workflow import scattering
 from RosettaX.workflow.parameters.refractive_index import resolve_refractive_index_value
 from RosettaX.workflow.scattering.backend import BackEnd
-from RosettaX.workflow.plotting.uncertainty import add_signal_intervals
+from RosettaX.workflow.plotting.uncertainty import add_signal_intervals, format_interval
 from typing import Any
 
 logger = logging.getLogger(__name__)
@@ -394,8 +394,24 @@ def build_calibration_standard_diameter_peak_position_figure(
     *,
     current_table_rows: list[dict[str, Any]] | None,
     mie_model: Any,
+    peak_payload: dict[str, Any] | None = None,
 ) -> go.Figure:
-    """Build the measured peak position versus standard diameter figure."""
+    """Plot peak locations with conditional within-acquisition uncertainty.
+
+    Parameters
+    ----------
+    current_table_rows : list of dict or None
+        Current bead diameters in nm and measured peak positions in a.u.
+    mie_model : str
+        Determines whether to use the particle or outer diameter.
+    peak_payload : dict or None
+        Committed detection results, including optional 95% center intervals.
+
+    Returns
+    -------
+    go.Figure
+        Measured peaks with asymmetric signal bars only for unique matches.
+    """
     resolved_mie_model = scattering.resolve_mie_model(mie_model)
     diameter_column = (
         "outer_diameter_nm"
@@ -404,6 +420,7 @@ def build_calibration_standard_diameter_peak_position_figure(
     )
     diameter_values: list[float] = []
     measured_peak_values: list[float] = []
+
 
     for row in current_table_rows or []:
         if not isinstance(row, dict):
@@ -430,8 +447,8 @@ def build_calibration_standard_diameter_peak_position_figure(
     ordered_measured_peak_values = np.asarray(measured_peak_values, dtype=float)[point_order]
     figure = go.Figure(
         go.Scatter(
-            x=ordered_diameter_values,
-            y=ordered_measured_peak_values,
+            x=ordered_diameter_values.tolist(),
+            y=ordered_measured_peak_values.tolist(),
             mode="lines+markers+text",
             name="Calibration standards",
             line={"shape": "linear"},
@@ -450,6 +467,113 @@ def build_calibration_standard_diameter_peak_position_figure(
         hovermode="closest",
         uirevision="scattering_standard_diameter_peak_position_graph",
     )
+    if not isinstance(peak_payload, dict) or peak_payload.get("rosetta_settings_preview"):
+        return figure
+
+    # The scattering table rounds detections to one decimal place. Avoid assigning
+    # another population's uncertainty after edits, reordering or rounding ties.
+    intervals = {}
+    for entry in peak_payload.get("peak_position_intervals") or []:
+        try:
+            position = float(entry["position"])
+            lower, upper = map(float, entry["limits"])
+        except (KeyError, TypeError, ValueError):
+            continue
+        if not (0 < lower < position < upper < np.inf):
+            continue
+        key = round(position, 1)
+        intervals[key] = None if key in intervals else (lower, upper)
+
+    plus, minus, labels = [], [], []
+    for signal in ordered_measured_peak_values:
+        limits = intervals.get(signal)
+        if limits and measured_peak_values.count(signal) == 1 and limits[0] < signal < limits[1]:
+            lower, upper = limits
+            plus.append(float(upper - signal))
+            minus.append(float(signal - lower))
+            estimate, low, high = format_interval(center=signal, lower=lower, upper=upper)
+            labels.append(f"{estimate} a.u.<br>Peak center 95% CI [{low}, {high}] a.u.")
+        else:
+            plus.append(None)
+            minus.append(None)
+            labels.append(f"{signal:.1f} a.u.")
+
+    if any(value is not None for value in plus):
+        figure.data[0].update(
+            error_y=dict(type="data", symmetric=False, array=plus, arrayminus=minus, width=5, thickness=1.6),
+            customdata=labels,
+        )
+    return figure
+
+
+def overlay_measured_peaks(
+    *,
+    figure: go.Figure,
+    peak_payload: dict[str, Any] | None,
+) -> go.Figure:
+    """Overlay measured peaks on the styled coupling figure at shared diameters.
+
+    Parameters
+    ----------
+    figure : go.Figure
+        Coupling in watts versus diameter in nanometres. Updated in place.
+    peak_payload : dict or None
+        Saved measured peak positions in arbitrary units versus diameter in nanometres.
+
+    Returns
+    -------
+    go.Figure
+        The coupling figure with an independent right scale when peaks are available.
+    """
+    if not figure.data or not isinstance(peak_payload, dict) or not peak_payload.get("data"):
+        return figure
+
+    try:
+        peaks = go.Figure(peak_payload)
+    except (ValueError, TypeError):
+        logging.getLogger(__name__).exception("Could not restore measured peaks.")
+        return figure
+
+    coupling_color = "#2459a8"
+    peak_color = "#b4490b"
+    figure.update_traces(
+        line_color=coupling_color,
+        marker_color=coupling_color,
+        hovertemplate="%{x:.6~g} nm · %{y:.5g} W<extra></extra>",
+    )
+    # Fixed diameter labels would obscure nearby measurements on the second axis.
+    figure.update_traces(selector=dict(mode="markers+text"), mode="markers", text=None)
+    figure.update_yaxes(color=coupling_color, automargin=True)
+    # Share typography and scale type, leaving each quantity to autorange independently.
+    figure.update_layout(
+        yaxis2=dict(
+            overlaying="y",
+            side="right",
+            color=peak_color,
+            title=dict(text="Measured peak position [a.u.]", font=figure.layout.yaxis.title.font, standoff=10),
+            tickfont=figure.layout.yaxis.tickfont,
+            type=figure.layout.yaxis.type,
+            automargin=True,
+            showgrid=False,
+            zeroline=False,
+        ),
+    )
+    standard = figure.data[-1]
+    measured = peaks.data[0]
+    measured.update(
+        yaxis="y2",
+        name="Measured peaks",
+        mode="lines+markers",
+        text=None,
+        line=dict(color=peak_color, dash="dash", width=standard.line.width),
+        marker=dict(color=peak_color, symbol="diamond-open", size=(standard.marker.size or 7) + 6, line_width=2),
+        hovertemplate="%{x:.6~g} nm · %{y:.5g} a.u.<extra></extra>",
+    )
+    if measured.error_y.array is not None:
+        measured.error_y.color = peak_color
+        measured.name = "Measured peaks (95% CI)"
+        measured.hovertemplate = "%{x:.6~g} nm · %{customdata}<extra></extra>"
+    figure.add_trace(measured)
     return figure
 
 
