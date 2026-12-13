@@ -2,8 +2,8 @@
 
 import logging
 import numpy as np
-from scipy.special import stdtrit
 from collections.abc import Callable
+from scipy.special import stdtrit
 from typing import Any
 
 logger = logging.getLogger(__name__)

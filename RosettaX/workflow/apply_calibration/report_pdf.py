@@ -2,6 +2,7 @@
 
 import textwrap
 from . import report_charts, report_tables
+from .quality import fit_summary
 from .report_document import (
     _build_pdf_document,
     _escape_pdf_text,
@@ -46,7 +47,6 @@ from .report_styles import (
     RUNNING_HEADER_HEIGHT,
 )
 from typing import Any
-from .quality import fit_summary
 
 
 def build_apply_report_pdf_bytes(

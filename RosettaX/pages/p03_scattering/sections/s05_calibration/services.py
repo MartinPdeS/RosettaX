@@ -6,8 +6,8 @@ from dataclasses import dataclass
 from RosettaX.utils import casting, plottings
 from RosettaX.workflow import scattering
 from RosettaX.workflow.parameters.refractive_index import resolve_refractive_index_value
-from RosettaX.workflow.scattering.backend import BackEnd
 from RosettaX.workflow.plotting.uncertainty import add_signal_intervals, format_interval
+from RosettaX.workflow.scattering.backend import BackEnd
 from typing import Any
 
 logger = logging.getLogger(__name__)

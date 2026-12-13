@@ -6,10 +6,10 @@ if __name__ == "__main__":
     raise SystemExit(pytest.main([__file__, "-o", "addopts=", "-v"]))
 
 import dash
-from RosettaX.pages.p03_scattering.sections.s05_calibration import services
 import plotly.graph_objs as go
 import pytest
 from RosettaX.pages.p03_scattering.ids import Ids
+from RosettaX.pages.p03_scattering.sections.s05_calibration import services
 from RosettaX.pages.p03_scattering.sections.s05_calibration.main import Calibration
 from types import SimpleNamespace
 

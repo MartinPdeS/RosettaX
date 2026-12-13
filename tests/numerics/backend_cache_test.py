@@ -9,9 +9,9 @@ if __name__ == "__main__":
 
 import numpy as np
 from RosettaX.pages.p03_scattering.backend import BackEnd
-from unittest.mock import patch
-from types import SimpleNamespace
 from RosettaX.workflow.scattering import backend
+from types import SimpleNamespace
+from unittest.mock import patch
 
 
 class Test_ScatteringBackendCache:

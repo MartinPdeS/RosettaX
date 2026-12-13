@@ -7,19 +7,26 @@ if __name__ == "__main__":
 
 import numpy as np
 import pandas as pd
+import plotly.graph_objects as go
 import pytest
-from RosettaX.pages.p02_fluorescence.sections.s04_calibration.services import build_calibration_figure
-from RosettaX.pages.p03_scattering.sections.s05_calibration.services import build_instrument_response_figure
+from RosettaX.pages.p02_fluorescence.sections.s04_calibration.services import (
+    build_calibration_figure,
+)
+from RosettaX.pages.p03_scattering.sections.s05_calibration.services import (
+    build_instrument_response_figure,
+)
+from RosettaX.workflow.apply_calibration import quality, services
+from RosettaX.workflow.apply_calibration.report import (
+    build_apply_report_payload,
+    build_apply_report_pdf_bytes,
+)
 from RosettaX.workflow.apply_calibration.report_charts import _fit_bars
 from RosettaX.workflow.cross_calibration.services import build_result_figure
 from RosettaX.workflow.peak.core.graph_overlays import _add_peak_ranges
 from RosettaX.workflow.plotting.uncertainty import adjust_fit_bars_for_axis
-import plotly.graph_objects as go
-from RosettaX.workflow.apply_calibration import quality, services
-from RosettaX.workflow.apply_calibration.report import build_apply_report_payload, build_apply_report_pdf_bytes
 from RosettaX.workflow.scattering.calibration_builder import _fit_reference_table
-from RosettaX.workflow.scattering.mie_relation import MieRelation
 from RosettaX.workflow.scattering.fitting import fit_linear_instrument_response
+from RosettaX.workflow.scattering.mie_relation import MieRelation
 
 
 @pytest.fixture

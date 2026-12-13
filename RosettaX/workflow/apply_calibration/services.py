@@ -1,6 +1,5 @@
 
 import numpy as np
-from pathlib import Path
 from . import io, quality
 from .fluorescence import FluorescenceCalibration, apply_legacy_calibration_to_series
 from .payload import CalibrationPayload
@@ -11,6 +10,7 @@ from .scattering import (
 )
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Any
 
 

@@ -1,8 +1,8 @@
 """Plot fitted response intervals separately from observed standards."""
 
-from decimal import Decimal
 import numpy as np
 import plotly.graph_objects as go
+from decimal import Decimal
 from RosettaX.workflow.fit_intervals import fitted_response_limits
 
 

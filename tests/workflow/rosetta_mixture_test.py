@@ -7,7 +7,6 @@ if __name__ == "__main__":
 
 import numpy as np
 import pytest
-from scipy.special import ndtri
 from dataclasses import replace
 from RosettaX.workflow.peak.scripts import rosetta_mix
 from RosettaX.workflow.peak.scripts.base import PeakProcessResult
@@ -15,12 +14,13 @@ from RosettaX.workflow.peak.scripts.rosetta_mix_mixture import (
     MixtureRosettaScatterPeakProcess,
 )
 from RosettaX.workflow.peak.scripts.rosetta_mix_mixture_fitting import (
-    centers_in_observed_valleys,
     _verify_window_peak,
-    fit_marker_regions,
+    centers_in_observed_valleys,
     find_mixture_scatter_peaks,
+    fit_marker_regions,
 )
 from RosettaX.workflow.peak.scripts.rosetta_mix_models import RosettaEventData
+from scipy.special import ndtri
 from types import SimpleNamespace
 
 

@@ -9,7 +9,6 @@ if __name__ == "__main__":
 
 import numpy as np
 import pytest
-from RosettaX.workflow.plotting.uncertainty import format_interval
 from RosettaX.workflow.plotting.models import (
     AxisOptions,
     HistogramOptions,
@@ -24,6 +23,7 @@ from RosettaX.workflow.plotting.transforms import (
     finite_plot_values,
     smooth_histogram_counts,
 )
+from RosettaX.workflow.plotting.uncertainty import format_interval
 
 
 class TestPlottingModels:

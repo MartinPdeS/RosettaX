@@ -1,8 +1,8 @@
 """Deterministic checks on saved calibrations and measured detector signals."""
 
 import numpy as np
-from RosettaX.workflow.fit_intervals import fitted_response_limits
 from .fluorescence import FluorescenceCalibration
+from RosettaX.workflow.fit_intervals import fitted_response_limits
 from RosettaX.workflow.scattering.mie_relation import MieRelation
 from typing import Any
 

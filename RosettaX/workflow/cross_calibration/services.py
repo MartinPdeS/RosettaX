@@ -7,9 +7,9 @@ from datetime import datetime
 from pathlib import Path
 from RosettaX.utils import plottings, service
 from RosettaX.utils.runtime_config import RuntimeConfig
+from RosettaX.workflow.plotting.uncertainty import add_fit_error_bars
 from RosettaX.workflow.save.services import build_json_download_filename
 from RosettaX.workflow.upload.services import read_uploaded_file_bytes
-from RosettaX.workflow.plotting.uncertainty import add_fit_error_bars
 from typing import Any
 
 SUPPORTED_SCHEMA = "rosettax_calibration_v1"
