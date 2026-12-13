@@ -3,7 +3,7 @@
 import dash
 import dash_bootstrap_components as dbc
 from dash import html
-from RosettaX.utils import styling, ui_forms
+from RosettaX.utils import styling
 
 
 def build_layout() -> dbc.Container:
@@ -16,21 +16,8 @@ def build_layout() -> dbc.Container:
     """
     return dbc.Container(
         [
-            dbc.Card(
-                dbc.CardBody(
-                    ui_forms.build_section_intro(
-                        title="Tutorials",
-                        title_component="H2",
-                        description=(
-                            "Follow short visual guides to learn common RosettaX "
-                            "workflows, from loading FCS files to applying a calibration."
-                        ),
-                    ),
-                ),
-                style=ui_forms.build_workflow_section_card_style(
-                    color_name=styling.get_workflow_page_header_color(),
-                ),
-            ),
+            html.H1("Tutorials", className="rosettax-page-banner"),
+            html.P("Follow short visual guides to learn common RosettaX workflows, from loading FCS files to applying a calibration."),
             dbc.Alert(
                 [
                     html.H4("Tutorials are under construction", className="alert-heading"),

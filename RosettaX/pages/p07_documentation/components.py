@@ -20,7 +20,6 @@ def build_documentation_container(
         style={
             "paddingLeft": "0px",
             "paddingRight": "0px",
-            "paddingTop": "12px",
             "paddingBottom": "40px",
         },
     )
@@ -31,42 +30,14 @@ def build_documentation_hero(
     hero_id: str,
     title: str,
     description: str,
-) -> dbc.Card:
-    """
-    Build the shared hero section for documentation pages.
-    """
-    card = dbc.Card(
-        dbc.CardBody(
-            [
-                html.Div(
-                    title,
-                    id=hero_id,
-                    className="rosettax-page-banner",
-                    style={
-                        "fontWeight": "800",
-                        "fontSize": "2.45rem",
-                        "lineHeight": "1.05",
-                        "marginBottom": "10px",
-                    },
-                ),
-                html.Div(
-                    description,
-                    style={
-                        "fontSize": "1.05rem",
-                        "opacity": 0.84,
-                        "maxWidth": "980px",
-                        "marginBottom": "0px",
-                    },
-                ),
-            ],
-            style={"padding": "26px"},
-        )
-    )
-
-    return ui_forms.apply_workflow_section_card_style(
-        card=card,
-        header_font_weight="750",
-        header_font_size="1.02rem",
+) -> html.Header:
+    """Build a standalone documentation heading and description."""
+    return html.Header(
+        [
+            html.H1(title, id=hero_id, className="rosettax-page-banner"),
+            html.P(description),
+        ],
+        className="rosettax-docs-intro",
     )
 
 
@@ -198,8 +169,8 @@ def build_documentation_guide_header(
     """
     return html.Header(
         [
-            html.A("← Documentation", href="/documentation", className="rosettax-docs-back"),
             html.H1(title, id=hero_id, className="rosettax-page-banner"),
+            html.A("← Documentation", href="/documentation", className="rosettax-docs-back"),
             html.P(description),
             html.Nav(
                 [html.A(label, href=href) for label, href in related],

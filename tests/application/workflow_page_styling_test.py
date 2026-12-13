@@ -7,6 +7,10 @@ if __name__ == "__main__":
     raise SystemExit(pytest.main([__file__, "-o", "addopts=", "-v"]))
 
 
+import dash
+import importlib
+import pytest
+from dash import html
 from RosettaX.pages.p02_fluorescence.sections.s00_header import (
     layout as fluorescence_header_layout,
 )
@@ -18,6 +22,20 @@ from types import SimpleNamespace
 
 class Test_WorkflowPageStyling:
     """Regression checks for workflow page styling."""
+
+    def test_guide_banners_start_outside_cards(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        """Keep Guides & examples headings aligned with workflow banners."""
+        monkeypatch.setattr(dash, "register_page", lambda *args, **kwargs: None)
+        monkeypatch.setattr(dash, "get_asset_url", lambda path: f"/assets/{path}")
+        for module in ("p06_help", "p07_documentation", "p09_sample_files", "p25_tutorials"):
+            layout = importlib.import_module(f"RosettaX.pages.{module}.main").layout
+            page = layout() if callable(layout) else layout
+            assert (page.style or {}).get("paddingTop", "0px") == "0px"
+            first = page.children[0]
+            assert isinstance(first, html.Header | html.H1)
+            if "rosettax-page-banner" not in getattr(first, "className", "").split():
+                first = first.children[0]
+            assert "rosettax-page-banner" in first.className.split()
 
     def test_section_step_uses_its_position_for_number_and_color(self) -> None:
         """Look up a section's step after the workflow order changes."""

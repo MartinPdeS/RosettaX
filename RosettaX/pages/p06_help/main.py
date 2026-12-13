@@ -1,7 +1,7 @@
 import dash
 import dash_bootstrap_components as dbc
 from dash import html
-from RosettaX.utils import styling, ui_forms
+from RosettaX.utils import ui_forms
 
 
 class HelpPage:
@@ -15,26 +15,19 @@ class HelpPage:
         """Return the Help page layout."""
         return dbc.Container(
             [
-                dbc.Card(
-                    dbc.CardBody(
-                        [
-                            html.H1("Help", className="rosettax-page-banner"),
-                            html.P("Find a calibration workflow or troubleshoot a problem with your data.", className="mb-3"),
-                            html.Div(
-                                [
-                                    dbc.Button("Sample files", href="/sample-files", color="primary"),
-                                    dbc.Button("Tutorials", href="/tutorials", color="secondary", outline=True),
-                                    dbc.Button("Technical docs", href="/documentation", color="secondary", outline=True),
-                                ],
-                                className="d-flex flex-wrap gap-2",
-                            ),
-                        ],
-                        className="p-4",
-                    ),
-                    className="bg-body-tertiary",
-                    style=ui_forms.build_workflow_section_card_style(
-                        color_name=styling.get_workflow_page_header_color(),
-                    ),
+                html.Header(
+                    [
+                        html.H1("Help", className="rosettax-page-banner"),
+                        html.P("Find a calibration workflow or troubleshoot a problem with your data.", className="mb-3"),
+                        html.Div(
+                            [
+                                dbc.Button("Sample files", href="/sample-files", color="primary"),
+                                dbc.Button("Tutorials", href="/tutorials", color="secondary", outline=True),
+                                dbc.Button("Technical docs", href="/documentation", color="secondary", outline=True),
+                            ],
+                            className="d-flex flex-wrap gap-2",
+                        ),
+                    ]
                 ),
                 html.Section(
                     [
@@ -89,7 +82,7 @@ class HelpPage:
                 self._resources_card(),
             ],
             fluid=True,
-            className="d-flex flex-column gap-4 px-0 pt-3 pb-4",
+            className="d-flex flex-column gap-4 px-0 pb-4",
         )
 
     def _resources_card(self) -> dbc.Card:

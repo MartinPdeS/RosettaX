@@ -31,7 +31,8 @@ class SampleFilesPage:
     def layout(self) -> dbc.Container:
         return dbc.Container(
             [
-                self._build_header_card(),
+                html.H1("Sample files", className="rosettax-page-banner"),
+                html.P("Download fluorescence and scattering calibration recordings or summer school exercises. Each download lists its file size."),
                 self._build_tabs(),
             ],
             fluid=True,
@@ -39,29 +40,6 @@ class SampleFilesPage:
                 **self.style,
                 "paddingLeft": "0px",
                 "paddingRight": "0px",
-            },
-        )
-
-    def _build_header_card(self) -> dbc.Card:
-        return dbc.Card(
-            dbc.CardBody(
-                [
-                    ui_forms.build_section_intro(
-                        title="Sample files",
-                        title_component="H2",
-                        description=(
-                            "Download fluorescence and scattering calibration recordings or summer school exercises. "
-                            "Each download lists its file size."
-                        ),
-                    ),
-                ],
-                style=ui_forms.build_workflow_section_body_style(),
-            ),
-            style={
-                **ui_forms.build_workflow_section_card_style(
-                    color_name=styling.get_workflow_page_header_color(),
-                ),
-                "marginBottom": "16px",
             },
         )
 
