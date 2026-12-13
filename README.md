@@ -27,7 +27,7 @@
 | RosettaX/pages/p05\_settings/sections/s01\_default/schema.py                |       64 |        2 |       14 |        1 |     96.15% |   72, 711 |
 | RosettaX/pages/p05\_settings/sections/s01\_default/services.py              |      165 |       37 |       80 |       14 |     72.65% |20, 30, 33, 39, 42, 64-73, 80-88, 116-119, 127-131, 221, 243, 248-253, 280, 314-317, 336, 391-397, 422 |
 | RosettaX/pages/p05\_settings/state.py                                       |       28 |       28 |        4 |        0 |      0.00% |     2-102 |
-| RosettaX/pages/p07\_documentation/components.py                             |       17 |        2 |        0 |        0 |     88.24% |  124, 151 |
+| RosettaX/pages/p07\_documentation/components.py                             |       16 |        2 |        0 |        0 |     87.50% |   95, 122 |
 | RosettaX/pages/p07\_documentation/validation.py                             |       42 |        2 |       16 |        2 |     93.10% |    71, 76 |
 | RosettaX/pages/p10\_visualization/services.py                               |      238 |       39 |       54 |       19 |     78.77% |68, 75, 88, 106, 232, 247-250, 269, 353-364, 383-384, 406-\>411, 411-\>414, 414-\>417, 502, 528, 567, 577-582, 759-\>758, 780-\>787, 782-\>781, 819, 837-838, 861-862, 885-886, 915, 933, 942, 968-969, 978 |
 | RosettaX/pages/p21\_fcs\_slicer/services.py                                 |       45 |        4 |       10 |        3 |     87.27% |37, 78, 94-95 |
@@ -166,7 +166,7 @@
 | RosettaX/workflow/upload/models.py                                          |       26 |        2 |        0 |        0 |     92.31% |    66, 87 |
 | RosettaX/workflow/upload/services.py                                        |      248 |       69 |       98 |       15 |     69.36% |75-90, 131, 141, 290, 297-299, 307, 310, 339, 341, 348-\>352, 373-\>375, 394, 419-423, 442, 448-\>451, 481, 541, 567-568, 575-578, 594-619, 638-710 |
 | RosettaX/workflow/upload/system.py                                          |       37 |       27 |        8 |        0 |     22.22% |23-59, 69-77 |
-| **TOTAL**                                                                   | **19012** | **5523** | **6522** | **1289** | **66.76%** |           |
+| **TOTAL**                                                                   | **19011** | **5523** | **6522** | **1289** | **66.76%** |           |
 
 26 files skipped due to complete coverage.
 
