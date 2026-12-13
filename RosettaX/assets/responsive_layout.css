@@ -34,6 +34,8 @@
     width: 1.25rem;
     height: 1.25rem;
     background-color: currentColor;
+    -webkit-mask-image: var(--navigation-icon);
+    mask-image: var(--navigation-icon);
     mask-size: contain;
     mask-position: center;
     mask-repeat: no-repeat;
@@ -353,33 +355,94 @@
     }
 }
 
+#page-content .rosettax-page-banner {
+    width: 100%;
+    box-sizing: border-box;
+    margin: 0 0 1rem !important;
+    padding: clamp(1rem, 2vw, 1.5rem) clamp(1rem, 2.2vw, 1.7rem);
+    border-radius: 14px;
+    background:
+        url("workflow-wave.svg") right center / 53% 110% no-repeat,
+        linear-gradient(112deg, #102942, #103c66 60%, #0a5980);
+    color: #fff;
+    font-size: clamp(1.45rem, 2.4vw, 2rem) !important;
+    font-weight: 750 !important;
+    letter-spacing: -.025em;
+    line-height: 1.28 !important;
+    overflow-wrap: anywhere;
+}
+
+#page-content .rosettax-page-banner > h1 {
+    margin: 0;
+    font: inherit;
+    color: inherit;
+}
+
+#page-content .rosettax-docs-heading input {
+    font-size: 1rem;
+    font-weight: 400;
+    color: var(--rosettax-text-color);
+}
+
+#page-content .card-header:has(> .rosettax-page-banner) {
+    padding: 0 !important;
+    border: 0 !important;
+}
+
+#page-content .card-header > .rosettax-page-banner {
+    margin: 0 !important;
+    border-radius: 14px 14px 0 0;
+}
+
 .workflow-steps {
+    --step-accent: #5850a6;
+    --step-active: #fff;
+    --step-number: #f9f9fb;
+    --step-done: #efedfb;
+    --step-label: #625f6e;
     display: grid;
     grid-auto-columns: minmax(0, 1fr);
     grid-auto-flow: column;
-    gap: .5rem;
-    margin-top: .5rem;
+    padding: 4px;
+    border-radius: 14px;
+    background: #e8e7ec;
 }
 
 .workflow-step {
     display: flex;
     align-items: center;
+    justify-content: center;
     gap: .5rem;
     padding: .5rem .3rem;
     min-height: 44px;
+    min-width: 0;
     text-align: left;
     line-height: 1.25;
     background: transparent;
     border: 0;
-    border-bottom: 2px solid var(--rosettax-border-color);
+    border-radius: 11px;
     font-size: .9rem;
-    color: var(--rosettax-text-color);
+    font-weight: 600;
+    color: var(--step-label);
     overflow-wrap: anywhere;
 }
 
-button.workflow-step:hover { background: var(--rosettax-control-background); }
-.workflow-step--current { border-color: #4279d8; font-weight: 650; }
-.workflow-step--complete { border-color: #268566; }
+button.workflow-step:not(.workflow-step--current):hover {
+    background: color-mix(in srgb, var(--step-active) 55%, transparent);
+}
+
+.workflow-step:focus-visible {
+    outline: 2px solid var(--step-accent);
+    outline-offset: -2px;
+}
+
+.workflow-step--current {
+    background: var(--step-active);
+    color: var(--step-accent);
+    box-shadow: 0 2px 6px #25223917;
+}
+
+.workflow-step--complete { color: var(--rosettax-text-color); }
 
 .workflow-step-number {
     display: grid;
@@ -388,15 +451,31 @@ button.workflow-step:hover { background: var(--rosettax-control-background); }
     width: 1.5rem;
     height: 1.5rem;
     border-radius: 50%;
-    background: var(--rosettax-control-background);
+    background: var(--step-number);
+    font-size: .82rem;
     font-variant-numeric: tabular-nums;
 }
 
-.workflow-step--current .workflow-step-number { color: white; background: #265cb9; }
-.workflow-step--complete .workflow-step-number { color: white; background: #187456; }
+.workflow-step--current .workflow-step-number { color: var(--step-active); background: var(--step-accent); }
+.workflow-step--complete .workflow-step-number { color: var(--step-accent); background: var(--step-done); }
+
+:root:has(#theme-link[href*="slate" i]) .workflow-steps {
+    --step-accent: #cdc7ff;
+    --step-active: #424657;
+    --step-number: #3b3e4a;
+    --step-done: #46425e;
+    --step-label: #d3d4dc;
+    background: #242733;
+}
 
 @media (max-width: 760px) {
     .workflow-steps { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .25rem; }
+    .workflow-step { justify-content: flex-start; }
+    .workflow-step:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+
+@media print {
+    #page-content .rosettax-page-banner { background: none; color: black; padding: 0; }
 }
 
 .workflow-toggle-label {
@@ -405,10 +484,6 @@ button.workflow-step:hover { background: var(--rosettax-control-background); }
     width: 1px;
     height: 1px;
     overflow: hidden;
-}
-
-.rosettax-application-shell .card:has(> .card-header .workflow-toggle) {
-    box-shadow: none !important;
 }
 
 .app-diagnostics, .app-diagnostics-inline, .workflow-toggle { overflow-wrap: anywhere; }
@@ -813,6 +888,12 @@ button.workflow-step:hover { background: var(--rosettax-control-background); }
     isolation: isolate;
 }
 
+@media screen {
+    #page-content:has(.rosettax-page-banner) {
+        background-color: color-mix(in srgb, #488fd4 7%, var(--rosettax-surface-background));
+    }
+}
+
 #page-content::before {
     content: "";
     position: absolute;
@@ -908,17 +989,20 @@ button.workflow-step:hover { background: var(--rosettax-control-background); }
     cursor: pointer;
 }
 
-/* Focus overrides the inline section colors only on collapsible workflow cards. */
+/* Keep nested controls flat and reserve the deeper shadow for expanded sections. */
+#page-content:has(.rosettax-page-banner) .card:has(> .card-header):not(.card .card) {
+    border: 1px solid color-mix(in srgb, var(--rosettax-text-color) 17%, var(--rosettax-surface-background)) !important;
+    box-shadow: 0 1px 3px #162b450d, 0 3px 8px #162b450a !important;
+}
+
 #page-content .card:has(> .card-header > .workflow-toggle) {
     --section-fill: #f4f6f9;
     --section-ink: #202936;
     --section-open-fill: #f1f6ff;
     --section-open-ink: #1e509c;
-    --section-open-border: #d6dfe9;
+    --section-open-border: #bdcfe5;
     background: var(--section-fill) !important;
-    border: 1px solid transparent !important;
     border-radius: 12px !important;
-    box-shadow: none !important;
 }
 
 :root:has(#theme-link[href*="slate" i]) #page-content .card:has(> .card-header > .workflow-toggle) {
@@ -926,7 +1010,7 @@ button.workflow-step:hover { background: var(--rosettax-control-background); }
     --section-ink: #e4e9f1;
     --section-open-fill: #243b59;
     --section-open-ink: #bedaff;
-    --section-open-border: #43566f;
+    --section-open-border: #607995;
 }
 
 #page-content .card-header:has(> .workflow-toggle) {
@@ -940,7 +1024,7 @@ button.workflow-step:hover { background: var(--rosettax-control-background); }
 #page-content .card:has(> .card-header > .workflow-toggle):has(> :is(.collapse.show, .collapsing)) {
     background: var(--rosettax-surface-background) !important;
     border-color: var(--section-open-border) !important;
-    box-shadow: 0 3px 10px #162b450a !important;
+    box-shadow: 0 2px 4px #162b450d, 0 6px 16px #162b4514 !important;
 }
 
 #page-content .card:has(> :is(.collapse.show, .collapsing)) > .card-header:has(> .workflow-toggle) {

@@ -626,7 +626,7 @@ def build_fcs_tool_card(*, title: str, children: list[Any]) -> dbc.Card:
     return apply_workflow_section_card_style(
         dbc.Card(
             [
-                dbc.CardHeader(html.H1(title, className="h4 mb-0")),
+                dbc.CardHeader(html.H1(title, className="rosettax-page-banner")),
                 dbc.CardBody(children, className="d-flex flex-column gap-3"),
             ],
         ),
@@ -883,12 +883,14 @@ def build_section_intro(
         )
 
     heading_style = styling.merge_style(default_title_style, title_style_overrides)
+    heading_class = "rosettax-page-banner" if heading_factory is html.H2 else ""
     if title_tooltip_target_id and title_tooltip_id and (title_tooltip_text or description):
         title_content: Any = html.Div(
             [
                 heading_factory(
                     title,
                     id=title_tooltip_target_id,
+                    className=heading_class,
                     style={**heading_style, "margin": "0"},
                     tabIndex=0,
                     **{"aria-describedby": title_tooltip_id},
@@ -903,7 +905,7 @@ def build_section_intro(
             style={"display": "flex", "alignItems": "center", "gap": "8px", **heading_style},
         )
     else:
-        title_content = heading_factory(title, style=heading_style)
+        title_content = heading_factory(title, className=heading_class, style=heading_style)
     children: list[Any] = [title_content]
 
     if description:

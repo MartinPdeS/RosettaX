@@ -393,7 +393,7 @@ class Sidebar:
             children = [
                 html.Span(
                     className="rosettax-navigation-icon",
-                    style={"maskImage": mask, "WebkitMaskImage": mask},
+                    style={"--navigation-icon": mask},
                     **{"aria-hidden": "true"},
                 ),
                 html.Span(label),

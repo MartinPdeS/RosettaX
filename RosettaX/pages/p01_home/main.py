@@ -195,7 +195,10 @@ class HomePage:
 
     def _github_tag_widget(self) -> html.Div:
         """Display the running version inside the home banner."""
-        return html.Div([html.Span("Version:"), html.Strong(resolve_software_version_label())], className="home-hero-version")
+        return html.Div(
+            [html.Span("RosettaX"), html.Strong(resolve_software_version_label())],
+            className="home-hero-version",
+        )
 
     def _hero_section(self, *, metrics: usage_metrics.UsageMetrics) -> html.Section:
         """Introduce the application and place project actions inside the banner."""
@@ -205,16 +208,26 @@ class HomePage:
                     html.Div(
                         [
                             self._github_tag_widget(),
-                            html.H1("Flow cytometry calibration", id=self._id("title"), className="home-hero-title"),
+                            html.H1(
+                                ["Flow cytometry ", html.Span("calibration")],
+                                id=self._id("title"),
+                                className="home-hero-title",
+                            ),
                             html.P(
-                                "Build and apply flow-cytometry calibrations, then inspect and prepare FCS data.",
+                                "Calibrate fluorescence and scattering from bead measurements, then apply the results to your FCS files.",
                                 className="home-hero-description",
                             ),
-                            dcc.Link(
-                                ["Apply calibration", html.Span("→", **{"aria-hidden": "true"})],
-                                href="/calibrate",
-                                refresh=False,
-                                className="home-hero-link",
+                            html.Div(
+                                [
+                                    dcc.Link(
+                                        ["Apply calibration", html.Span("→", **{"aria-hidden": "true"})],
+                                        href="/calibrate",
+                                        refresh=False,
+                                        className="home-hero-link",
+                                    ),
+                                    dcc.Link("View guides", href=self.documentation_url, refresh=False, className="home-hero-guide"),
+                                ],
+                                className="home-hero-actions",
                             ),
                         ],
                         className="home-hero-copy",

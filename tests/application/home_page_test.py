@@ -79,12 +79,15 @@ class Test_HomePage:
 
         hero = next(section for section in layout.children if section.className == "home-hero")
         hero_text = _collect_text(hero)
-        assert "Version:" in hero_text
+        assert "RosettaX" in hero_text
         expected_version = home_main.resolve_software_version_label()
         assert expected_version in hero_text
         assert "Support Developer" in text_nodes
         assert "Project resources" not in text_nodes
-        assert "Flow cytometry calibration" in text_nodes
+        heading = next(item for item in _collect_components(hero) if getattr(item, "id", None) == "home-title")
+        assert "".join(_collect_text(heading)) == "Flow cytometry calibration"
+        hero_links = {item.href for item in _collect_components(hero) if hasattr(item, "href")}
+        assert {"/calibrate", "/documentation"} <= hero_links
         assert "Build a calibration" in text_nodes
         assert "FCS tools" in text_nodes
         assert "Sample files & tutorials" in text_nodes

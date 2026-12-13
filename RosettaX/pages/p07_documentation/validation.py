@@ -24,7 +24,7 @@ def validation_layout(*, workflow: str = "", **_kwargs) -> dbc.Container:
     if workflow not in WORKFLOWS:
         return build_documentation_container([
             dcc.Link("← Documentation", href="/documentation", className="rosettax-docs-back"),
-            html.H1("Calibration validation"),
+            html.H1("Calibration validation", className="rosettax-page-banner"),
             html.Ul([html.Li(dcc.Link(f"{name.title()} validation", href=f"{VALIDATION_PATH}/{name}")) for name in WORKFLOWS]),
         ])
     rows = recording_rows(workflow=workflow)
@@ -75,7 +75,7 @@ def validation_detail_layout(*, workflow: str = "", case: str = "", **_kwargs) -
     if row is None:
         return build_documentation_container([back, html.H1("Validation recording unavailable")])
     figures = json.loads((DIRECTORY / f"{workflow}-{validation_case_slug(row=row)}.json").read_text())
-    sections = [back, html.H1(row["Recording"])]
+    sections = [back, html.H1(row["Recording"], className="rosettax-page-banner")]
     if workflow == "fluorescence":
         sections.append(
             html.P(f"{row['Detector']} · {row['Status']} · Peaks found / expected: {row['Found / expected']}")

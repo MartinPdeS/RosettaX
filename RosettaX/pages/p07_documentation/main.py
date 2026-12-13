@@ -61,7 +61,7 @@ class DocumentationPage:
                     html.H1("Documentation", id=self._id("hero")),
                     html.Label("Search guides", htmlFor=self._id("search"), className="visually-hidden"),
                     dbc.Input(id=self._id("search"), type="search", placeholder="Search guides, methods and tools…"),
-                ], className="rosettax-docs-intro rosettax-docs-heading"),
+                ], className="rosettax-docs-intro rosettax-docs-heading rosettax-page-banner"),
                 html.Div(id=self._id("matches"), role="status", className="rosettax-docs-matches"),
                 html.Nav(
                     [

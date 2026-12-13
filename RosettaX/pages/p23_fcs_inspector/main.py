@@ -18,7 +18,7 @@ class FCSInspectorPage:
         """Build the upload and metadata view in one card."""
         card = dbc.Card(
             [
-                dbc.CardHeader(html.H1("FCS Inspector", className="h4 mb-0")),
+                dbc.CardHeader(html.H1("FCS Inspector", className="rosettax-page-banner")),
                 dbc.CardBody(
                     [
                         ui_forms.build_upload_panel(

@@ -58,6 +58,7 @@ class Test_WorkflowPageStyling:
             fluorescence_header_layout.get_layout(section),
             ScatteringHeader(page=SimpleNamespace()).get_layout(),
         ):
+            assert card.children.children[0].children[0].className == "rosettax-page-banner"
             progress = card.children.children[1]
             assert progress.className == "workflow-steps"
             assert "workflow-step--current" in progress.children[0].className

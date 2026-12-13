@@ -41,6 +41,7 @@ def build_documentation_hero(
                 html.Div(
                     title,
                     id=hero_id,
+                    className="rosettax-page-banner",
                     style={
                         "fontWeight": "800",
                         "fontSize": "2.45rem",
@@ -198,7 +199,7 @@ def build_documentation_guide_header(
     return html.Header(
         [
             html.A("← Documentation", href="/documentation", className="rosettax-docs-back"),
-            html.H1(title, id=hero_id),
+            html.H1(title, id=hero_id, className="rosettax-page-banner"),
             html.P(description),
             html.Nav(
                 [html.A(label, href=href) for label, href in related],

@@ -18,7 +18,7 @@ class HelpPage:
                 dbc.Card(
                     dbc.CardBody(
                         [
-                            html.H1("Help", className="mb-2 fw-bold"),
+                            html.H1("Help", className="rosettax-page-banner"),
                             html.P("Find a calibration workflow or troubleshoot a problem with your data.", className="mb-3"),
                             html.Div(
                                 [

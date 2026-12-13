@@ -959,7 +959,7 @@ class Test_SidebarNavigation:
 
         assert label.children == "Scattering"
         assert icon.className == "rosettax-navigation-icon"
-        assert icon.style["maskImage"].startswith('url("data:image/svg+xml,')
+        assert icon.style["--navigation-icon"].startswith('url("data:image/svg+xml,')
         assert icon.to_plotly_json()["props"]["aria-hidden"] == "true"
 
         footer = sidebar.layout().children[-1]

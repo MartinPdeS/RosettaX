@@ -26,7 +26,7 @@ class SettingsPage:
         """Render the settings workspace."""
         if not can_edit_settings():
             return html.Div(
-                [html.H1("Settings"), html.P("Use the sidebar to load a curated profile."),
+                [html.H1("Settings", className="rosettax-page-banner"), html.P("Use the sidebar to load a curated profile."),
                  html.A("Administrator sign-in", href="/admin/login?next=/settings")],
                 className="settings-page settings-heading",
             )
@@ -34,7 +34,7 @@ class SettingsPage:
             [
                 html.Header(
                     [
-                        html.H1("Settings"),
+                        html.H1("Settings", className="rosettax-page-banner"),
                         html.P(
                             "Manage browser profiles and choose the defaults RosettaX uses for your workflows."
                         ),
