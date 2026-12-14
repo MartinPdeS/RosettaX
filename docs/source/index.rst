@@ -1,13 +1,13 @@
 RosettaX documentation
 ======================
 
-.. image:: _static/logo.svg
+.. image:: ../images/logo-light.svg
    :alt: RosettaX
    :align: center
    :width: 420px
    :class: only-light
 
-.. image:: _static/logo-dark.svg
+.. image:: ../images/logo-dark.svg
    :alt: RosettaX
    :align: center
    :width: 420px

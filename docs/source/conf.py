@@ -17,12 +17,12 @@ globals().update(
         package=package,
         version="auto",
         repository=repository,
-        logo="_static/logo.svg",
+        logo="../images/logo-light.svg",
         favicon="_static/favicon.svg",
         gallery_options={"abort_on_example_error": True},
         logo_text="",
         logo_alt_text="RosettaX home",
-        html_theme_options={"logo": {"image_dark": "_static/logo-dark.svg"}},
+        html_theme_options={"logo": {"image_dark": "../images/logo-dark.svg"}},
         html_css_files=["layout.css"],
     )
 )

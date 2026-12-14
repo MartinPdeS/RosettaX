@@ -16,7 +16,7 @@ project = root.parents[0]
 
 documentation = root.parents[0].joinpath("docs")
 
-logo = documentation.joinpath("images/logo.png")
+logo = documentation.joinpath("images/logo-light.svg")
 
 css = documentation.joinpath("source/_static/default.css")
 

@@ -1,7 +1,11 @@
 RosettaX
 ========
 
-.. image:: https://raw.githubusercontent.com/MartinPdeS/RosettaX/HEAD/RosettaX/assets/logo/logo_light.svg
+.. image:: https://raw.githubusercontent.com/MartinPdeS/RosettaX/HEAD/docs/images/logo-light.svg#gh-light-mode-only
+   :alt: RosettaX logo
+   :width: 100%
+
+.. image:: https://raw.githubusercontent.com/MartinPdeS/RosettaX/HEAD/docs/images/logo-dark.svg#gh-dark-mode-only
    :alt: RosettaX logo
    :width: 100%
 
