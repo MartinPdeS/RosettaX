@@ -34,11 +34,7 @@ class Peaks:
             "Select the scattering detector channel, inspect the event distribution, "
             "and detect the bead population peaks from the uploaded FCS file."
         ),
-        hover_description=(
-            "Use this section to detect bead population peaks in the scattering "
-            "reference FCS file. The selected peak positions are passed to the "
-            "calibration standard table and used later to fit the instrument response."
-        ),
+        hover_description="Select the scatter channel and check that each peak matches a bead population.",
     )
 
     def __init__(

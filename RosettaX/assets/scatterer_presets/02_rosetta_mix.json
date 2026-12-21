@@ -9,6 +9,8 @@
   "core_refractive_index_source": "polystyrene",
   "shell_refractive_index": 1.46,
   "shell_refractive_index_source": "phospholipid",
+  "estimated_diameter_sd_percent": 1.5,
+  "estimated_particle_refractive_index_sd": 0.003,
   "particle_diameters_nm": [
     994.0,
     799.0,

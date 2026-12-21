@@ -6,10 +6,15 @@ from dataclasses import dataclass
 from RosettaX.utils import casting, plottings
 from RosettaX.workflow import scattering
 from RosettaX.workflow.parameters.refractive_index import resolve_refractive_index_value
-from RosettaX.workflow.plotting.uncertainty import add_signal_intervals, format_interval
+from RosettaX.workflow.plotting.uncertainty import format_interval
 from RosettaX.workflow.scattering.backend import BackEnd
-from RosettaX.workflow.scattering.bead_uncertainty import propagate_bead_uncertainty
+from RosettaX.workflow.scattering.bead_uncertainty import (
+    build_uncertainty_budget,
+    propagate_bead_uncertainty,
+    propagate_detector_uncertainty,
+)
 from typing import Any
+from uuid import uuid4
 
 logger = logging.getLogger(__name__)
 
@@ -148,6 +153,12 @@ def build_instrument_response_figure(
             mode="markers+text",
             text=[f"{float(diameter):.6g} nm" for diameter in particle_diameters_nm],
             textposition="top center",
+            customdata=[
+                "bottom right" if signal == measured_peak_positions.min() else
+                "top left" if signal == measured_peak_positions.max() else
+                "bottom center" if power < signal * slope + intercept else "top center"
+                for signal, power in zip(measured_peak_positions, expected_coupling_values, strict=True)
+            ],
             name="Calibration standards",
         )
     )
@@ -172,13 +183,9 @@ def build_instrument_response_figure(
             )
         )
 
-    add_signal_intervals(
-        figure=figure, signals=measured_peak_positions, coupling=expected_coupling_values,
-        slope=slope, intercept=intercept, constrained=force_zero_intercept,
-    )
     figure.update_layout(
         xaxis_title="Measured peak position [a.u.]",
-        yaxis_title="Coupling [W]",
+        yaxis_title="Optical coupling",
         separators=".,",
         hovermode="closest",
         uirevision="scattering_instrument_response_graph",
@@ -527,7 +534,14 @@ def overlay_measured_peaks(
     go.Figure
         The coupling figure with an independent right scale when peaks are available.
     """
-    if not figure.data or not isinstance(peak_payload, dict) or not peak_payload.get("data"):
+    if not figure.data:
+        return figure
+
+    figure.update_yaxes(
+        title_text="Optical coupling [W]", title_standoff=12, automargin=True,
+        tickformat=".3~s", tickfont_size=14, nticks=5 if figure.layout.yaxis.type == "log" else 7,
+    )
+    if not isinstance(peak_payload, dict) or not peak_payload.get("data"):
         return figure
 
     try:
@@ -545,7 +559,7 @@ def overlay_measured_peaks(
     )
     # Fixed diameter labels would obscure nearby measurements on the second axis.
     figure.update_traces(selector=dict(mode="markers+text"), mode="markers", text=None)
-    figure.update_yaxes(color=coupling_color, automargin=True)
+    figure.update_yaxes(color=coupling_color)
     # Share typography and scale type, leaving each quantity to autorange independently.
     figure.update_layout(
         yaxis2=dict(
@@ -554,6 +568,8 @@ def overlay_measured_peaks(
             color=peak_color,
             title=dict(text="Measured peak position [a.u.]", font=figure.layout.yaxis.title.font, standoff=10),
             tickfont=figure.layout.yaxis.tickfont,
+            tickformat=".3~s",
+            nticks=figure.layout.yaxis.nticks,
             type=figure.layout.yaxis.type,
             automargin=True,
             showgrid=False,
@@ -723,6 +739,50 @@ def build_missing_input_result(
     )
 
 
+def style_response_plot(*, figure: go.Figure) -> None:
+    """Expose available bands through the legend, leaving the curve clear initially."""
+    if not any(trace.name == "Instrument response fit" for trace in figure.data):
+        return
+    figure.update_yaxes(title_text="Optical coupling", tickformat=".3~s", ticksuffix="W",
+                        title_standoff=14, automargin=True)
+    figure.update_xaxes(title_text="Measured signal (a.u.)", automargin=True, title_standoff=12,
+                        tickformat=".3~s", tickfont_size=14, showgrid=False)
+    figure.update_yaxes(tickfont_size=14, gridcolor="rgba(116, 144, 176, 0.19)")
+    figure.update_layout(
+        plot_bgcolor="rgba(0,0,0,0)",
+        margin=dict(l=12, r=28, b=12, t=24),
+        showlegend=True,
+        legend=dict(orientation="h", x=0, xanchor="left", y=1.02, yanchor="bottom", borderwidth=0,
+                    itemclick="toggle", font=dict(size=13)),
+    )
+    for trace in figure.data:
+        meta = trace.meta or {}
+        if meta.get("signal_interval") or meta.get("signal_band") or meta.get("detector_band"):
+            trace.visible = False
+            trace.showlegend = False
+        elif meta.get("bead_band"):
+            trace.name = "Bead uncertainty"
+            trace.visible = "legendonly" if len(trace.x) else False
+            trace.showlegend = True
+            trace.fillcolor = "rgba(8, 159, 146, 0.18)"
+            trace.line.update(color="#089f92", width=1)
+            trace.zorder = -1
+        elif trace.name == "Calibration standards":
+            trace.name = "Bead standards"
+            if trace.text:
+                # Plotly stores numeric arrays as binary data after Dash serialization.
+                # The displayed labels remain aligned with the signal order via customdata.
+                if trace.customdata is not None:
+                    trace.textposition = list(trace.customdata)
+                trace.textfont.size = 14
+            trace.marker.update(size=10, color="#2865cc", line=dict(width=1.5, color="#fff"))
+            trace.hovertemplate = "%{text}<br>Signal %{x:.5g} a.u.<br>Coupling %{y:.4~s}W<extra></extra>"
+        elif trace.name == "Instrument response fit":
+            trace.name = "Calibration fit"
+            trace.line.update(color="#13877f", width=2.5)
+            trace.hovertemplate = "Signal %{x:.5g} a.u.<br>Coupling %{y:.4~s}W<extra></extra>"
+
+
 def describe_response_fit(*, figure: go.Figure) -> str:
     """Summarize the measured range and largest relative signal residual."""
     standards, fit = figure["data"][:2]
@@ -737,31 +797,33 @@ def describe_response_fit(*, figure: go.Figure) -> str:
     )
 
 
-def add_bead_band(*, figure: go.Figure, uncertainty: dict[str, Any] | None) -> str:
-    """Shade approximate bead-only coupling limits at fixed signal and summarize the fit."""
+def add_model_band(*, figure: go.Figure, uncertainty: dict[str, Any] | None, source: str) -> str:
+    """Add a source-specific 95% coupling band at fixed measured signals."""
     if not uncertainty:
         return ""
     if uncertainty["nonlinear"]:
-        return "Calibration fitted. Bead response is nonlinear over the entered uncertainties. Band withheld."
+        return f"{source} response is nonlinear. Band withheld."
     lower, upper = uncertainty["coupling_factors_95"]
     fit = next(trace for trace in figure.data if trace.name == "Instrument response fit")
     signal, coupling = np.asarray(fit.x), np.asarray(fit.y)
-    fit.customdata = np.column_stack((coupling * lower, coupling * upper)).tolist()
-    fit.hovertemplate = (
-        "Signal %{x:.4g} a.u.<br>Coupling %{y:.4g} W"
-        "<br>Beads · ≈95% range %{customdata[0]:.4g} – %{customdata[1]:.4g} W<extra></extra>"
-    )
+    key = "detector_band" if source == "Detector" else "bead_band"
     figure.add_trace(go.Scatter(
-        name="Bead uncertainty (≈95%)", mode="lines", fill="toself",
+        name=f"{source} (≈95%)", mode="lines", fill="toself",
         x=np.r_[signal, signal[::-1]].tolist(),
         y=np.r_[coupling * lower, coupling[::-1] * upper].tolist(),
-        fillcolor="rgba(13, 165, 157, 0.22)", line=dict(color="rgba(0,0,0,0)", width=0),
-        hoverinfo="skip", meta={"bead_band": True},
+        visible="legendonly", showlegend=True,
+        line=dict(color="rgba(0,0,0,0)", width=0), hoverinfo="skip",
+        meta={key: True, "relative_sd": uncertainty["log_slope_sd"]},
     ))
-    return (
-        f"Bead uncertainty · {uncertainty['log_slope_sd']:.2%} relative standard uncertainty. "
-        f"Approximate 95% range at fixed signal · −{1 - lower:.2%} to +{upper - 1:.2%}."
-    )
+    return f"{source} {lower - 1:+.2%} / {upper - 1:+.2%}".replace("-", "−")
+
+
+def calibration_bands(*, figure, metadata):
+    """Display bead uncertainty only. Keep the full budget in the calibration metadata."""
+    # Keep legend choices across axis changes, reset them for a fresh fit.
+    figure.update_layout(legend_uirevision=uuid4().hex)
+    text = add_model_band(figure=figure, uncertainty=metadata.get("bead_uncertainty"), source="Beads")
+    return f"Approximate 95% coupling range at fixed signal · {text}" if text else ""
 
 
 def run_solid_sphere_calibration(
@@ -770,9 +832,11 @@ def run_solid_sphere_calibration(
     detector_column: str,
     current_table_rows: list[dict[str, Any]],
     optical_parameters: scattering.OpticalParameters,
+    detector_angular_weighting_json: Any = None,
     force_zero_intercept: bool,
     simulated_curve_point_count: int,
     bead_uncertainties: dict[str, float | None] | None = None,
+    detector_uncertainties: dict[str, Any] | None = None,
 ) -> CalibrationResult:
     """
     Run solid sphere scattering instrument response calibration.
@@ -830,12 +894,19 @@ def run_solid_sphere_calibration(
 
     uncertainty = propagate_bead_uncertainty(
         model=model, parameters=parameters, signals=measured_peak_positions,
-        coupling=expected_coupling_values, **(bead_uncertainties or {}),
+        coupling=expected_coupling_values, rows=[current_table_rows[index] for index in parsed_sphere_rows.row_indices],
+        **(bead_uncertainties or {}),
     )
-    if uncertainty and not force_zero_intercept:
-        raise ValueError("Bead uncertainty requires the zero-intercept fit.")
+    detector_error = propagate_detector_uncertainty(
+        model=model, parameters=parameters, signals=measured_peak_positions, coupling=expected_coupling_values,
+        optics=optical_parameters, deviations=detector_uncertainties, angular_weighting=detector_angular_weighting_json,
+    ) if force_zero_intercept or detector_uncertainties else None
+    if (uncertainty or detector_error) and not force_zero_intercept:
+        raise ValueError("Uncertainty requires the zero-intercept fit.")
     metadata = {
+        "uncertainty_budget": build_uncertainty_budget(detector_error=detector_error, bead_error=uncertainty),
         **({"bead_uncertainty": uncertainty} if uncertainty else {}),
+        **({"detector_uncertainty": detector_error} if detector_error else {}),
         "measured_channel": str(detector_column),
         "uploaded_fcs_path": str(uploaded_fcs_path),
     }
@@ -861,7 +932,7 @@ def run_solid_sphere_calibration(
         intercept=build_result.instrument_response.intercept,
         force_zero_intercept=bool(force_zero_intercept),
     )
-    status = add_bead_band(figure=left_figure, uncertainty=uncertainty)
+    status = calibration_bands(figure=left_figure, metadata=metadata)
     right_figure = build_calibration_standard_mie_relation_figure(
         particle_diameters_nm=particle_diameters_nm,
         expected_coupling_values=expected_coupling_values,
@@ -890,9 +961,11 @@ def run_core_shell_calibration(
     detector_column: str,
     current_table_rows: list[dict[str, Any]],
     optical_parameters: scattering.OpticalParameters,
+    detector_angular_weighting_json: Any = None,
     force_zero_intercept: bool,
     simulated_curve_point_count: int,
     bead_uncertainties: dict[str, float | None] | None = None,
+    detector_uncertainties: dict[str, Any] | None = None,
 ) -> CalibrationResult:
     """
     Run core shell sphere scattering instrument response calibration.
@@ -956,12 +1029,19 @@ def run_core_shell_calibration(
 
     uncertainty = propagate_bead_uncertainty(
         model=model, parameters=parameters, signals=measured_peak_positions,
-        coupling=expected_coupling_values, **(bead_uncertainties or {}),
+        coupling=expected_coupling_values, rows=[current_table_rows[index] for index in parsed_core_shell_rows.row_indices],
+        **(bead_uncertainties or {}),
     )
-    if uncertainty and not force_zero_intercept:
-        raise ValueError("Bead uncertainty requires the zero-intercept fit.")
+    detector_error = propagate_detector_uncertainty(
+        model=model, parameters=parameters, signals=measured_peak_positions, coupling=expected_coupling_values,
+        optics=optical_parameters, deviations=detector_uncertainties, angular_weighting=detector_angular_weighting_json,
+    ) if force_zero_intercept or detector_uncertainties else None
+    if (uncertainty or detector_error) and not force_zero_intercept:
+        raise ValueError("Uncertainty requires the zero-intercept fit.")
     metadata = {
+        "uncertainty_budget": build_uncertainty_budget(detector_error=detector_error, bead_error=uncertainty),
         **({"bead_uncertainty": uncertainty} if uncertainty else {}),
+        **({"detector_uncertainty": detector_error} if detector_error else {}),
         "measured_channel": str(detector_column),
         "uploaded_fcs_path": str(uploaded_fcs_path),
     }
@@ -989,7 +1069,7 @@ def run_core_shell_calibration(
         intercept=build_result.instrument_response.intercept,
         force_zero_intercept=bool(force_zero_intercept),
     )
-    status = add_bead_band(figure=left_figure, uncertainty=uncertainty)
+    status = calibration_bands(figure=left_figure, metadata=metadata)
     right_figure = build_calibration_standard_mie_relation_figure(
         particle_diameters_nm=outer_diameters_nm,
         expected_coupling_values=expected_coupling_values,
@@ -1035,6 +1115,7 @@ def run_scattering_calibration(
     simulated_curve_point_count: int,
     logger: logging.Logger,
     bead_uncertainties: dict[str, float | None] | None = None,
+    detector_uncertainties: dict[str, Any] | None = None,
 ) -> CalibrationResult:
     """
     Run the scattering calibration workflow.
@@ -1107,6 +1188,8 @@ def run_scattering_calibration(
         if resolved_mie_model == "Core/Shell Sphere":
             return run_core_shell_calibration(
                 bead_uncertainties=bead_uncertainties,
+                detector_uncertainties=detector_uncertainties,
+                detector_angular_weighting_json=detector_angular_weighting_json,
                 uploaded_fcs_path=str(uploaded_fcs_path),
                 detector_column=str(detector_column),
                 current_table_rows=current_table_rows,
@@ -1117,6 +1200,8 @@ def run_scattering_calibration(
 
         return run_solid_sphere_calibration(
             bead_uncertainties=bead_uncertainties,
+            detector_uncertainties=detector_uncertainties,
+            detector_angular_weighting_json=detector_angular_weighting_json,
             uploaded_fcs_path=str(uploaded_fcs_path),
             detector_column=str(detector_column),
             current_table_rows=current_table_rows,

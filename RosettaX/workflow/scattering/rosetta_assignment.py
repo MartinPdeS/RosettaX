@@ -10,6 +10,10 @@ from RosettaX.workflow.peak.scripts.rosetta_mix_sizing import (
     DIM_MARKER_DIAMETER_NM,
     ROSETTA_MIX_PARTICLE_DIAMETERS_NM,
 )
+from RosettaX.workflow.scattering.model import (
+    ROSETTA_MIX_PRESET_NAME,
+    get_scattering_calibration_scatterer_preset,
+)
 from typing import Any
 
 MARKER_DIAMETERS = {"Dim marker": DIM_MARKER_DIAMETER_NM, "Bright marker": BRIGHT_MARKER_DIAMETER_NM}
@@ -388,6 +392,10 @@ def resolve_rosetta_model_rows(
     for peak_index, diameter in assignments.items():
         position = round(float(peak_samples[peak_index]["position"]), 1)
         initial_rows[row_indices[position]]["particle_diameter_nm"] = diameter
+
+    preset = get_scattering_calibration_scatterer_preset(ROSETTA_MIX_PRESET_NAME)
+    for index in row_indices.values():
+        preset.apply_uncertainties(row=initial_rows[index], previous_diameter_nm=current_rows[index].get("particle_diameter_nm"))
 
     unresolved = len(row_indices) - len(assignments)
     resolved_evidence = dict(

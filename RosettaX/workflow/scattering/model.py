@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
 from RosettaX.utils import RuntimeConfig
+from RosettaX.utils.casting import as_optional_float
 from RosettaX.workflow import detector, parameters
 from RosettaX.workflow.parameters.refractive_index import (
     format_refractive_index_display,
@@ -42,6 +43,34 @@ class ScatteringCalibrationScattererPreset:
     core_diameters_nm: tuple[float, ...] = ()
     shell_thicknesses_nm: tuple[float, ...] = ()
     description: str = ""
+    estimated_diameter_sd_percent: float | None = None
+    estimated_particle_refractive_index_sd: float | None = None
+
+    def estimated_uncertainties(self, *, diameter_nm: Any) -> dict[str, float]:
+        """Return illustrative 1σ values in nm and absolute RI for a listed size."""
+        diameter = as_optional_float(diameter_nm)
+        if diameter not in self.particle_diameters_nm:
+            return {}
+        estimates = {}
+        if self.estimated_diameter_sd_percent is not None:
+            estimates["particle_diameter_nm_sd"] = round(diameter * self.estimated_diameter_sd_percent / 100, 8)
+        if self.estimated_particle_refractive_index_sd is not None:
+            estimates["particle_refractive_index_sd"] = self.estimated_particle_refractive_index_sd
+        return estimates
+
+    def apply_uncertainties(self, *, row: dict, previous_diameter_nm: Any) -> None:
+        """Set defaults for new sizes, preserving edits and cleared cells for unchanged beads."""
+        diameter = as_optional_float(row.get("particle_diameter_nm"))
+        estimates = self.estimated_uncertainties(diameter_nm=diameter)
+        if diameter != as_optional_float(previous_diameter_nm) or (
+            row.get("bead_uncertainty_preset") and row["bead_uncertainty_preset"] != self.name
+        ):
+            for key in ("particle_diameter_nm_sd", "particle_refractive_index_sd", "bead_uncertainty_preset"):
+                row.pop(key, None)
+        if estimates:
+            for key, value in estimates.items():
+                row.setdefault(key, value)
+            row["bead_uncertainty_preset"] = self.name
 
 
 @lru_cache(maxsize=1)
@@ -121,12 +150,27 @@ def build_scattering_calibration_scatterer_presets() -> dict[str, ScatteringCali
                 for value in preset_payload.get("shell_thicknesses_nm", [])
             ),
             description=str(preset_payload.get("description") or ""),
+            estimated_diameter_sd_percent=preset_payload.get("estimated_diameter_sd_percent"),
+            estimated_particle_refractive_index_sd=preset_payload.get("estimated_particle_refractive_index_sd"),
         )
 
         if preset.name:
             presets[preset.name] = preset
 
     return presets
+
+
+def estimated_bead_inputs(*, row: dict) -> dict[str, str]:
+    """Identify active preset estimates, excluding cleared and edited uncertainties."""
+    name = row.get("bead_uncertainty_preset")
+    if not name:
+        return {}
+    preset = get_scattering_calibration_scatterer_preset(name)
+    estimates = preset.estimated_uncertainties(diameter_nm=row.get("particle_diameter_nm"))
+    return {
+        key.removesuffix("_sd"): preset.name for key, value in estimates.items()
+        if as_optional_float(row.get(key)) == value
+    }
 
 
 def build_scattering_calibration_scatterer_preset_options() -> list[dict[str, str]]:
@@ -650,6 +694,11 @@ class ModelConfiguration:
                 preset_rows=rows,
                 current_rows=current_rows,
             )
+
+        if preset.mie_model == parameters.table.MIE_MODEL_SOLID_SPHERE:
+            for index, row in enumerate(rows):
+                previous = current_rows[index] if current_rows and index < len(current_rows) else {}
+                preset.apply_uncertainties(row=row, previous_diameter_nm=previous.get("particle_diameter_nm"))
 
         return columns, rows
 

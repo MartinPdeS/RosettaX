@@ -6,9 +6,9 @@ from . import services
 from RosettaX.pages.p03_scattering.state import ScatteringPageState
 from RosettaX.ui import WorkflowStep
 from RosettaX.utils import RuntimeConfig, plottings, styling, ui_forms
+from RosettaX.workflow.detector import CUSTOM_DETECTOR_PRESET_NAME
 from RosettaX.workflow.parameters.table import resolve_mie_model
 from RosettaX.workflow.plotting import PlotOptions
-from RosettaX.workflow.plotting.uncertainty import adjust_fit_bars_for_axis
 from RosettaX.workflow.scattering.rosetta_assignment import (
     VALIDATION_MODEL_FIELDS,
     rosetta_confirmed_rows,
@@ -66,27 +66,17 @@ def build_scattering_graph_panel_card(
                     color="#0d6efd",
                     delay_show=150,
                 ),
-                PlotOptions.build_component(
-                    component_id=plot_options_id,
-                    value=default_plot_options,
-                ),
+                dash.html.Details([
+                    dash.html.Summary("Graph settings and fit details", className="small fw-semibold text-primary"),
+                    PlotOptions.build_component(component_id=plot_options_id, value=default_plot_options),
+                    dash.html.Div(footer_content, className="mt-2"),
+                ], className="mt-2"),
             ],
             style={
                 "overflow": "visible",
             },
         )
     )
-
-    if footer_content is not None:
-        card_children.append(
-            dash.html.Div(
-                footer_content,
-                style={
-                    "opacity": 0.95,
-                    "paddingTop": "12px",
-                },
-            )
-        )
 
     return dash.html.Div(card_children, style={"flex": "1 1 0", "minWidth": f"min(100%, {graph_min_width_px}px)"})
 
@@ -119,11 +109,7 @@ class Calibration:
             "Match detected peak positions to the computed coupling values and fit the "
             "scattering calibration relation."
         ),
-        hover_description=(
-            "This section fits the relation between the measured standard peak "
-            "positions and the modeled coupling values in watts from the calibration "
-            "standard table."
-        ),
+        hover_description="Fit the calibration curve, then check how closely it follows the bead markers.",
     )
 
     simulated_curve_point_count = 200
@@ -212,52 +198,8 @@ class Calibration:
         """
         return dbc.CardBody(
             [
-                dash.html.Details(
-                    [
-                        dash.html.Summary("Bead uncertainty (optional)", className="fw-semibold"),
-                        dash.html.P(
-                            "Use the standard uncertainty (1σ) of each certified mean, not the spread of individual beads. "
-                            "Leave unknown values blank. Only entered contributions appear in the teal band.",
-                            className="small text-body-secondary mt-2 mb-2",
-                        ),
-                        dbc.Row([
-                            dbc.Col(
-                                [
-                                    dbc.Label(label, html_for=self.ids.bead_uncertainty(field=field)),
-                                    dbc.Input(
-                                        id=self.ids.bead_uncertainty(field=field), type="text",
-                                        placeholder=example, debounce=True,
-                                    ),
-                                ],
-                                id=self.ids.bead_uncertainty(field=field + "-group"),
-                                xs=12, md=True, style={"display": "none"} if field == "shell_index_sd" else {},
-                            )
-                            for field, label, example in (
-                                ("diameter_percent", "Diameter (%)", "e.g. 1.5"),
-                                ("index_sd", "Particle or core RI (absolute)", "e.g. 0.003"),
-                                ("shell_index_sd", "Shell RI (absolute)", "e.g. 0.002"),
-                            )
-                        ], className="g-2"),
-                        dash.html.Div(
-                            "Diameter errors are independent between sizes. Each material’s refractive index (RI) "
-                            "is shared across sizes. Core and shell dimensions scale together. Recreate the calibration after edits.",
-                            className="small text-body-secondary mt-2",
-                        ),
-                    ],
-                    className="border rounded-3 bg-body-tertiary p-3 mb-3",
-                ),
                 self._build_action_panel(),
-                dash.html.Div(
-                    style={
-                        "height": "18px",
-                    },
-                ),
                 self._build_graph_block(),
-                dash.html.Div(
-                    style={
-                        "height": "12px",
-                    },
-                ),
                 dash.html.Div(
                     id=self.ids.apply_status,
                     style={
@@ -313,12 +255,15 @@ class Calibration:
             tooltip_text=(
                 "This graph shows the fitted relation between measured "
                 "standard peak intensity and modeled coupling in watts. "
-                "Horizontal bars and amber shading show 95% confidence limits for mean signal at fixed coupling. Optional teal shading shows approximate 95% coupling limits from bead properties alone at fixed signal."
+                "Click a legend entry to show or hide its uncertainty band."
             ),
             graph_id=self.ids.graph_calibration,
             plot_options_id=self.ids.instrument_response_plot_options,
             default_plot_options=[],
-            footer_content=self._build_instrument_response_footer(),
+            footer_content=[
+                self._build_instrument_response_footer(),
+                dash.html.Div(id=self.ids.bead_uncertainty(field="details")),
+            ],
         )
 
     def _build_graph_panel_card(
@@ -506,7 +451,6 @@ class Calibration:
             )
         )
 
-        adjust_fit_bars_for_axis(figure=figure)
         return figure
 
     def _apply_plot_options_axis_scales(
@@ -523,7 +467,6 @@ class Calibration:
         figure.update_yaxes(
             type=("log" if PlotOptions.y_log_value in selected_options else "linear")
         )
-        adjust_fit_bars_for_axis(figure=figure)
         return figure
 
     def _resolve_calibration_detector_column(
@@ -603,14 +546,6 @@ class Calibration:
         self._register_graph_style_callback()
         self._register_fit_calibration_callback()
 
-        @dash.callback(
-            dash.Output(self.ids.bead_uncertainty(field="shell_index_sd-group"), "style"),
-            dash.Input(self.page.ids.Parameters.mie_model, "value"),
-        )
-        def hide_shell_uncertainty(mie_model):
-            """Show shell uncertainty only for layered standards."""
-            return {} if resolve_mie_model(mie_model) == "Core/Shell Sphere" else {"display": "none"}
-
         self._register_left_graph_callback()
         self._register_right_graph_callback()
 
@@ -654,10 +589,9 @@ class Calibration:
             dash.Output(self.ids.intercept_out, "children"),
             dash.Output(self.ids.r_squared_out, "children"),
             dash.Output(self.ids.apply_status, "children"),
+            dash.Output(self.ids.bead_uncertainty(field="details"), "children"),
             dash.Input(self.ids.calibrate_btn, "n_clicks"),
-            dash.State(self.ids.bead_uncertainty(field="diameter_percent"), "value"),
-            dash.State(self.ids.bead_uncertainty(field="index_sd"), "value"),
-            dash.State(self.ids.bead_uncertainty(field="shell_index_sd"), "value"),
+            dash.State("generic-detector-uncertainties", "data"),
             dash.State(self.page.ids.State.page_state_store, "data"),
             dash.State(self.page.ids.Scattering.process_dropdown, "value"),
             dash.State(
@@ -697,9 +631,7 @@ class Calibration:
         )
         def fit_scattering_instrument_response(
             n_clicks: int,
-            diameter_percent: str | None,
-            index_sd: str | None,
-            shell_index_sd: str | None,
+            generic_uncertainties: dict[str, float] | None,
             page_state_payload: Any,
             selected_peak_process_name: Any,
             detector_dropdown_ids: list[dict[str, Any]],
@@ -719,7 +651,7 @@ class Calibration:
             detector_gamma_angle_degree: Any,
             detector_configuration_preset: Any,
             detector_angular_weighting_json: Any,
-        ) -> tuple[Any, Any, Any, Any, Any, Any]:
+        ) -> tuple[Any, Any, Any, Any, Any, Any, Any]:
             del n_clicks
 
             page_state = ScatteringPageState.from_dict(
@@ -757,9 +689,7 @@ class Calibration:
                 confirmed_rows = None
 
             result = services.run_scattering_calibration(
-                bead_uncertainties={
-                    "diameter_percent": diameter_percent, "index_sd": index_sd, "shell_index_sd": shell_index_sd,
-                },
+                detector_uncertainties=generic_uncertainties if detector_configuration_preset == CUSTOM_DETECTOR_PRESET_NAME else None,
                 uploaded_fcs_path=page_state.uploaded_fcs_path,
                 detector_column=detector_column,
                 mie_model=mie_model,
@@ -793,10 +723,34 @@ class Calibration:
                 apply_status,
             ) = result.to_tuple()
 
+            uncertainty_details = None
+
             if calibration_payload is not None:
+                metadata = calibration_payload.get("metadata", {})
+                bead_error = metadata.get("bead_uncertainty") or {}
+                withheld = bead_error.get("nonlinear", False)
+                labels = {"bead_size": "Bead size", "bead_refractive_index": "Bead RI", "total": "Total for beads"}
+                budget = {key: metadata.get("uncertainty_budget", {}).get(key) for key in labels}
+                budget["total"] = bead_error.get("log_slope_sd")
+                if bead_error and not withheld:
+                    uncertainty_details = dash.html.Details([
+                        dash.html.Summary("View uncertainty", className="small fw-semibold text-primary"),
+                        dash.html.Div("Select Bead uncertainty in the legend to show or hide the shaded range (≈95%).", className="small mt-2"),
+                        dash.html.Div("Includes Rosetta Mix estimates. Replace them with values from your bead certificate when available.",
+                                      className="small") if bead_error.get("estimated_inputs") else None,
+                        dash.html.Small("Relative uncertainty (1σ) · Available contributions only", className="text-body-secondary"),
+                        dbc.Row([
+                            dbc.Col([
+                                dash.html.Div(labels[key], className="small text-body-secondary"),
+                                dash.html.Strong(f"{value:.2%}") if value is not None else dash.html.Small("Unavailable"),
+                            ], xs=6, md=4)
+                            for key, value in budget.items()
+                        ], className="g-2 mt-0"),
+                        dash.html.Div(apply_status, className="text-body-secondary small mt-1"),
+                    ], className="mt-3")
                 apply_status = dash.html.Div([
-                    dash.html.Strong(result.fit_summary),
-                    dash.html.Div(apply_status, className="text-body-secondary small mt-1"),
+                    dash.html.Div(result.fit_summary, className="small text-body-secondary"),
+                    dash.html.Div(apply_status, className="small mt-1") if withheld else None,
                 ], role="status")
 
             if calibration_payload is not None and confirmed_rows is not None:
@@ -831,6 +785,7 @@ class Calibration:
                 ui_forms.build_diagnostics_message(
                     message=apply_status, source="Create scattering calibration", severity="error",
                 ) if apply_status and calibration_payload is None else apply_status,
+                uncertainty_details,
             )
 
     def _register_left_graph_callback(self) -> None:
@@ -864,7 +819,7 @@ class Calibration:
 
             if not stored_figure:
                 figure = plottings._make_info_figure(
-                    "Click Compute coupling to generate the instrument response graph."
+                    "Select Create calibration to see the response curve."
                 )
 
             else:
@@ -888,10 +843,9 @@ class Calibration:
                 plot_options=plot_options,
             )
 
-            return self.style_calibration_figure(
-                figure=figure,
-                runtime_config_data=runtime_config_data,
-            )
+            figure = self.style_calibration_figure(figure=figure, runtime_config_data=runtime_config_data)
+            services.style_response_plot(figure=figure)
+            return figure
 
     def _register_right_graph_callback(self) -> None:
         """

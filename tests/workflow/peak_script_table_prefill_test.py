@@ -158,6 +158,10 @@ class Test_ScatteringPeakScriptTablePrefill:
 
         measured_row, = [row for row in table_result if row["measured_peak_position"] != ""]
         assert float(measured_row["measured_peak_position"]) == 111.0
+        assert measured_row["particle_diameter_nm_sd"] == 1.5
+        assert measured_row["particle_refractive_index_sd"] == .003
+        assert measured_row["bead_uncertainty_preset"] == "Rosetta Mix"
+        assert all("particle_diameter_nm_sd" not in row for row in table_result if not row["particle_diameter_nm"])
         assert measured_row["particle_refractive_index"] == "Polystyrene(1.59796)"
         assert measured_row["medium_refractive_index"] == "Water(1.33698)"
 

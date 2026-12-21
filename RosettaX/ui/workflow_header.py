@@ -21,7 +21,7 @@ class WorkflowStep:
     title : str
         Title used in the overview and the section card.
     description : str
-        Hover text for the progress step and fallback help for its section.
+        Accessible progress step description and fallback help for its section.
     color_name : str, optional
         Assigned accent color.
     hover_description : str, optional
@@ -328,8 +328,8 @@ def build_workflow_step_cards(
         ]
         props = {
             "className": f"workflow-step workflow-step--{state}",
-            "title": step.description,
             "aria-label": f"Step {step.number}. {step.title}. {state.capitalize()}",
+            "aria-description": step.description,
         }
         if state == "current":
             props["aria-current"] = "step"

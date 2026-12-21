@@ -7,6 +7,10 @@ from RosettaX.workflow.parameters.refractive_index import (
     format_refractive_index_display,
     resolve_refractive_index_source_value,
 )
+from RosettaX.workflow.scattering.model import (
+    ROSETTA_MIX_PRESET_NAME,
+    get_scattering_calibration_scatterer_preset,
+)
 from typing import Any
 
 logger = logging.getLogger(__name__)
@@ -196,6 +200,11 @@ class ScatteringPeakWorkflowAdapter(BasePeakWorkflowAdapter):
                 table_prefill_rows=table_prefill_rows,
                 mie_model=mie_model,
             )
+            if is_rosetta and mie_model == "Solid Sphere":
+                preset = get_scattering_calibration_scatterer_preset(ROSETTA_MIX_PRESET_NAME)
+                for index, row in enumerate(prefilled_rows[:len(table_prefill_rows)]):
+                    previous = working_table_data[index] if working_table_data and index < len(working_table_data) else {}
+                    preset.apply_uncertainties(row=row, previous_diameter_nm=previous.get("particle_diameter_nm"))
             return fill_missing_refractive_indices(
                 rows=prefilled_rows,
                 mie_model=mie_model,

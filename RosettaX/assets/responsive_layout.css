@@ -233,6 +233,53 @@
     display: none;
 }
 
+.section-help {
+    display: inline-flex;
+    align-items: center;
+}
+
+.section-help-button {
+    display: inline-grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    border-radius: 50%;
+    cursor: help;
+}
+
+.section-help-button > span {
+    display: grid;
+    place-items: center;
+    width: 1.1rem;
+    height: 1.1rem;
+    border: 1.5px solid currentColor;
+    border-radius: 50%;
+    font: 700 .76rem/1 system-ui, sans-serif;
+    opacity: .75;
+}
+
+.section-help-button:is(:hover, :focus-visible) {
+    background: color-mix(in srgb, currentColor 9%, transparent);
+}
+
+.section-help-tooltip {
+    --bs-tooltip-bg: #1d344e;
+    --bs-tooltip-opacity: 1;
+    --bs-tooltip-color: #fff;
+}
+
+.section-help-tooltip .tooltip-inner {
+    max-width: min(18rem, 80vw);
+    padding: .6rem .8rem;
+    text-align: left;
+    line-height: 1.45;
+    border-radius: .55rem;
+}
+
 .rosettax-workflow-card-title {
     display: flex;
     align-items: center;
@@ -702,6 +749,11 @@ button.workflow-step:not(.workflow-step--current):hover {
 }
 .peak-result tr:has(.peak-position-button) { cursor: pointer; }
 .peak-result tr:has([aria-pressed="true"]) > td { --bs-table-bg-state: var(--bs-warning-bg-subtle, #fff0ca); }
+
+/* The bead uncertainty switch owns column visibility on this table. */
+.scattering-coupling-card .dash-spreadsheet-menu-item:has(> button.show-hide) {
+    display: none;
+}
 
 .scattering-coupling-tabs.nav-tabs {
     --coupling-tab-accent: #1d5cc9;

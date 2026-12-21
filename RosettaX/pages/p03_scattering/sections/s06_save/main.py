@@ -23,10 +23,7 @@ class Save:
             "Save the fitted calibration so it can be reused later when applying "
             "calibration to experimental FCS files."
         ),
-        hover_description=(
-            "Choose a file name and output channel label, then download the completed "
-            "scattering calibration as a reusable JSON file."
-        ),
+        hover_description="Choose an output channel name and download the calibration as a JSON file.",
     )
 
     def __init__(

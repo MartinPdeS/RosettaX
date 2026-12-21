@@ -26,6 +26,36 @@ COLUMN_EXPECTED_COUPLING = "expected_coupling"
 COLUMN_EXPECTED_CROSS_SECTION_NM2 = "expected_cross_section_nm2"
 
 
+BEAD_UNCERTAINTY_COLUMNS = {
+    COLUMN_PARTICLE_DIAMETER_NM: "± Ø [nm]",
+    COLUMN_PARTICLE_REFRACTIVE_INDEX: "± RI",
+    COLUMN_CORE_DIAMETER_NM: "± Core [nm]",
+    COLUMN_SHELL_THICKNESS_NM: "± Shell [nm]",
+    COLUMN_CORE_REFRACTIVE_INDEX: "± Core RI",
+    COLUMN_SHELL_REFRACTIVE_INDEX: "± Shell RI",
+}
+
+
+def _row_uncertainties(*, row: dict, columns: list[dict]) -> dict:
+    """Retain entered uncertainties only for parameters present in the new schema."""
+    keys = (column["id"] + "_sd" for column in columns if column["id"] in BEAD_UNCERTAINTY_COLUMNS)
+    values = {key: row[key] for key in keys if key in row}
+    if "particle_diameter_nm_sd" in values and row.get("bead_uncertainty_preset"):
+        values["bead_uncertainty_preset"] = row["bead_uncertainty_preset"]
+    return values
+
+
+def with_bead_uncertainties(*, columns: list[dict]) -> list[dict]:
+    """Place optional standard uncertainties beside their nominal values."""
+    expanded = []
+    for column in columns:
+        expanded.append(column)
+        key = column["id"]
+        if key in BEAD_UNCERTAINTY_COLUMNS:
+            expanded.append(dict(id=key + "_sd", name=BEAD_UNCERTAINTY_COLUMNS[key], type="numeric", editable=True))
+    return expanded
+
+
 sphere_table_columns = [
     {
         "name": "Peak [a.u.]",
@@ -414,6 +444,7 @@ def remap_row_to_core_shell_model(
         ),
         COLUMN_MEDIUM_REFRACTIVE_INDEX: normalize_refractive_index_value(row.get(COLUMN_MEDIUM_REFRACTIVE_INDEX)),
         COLUMN_CORE_REFRACTIVE_INDEX: normalize_refractive_index_value(row.get(COLUMN_CORE_REFRACTIVE_INDEX)),
+        **_row_uncertainties(row=row, columns=core_shell_table_columns),
         COLUMN_SHELL_REFRACTIVE_INDEX: normalize_refractive_index_value(row.get(COLUMN_SHELL_REFRACTIVE_INDEX)),
         COLUMN_MEASURED_PEAK_POSITION: measured_peak_position,
         COLUMN_EXPECTED_COUPLING: expected_coupling,
@@ -475,6 +506,7 @@ def remap_row_to_solid_sphere_model(
     return {
         COLUMN_PARTICLE_DIAMETER_NM: particle_diameter_nm,
         COLUMN_PARTICLE_REFRACTIVE_INDEX: normalize_refractive_index_value(row.get(COLUMN_PARTICLE_REFRACTIVE_INDEX)),
+        **_row_uncertainties(row=row, columns=sphere_table_columns),
         COLUMN_MEDIUM_REFRACTIVE_INDEX: normalize_refractive_index_value(row.get(COLUMN_MEDIUM_REFRACTIVE_INDEX)),
         COLUMN_MEASURED_PEAK_POSITION: measured_peak_position,
         COLUMN_EXPECTED_COUPLING: expected_coupling,
@@ -560,6 +592,7 @@ def normalize_core_shell_row(
         ),
         COLUMN_MEDIUM_REFRACTIVE_INDEX: normalize_refractive_index_value(row.get(COLUMN_MEDIUM_REFRACTIVE_INDEX)),
         COLUMN_CORE_REFRACTIVE_INDEX: normalize_refractive_index_value(row.get(COLUMN_CORE_REFRACTIVE_INDEX)),
+        **_row_uncertainties(row=row, columns=core_shell_table_columns),
         COLUMN_SHELL_REFRACTIVE_INDEX: normalize_refractive_index_value(row.get(COLUMN_SHELL_REFRACTIVE_INDEX)),
         COLUMN_MEASURED_PEAK_POSITION: normalize_cell_value(
             row.get(
@@ -597,6 +630,7 @@ def normalize_solid_sphere_row(
             )
         ),
         COLUMN_PARTICLE_REFRACTIVE_INDEX: normalize_refractive_index_value(row.get(COLUMN_PARTICLE_REFRACTIVE_INDEX)),
+        **_row_uncertainties(row=row, columns=sphere_table_columns),
         COLUMN_MEDIUM_REFRACTIVE_INDEX: normalize_refractive_index_value(row.get(COLUMN_MEDIUM_REFRACTIVE_INDEX)),
         COLUMN_MEASURED_PEAK_POSITION: normalize_cell_value(
             row.get(

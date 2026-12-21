@@ -46,6 +46,9 @@ def test_diameter_graphs_share_axis_options(monkeypatch, options, expected_x, ex
     figure = callbacks["update_right_graph"](state, options, {})
     assert figure.layout.xaxis.type == expected_x
     assert figure.layout.yaxis.type == figure.layout.yaxis2.type == expected_y
+    assert figure.layout.yaxis.tickformat == figure.layout.yaxis2.tickformat == ".3~s"
+    assert figure.layout.yaxis.nticks == figure.layout.yaxis2.nticks == (5 if expected_y == "log" else 7)
+    assert figure.layout.yaxis.title.text == "Optical coupling [W]"
     assert figure.layout.yaxis2.overlaying == "y"
     assert figure.layout.yaxis2.side == "right"
     assert figure.layout.yaxis2.showgrid is False
@@ -62,6 +65,8 @@ def test_diameter_graphs_share_axis_options(monkeypatch, options, expected_x, ex
     state["calibration_diameter_peak_graph_payload"] = None
     single = callbacks["update_right_graph"](state, options, {})
     assert len(single.data) == 1
+    assert single.layout.yaxis.tickformat == figure.layout.yaxis.tickformat
+    assert single.layout.yaxis.nticks == figure.layout.yaxis.nticks
     assert "yaxis2" not in single.layout
 
 

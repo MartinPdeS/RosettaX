@@ -20,7 +20,12 @@ from RosettaX.workflow.apply_calibration.scattering import (
     SolidSphereTargetModel,
     apply_scattering_calibration_to_dataframe,
 )
-from RosettaX.workflow.scattering.bead_uncertainty import propagate_bead_uncertainty
+from RosettaX.workflow.detector.loader import DetectorPresetLoader, preset_uncertainties
+from RosettaX.workflow.scattering.bead_uncertainty import (
+    build_uncertainty_budget,
+    propagate_bead_uncertainty,
+    propagate_detector_uncertainty,
+)
 from types import SimpleNamespace
 
 
@@ -105,9 +110,179 @@ def test_nonlinear_index_response_withholds_misleading_band():
         measured_peak_positions=coupling * 100, expected_coupling_values=coupling,
         particle_diameters_nm=np.array([80., 100., 120.]), slope=0.01, intercept=0., force_zero_intercept=True,
     )
-    status = calibration_services.add_bead_band(figure=figure, uncertainty=uncertainty)
+    status = calibration_services.add_model_band(figure=figure, uncertainty=uncertainty, source="Beads")
     assert "Band withheld" in status
     assert all(not (trace.meta or {}).get("bead_band") for trace in figure.data)
+
+
+def test_absolute_diameter_uncertainty_and_independent_rows():
+    """Compare direct perturbation in nm with independent numerical refits."""
+    sizes = np.array([100., 200.])
+    result = propagate_bead_uncertainty(
+        model=_fake_modeled_coupling_from_diameters, parameters={"particle_diameters_nm": sizes},
+        coupling=sizes * 1e-8, signals=sizes, diameter_nm=2,
+    )
+    changes = []
+    for direction in np.eye(2):
+        shifted = sizes + np.array([-2., 2.])[:, None] * direction
+        slopes = [np.linalg.lstsq(row[:, None], sizes, rcond=None)[0][0] for row in shifted]
+        changes.append(np.log(slopes[0] / slopes[1]) / 2)
+    assert result["log_slope_sd"] == pytest.approx(np.linalg.norm(changes), rel=1e-10)
+    per_row = propagate_bead_uncertainty(
+        model=_fake_modeled_coupling_from_diameters, parameters={"particle_diameters_nm": sizes},
+        coupling=sizes * 1e-8, signals=sizes, rows=[{"particle_diameter_nm_sd": 2}] * 2,
+    )
+    assert per_row["log_slope_sd"] == pytest.approx(result["log_slope_sd"], rel=1e-10)
+
+
+def test_separate_detector_and_bead_contributions():
+    """Recover a common detector scale and an independent one-row index shift."""
+    sizes = np.array([100., 200.])
+    optics = SimpleNamespace(
+        detector_configuration_preset_name="Generic detector", detector_numerical_aperture=.5,
+        wavelength_nm=405., detector_cache_numerical_aperture=0., blocker_bar_numerical_aperture=0.,
+        detector_phi_angle_degree=90., detector_gamma_angle_degree=0., detector_sampling=20,
+        medium_refractive_index=1.33, modeling_detector_cache_numerical_aperture=0.,
+    )
+
+    def model(*, particle_diameters_nm, particle_refractive_index, detector_numerical_aperture, **kwargs):
+        """Use a scale factor with a known log derivative."""
+        return SimpleNamespace(expected_coupling_values=particle_diameters_nm * particle_refractive_index * detector_numerical_aperture)
+
+    inputs = dict(model=model, parameters=dict(particle_diameters_nm=sizes, particle_refractive_index=1.5,
+                                               detector_numerical_aperture=.5), coupling=sizes*.75, signals=sizes)
+    detector = propagate_detector_uncertainty(**inputs, optics=optics, deviations={"detector_numerical_aperture": .005})
+    assert detector["log_slope_sd"] == pytest.approx(np.arctanh(.01), rel=1e-10)
+    assert detector["preset"] == "Generic detector"
+    bead = propagate_bead_uncertainty(**inputs, rows=[{}, {"particle_refractive_index_sd": .015}])
+    assert bead["log_slope_sd"] == pytest.approx(.008, rel=1e-4)
+    assert propagate_detector_uncertainty(**inputs, optics=optics, deviations={}) is None
+    with pytest.raises(ValueError, match="geometry"):
+        propagate_detector_uncertainty(**inputs, optics=optics, deviations={"detector_numerical_aperture": .55})
+    with pytest.raises(ValueError, match="Bead 1"):
+        propagate_bead_uncertainty(**inputs, rows=[{"particle_diameter_nm_sd": -1}, {}])
+
+
+@pytest.mark.parametrize("model", ["Solid Sphere", "Core/Shell Sphere"])
+def test_sourced_detector_budget(model, monkeypatch):
+    """Apply the catalog estimate once across standards and ignore stale manual values."""
+    def weighted_coupling(**parameters):
+        """Scale the synthetic response by the unblocked pupil fraction and index."""
+        if "core_diameters_nm" in parameters:
+            result = _fake_modeled_coupling_from_core_shell_dimensions(**parameters)
+            index = parameters["core_refractive_index"]
+        else:
+            result = _fake_modeled_coupling_from_diameters(**parameters)
+            index = parameters["particle_refractive_index"]
+        result.expected_coupling_values *= np.mean(np.abs(parameters["detector_angular_weights"])) * index
+        return result
+
+    for suffix in ("diameters", "core_shell_dimensions"):
+        monkeypatch.setattr(calibration_services.BackEnd, f"compute_modeled_coupling_from_{suffix}", staticmethod(weighted_coupling))
+    rows = [
+        dict(particle_diameter_nm=size, particle_diameter_nm_sd=1., particle_refractive_index_sd=.003,
+             measured_peak_position=peak) if model == "Solid Sphere" else
+        dict(core_diameter_nm=size, shell_thickness_nm=10., shell_thickness_nm_sd=.1,
+             core_refractive_index_sd=.001, measured_peak_position=peak)
+        for size, peak in zip([60, 80, 100, 120], [100, 480, 1500, 3500], strict=True)
+    ]
+    result = calibration_services.run_scattering_calibration(
+        uploaded_fcs_path="demo.fcs", detector_column="LALS", mie_model=model, bead_table_data=rows,
+        medium_refractive_index=1.333, particle_refractive_index=1.59, core_refractive_index=1.59,
+        shell_refractive_index=1.45, wavelength_nm=405., detector_numerical_aperture=1.3,
+        detector_cache_numerical_aperture=0., blocker_bar_numerical_aperture=.117,
+        detector_sampling=1000, detector_phi_angle_degree=28.8, detector_gamma_angle_degree=0.,
+        detector_configuration_preset="Apogee A50-Micro Standard LALS",
+        detector_uncertainties={"wavelength_nm": 500.}, simulated_curve_point_count=32,
+        logger=logging.getLogger(__name__),
+    )
+    assert result.calibration_store, result.apply_status
+    metadata = result.calibration_store["metadata"]
+    sources = metadata["detector_uncertainty"]["sources"]
+    assert list(sources) == ["blocker_bar_numerical_aperture"]
+    entry = sources["blocker_bar_numerical_aperture"]
+    assert entry["source"] == "estimated" and "Sheet1" in entry["reference"]
+    assert entry["value"] == pytest.approx(1.3 * .10 / np.sqrt(12))
+    budget = metadata["uncertainty_budget"]
+    assert all(value > 0 for value in budget.values())
+    assert budget["combined"] == pytest.approx(np.hypot(
+        metadata["detector_uncertainty"]["log_slope_sd"], metadata["bead_uncertainty"]["log_slope_sd"]
+    ))
+
+
+def test_uniform_preset_matches_analytic_log_gain(monkeypatch):
+    """Recover the spread and central interval of a uniform log gain."""
+    optics = SimpleNamespace(
+        detector_configuration_preset_name="Apogee A50-Micro Standard LALS",
+        detector_numerical_aperture=1.3, wavelength_nm=405., detector_cache_numerical_aperture=0.,
+        blocker_bar_numerical_aperture=.117, detector_phi_angle_degree=28.8, detector_gamma_angle_degree=0.,
+        detector_sampling=1000, medium_refractive_index=1.333, modeling_detector_cache_numerical_aperture=0.,
+    )
+    signals = np.array([10., 20.])
+
+    def model(*, detector_angular_weights, **kwargs):
+        """Use an exponential response with unit log derivative."""
+        return SimpleNamespace(expected_coupling_values=signals * np.exp(detector_angular_weights - .117))
+
+    monkeypatch.setattr("RosettaX.workflow.detector.resolve_detector_angular_weights",
+                        lambda **settings: settings["current_blocker_bar_numerical_aperture"])
+    result = propagate_detector_uncertainty(
+        model=model, parameters={}, coupling=signals, signals=signals, optics=optics, deviations=None,
+    )
+    assert result["log_slope_sd"] == pytest.approx(.13 / np.sqrt(12), rel=.002)
+    assert result["coupling_factors_95"] == pytest.approx(np.exp(np.array([-.95, .95]) * .065))
+
+
+def test_unavailable_detector_contribution():
+    """Exclude unknown and changed settings and suppress nonlinear totals."""
+    assert not preset_uncertainties(preset_name="Agilent NovoCyte SSC", settings={"wavelength_nm": 405})
+    assert not preset_uncertainties(preset_name="Apogee A50-Micro Standard LALS", settings={"blocker_bar_numerical_aperture": .1})
+    bead = {"nonlinear": False, "log_slope_components": {"diameter_nm": .03}}
+    budget = build_uncertainty_budget(detector_error=None, bead_error=bead)
+    assert budget == {"bead_size": .03, "bead_refractive_index": None, "detector": None, "combined": .03}
+    assert build_uncertainty_budget(detector_error={"nonlinear": True}, bead_error=bead)["combined"] is None
+
+
+@pytest.mark.parametrize("invalid", [{"value": -1}, {"value": True}, {"value": np.inf}, {"source": "unknown"}, {"reference": ""}])
+def test_detector_preset_requires_sourced_positive_values(tmp_path, invalid):
+    """Reject invalid uncertainty metadata before it reaches the solver."""
+    entry = {"value": 1., "source": "experimental", "reference": "Lab report", **invalid}
+    with pytest.raises(ValueError, match="uncertainty"):
+        DetectorPresetLoader()._normalize_detector_preset(
+            detector_preset={"wavelength_nm": 405., "uncertainty": {"wavelength_nm": entry}},
+            detector_preset_path=tmp_path / "test.json",
+        )
+
+
+def test_response_legend_offers_only_bead_uncertainty():
+    """Keep detector contributions out of the calibration graph and status."""
+    coupling = np.array([1., 2., 3.])
+    figure = calibration_services.build_instrument_response_figure(
+        measured_peak_positions=np.array([2.2, 3.9, 6.]), expected_coupling_values=coupling,
+        particle_diameters_nm=coupling * 100, slope=0.5, intercept=0., force_zero_intercept=True,
+    )
+    assert len(figure.data) == 2
+    assert all(trace.error_x.array is None and trace.error_y.array is None for trace in figure.data)
+    estimate = dict(nonlinear=False, coupling_factors_95=[.98, 1.02], log_slope_sd=.01)
+    assert not calibration_services.calibration_bands(figure=figure, metadata={"detector_uncertainty": estimate})
+    assert len(figure.data) == 2
+    status = calibration_services.calibration_bands(
+        figure=figure, metadata={"detector_uncertainty": estimate, "bead_uncertainty": estimate},
+    )
+    assert "Detector" not in status and "Beads" in status
+    assert len(figure.data) == 3
+    # Saved graphs from earlier sessions may still contain this trace.
+    calibration_services.add_model_band(figure=figure, uncertainty=estimate, source="Detector")
+    calibration_services.style_response_plot(figure=figure)
+    assert figure.layout.yaxis.automargin
+    assert figure.layout.yaxis.title.text == "Optical coupling"
+    assert figure.layout.legend.itemclick == "toggle"
+    assert [trace.name for trace in figure.data if trace.showlegend is not False] == [
+        "Bead standards", "Calibration fit", "Bead uncertainty",
+    ]
+    assert figure.data[2].visible == "legendonly"
+    assert figure.data[2].showlegend and figure.data[2].fill == "toself"
+    assert figure.data[3].visible is False
 
 
 class Test_ScatteringRoundTrip:

@@ -21,8 +21,10 @@ from RosettaX.workflow.parameters.table import (
     core_shell_table_columns,
     get_table_columns_for_model,
     get_user_data_column_ids_for_model,
+    normalize_table_rows,
     resolve_mie_model,
     sphere_table_columns,
+    with_bead_uncertainties,
 )
 from unittest.mock import patch
 
@@ -304,6 +306,23 @@ class Test_get_user_data_column_ids_for_model:
         # Should fall back to solid sphere
         assert len(result) == 3  # Solid sphere has 3 columns
         mock_get_column_ids.assert_called_once()
+
+
+@pytest.mark.parametrize("model, count", [(MIE_MODEL_SOLID_SPHERE, 2), (MIE_MODEL_CORE_SHELL_SPHERE, 4)])
+def test_bead_uncertainty_cells_follow_their_parameters(model, count):
+    """Preserve each editable tolerance through table normalization."""
+    columns = with_bead_uncertainties(columns=get_table_columns_for_model(model))
+    row = {}
+    for index, column in enumerate(columns):
+        key = column["id"]
+        if key.endswith("_sd"):
+            assert key == columns[index - 1]["id"] + "_sd"
+            assert column["editable"]
+            assert "peak" not in key
+            row[key] = 0.001 * index
+    assert len(row) == count
+    normalized = normalize_table_rows(mie_model=model, current_rows=[row])[0]
+    assert all(normalized[key] == value for key, value in row.items())
 
 
 class Test_table_integration:

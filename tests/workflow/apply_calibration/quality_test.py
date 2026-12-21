@@ -23,7 +23,10 @@ from RosettaX.workflow.apply_calibration.report import (
 from RosettaX.workflow.apply_calibration.report_charts import _fit_bars
 from RosettaX.workflow.cross_calibration.services import build_result_figure
 from RosettaX.workflow.peak.core.graph_overlays import _add_peak_ranges
-from RosettaX.workflow.plotting.uncertainty import adjust_fit_bars_for_axis
+from RosettaX.workflow.plotting.uncertainty import (
+    add_signal_intervals,
+    adjust_fit_bars_for_axis,
+)
 from RosettaX.workflow.scattering.calibration_builder import _fit_reference_table
 from RosettaX.workflow.scattering.fitting import fit_linear_instrument_response
 from RosettaX.workflow.scattering.mie_relation import MieRelation
@@ -191,6 +194,10 @@ def test_scattering_interval_handles_log_axis_and_exact_fits():
         slope=0.5, intercept=0, force_zero_intercept=True,
     )
     figure = build_instrument_response_figure(measured_peak_positions=np.array([2.4, 3.8]), **settings)
+    assert len(figure.data) == 2
+    # Exercise the interval utility independently of the fixed-signal chart.
+    add_signal_intervals(figure=figure, coupling=settings["expected_coupling_values"],
+                         signals=np.array([2.4, 3.8]), slope=.5, intercept=0., constrained=True)
     band, trace = figure.data[-2:]
     np.testing.assert_allclose(figure.data[1].x[[0, -1]], [2, 4])
     assert trace.error_y.array is None

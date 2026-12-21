@@ -2,6 +2,7 @@
 import copy
 import json
 import logging
+import math
 from .catalog import INSTRUMENT_CATALOG_PATH, load_instrument_catalog
 from pathlib import Path
 from typing import Any
@@ -10,6 +11,25 @@ logger = logging.getLogger(__name__)
 DEFAULT_DETECTOR_PRESET_PATH = INSTRUMENT_CATALOG_PATH
 DEFAULT_DETECTOR_PRESET_DIRECTORY = DEFAULT_DETECTOR_PRESET_PATH.parent
 CUSTOM_DETECTOR_PRESET_NAME = "Generic detector"
+
+
+DETECTOR_FIELDS = {
+    "wavelength_nm": "Wavelength (nm)",
+    "detector_numerical_aperture": "Detector NA",
+    "detector_phi_angle_degree": "Phi (°)",
+    "detector_gamma_angle_degree": "Gamma (°)",
+    "detector_cache_numerical_aperture": "Cache NA",
+    "blocker_bar_numerical_aperture": "Blocker bar NA",
+}
+
+
+def preset_uncertainties(*, preset_name: str, settings: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    """Return sourced 1σ entries for settings that retain their preset values."""
+    preset = load_detector_configuration_preset(preset_name)
+    return {
+        key: entry for key, entry in preset.get("uncertainty", {}).items()
+        if settings.get(key) not in (None, "") and math.isclose(float(settings[key]), float(preset[key]))
+    }
 
 
 class DetectorPresetLoader:
@@ -420,6 +440,23 @@ class DetectorPresetLoader:
         normalized_detector_preset = _normalize_standard_scatter_angles(
             normalized_detector_preset,
         )
+
+        uncertainties = normalized_detector_preset.get("uncertainty", {})
+        if not isinstance(uncertainties, dict):
+            raise ValueError("Detector uncertainty must map parameters to sourced standard uncertainties.")
+        for key, entry in uncertainties.items():
+            nominal = normalized_detector_preset.get(key)
+            if key not in DETECTOR_FIELDS or nominal is None or not isinstance(entry, dict):
+                raise ValueError(f"Invalid detector uncertainty entry for {key}.")
+            deviation = entry.get("value")
+            if (type(deviation) not in (float, int) or not math.isfinite(deviation) or deviation <= 0):
+                raise ValueError(f"Detector uncertainty for {key} must be finite and positive.")
+            if entry.get("distribution", "normal") not in ("normal", "uniform"):
+                raise ValueError(f"Invalid detector uncertainty distribution for {key}.")
+            if entry.get("source") not in ("manufacturer", "experimental", "estimated"):
+                raise ValueError(f"Invalid detector uncertainty source for {key}.")
+            if not isinstance(entry.get("reference"), str) or not entry["reference"].strip():
+                raise ValueError(f"Missing detector uncertainty reference for {key}.")
 
         normalized_angular_weighting = _normalize_angular_weighting_definition(
             normalized_detector_preset,

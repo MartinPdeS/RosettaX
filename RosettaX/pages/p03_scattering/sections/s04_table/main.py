@@ -57,13 +57,7 @@ class ReferenceTable:
             "Enter the particle diameters and compute the expected scattering coupling "
             "from the selected Mie model."
         ),
-        hover_description=(
-            "This section defines the calibration standard used to infer the instrument "
-            "response. Set the particle model and medium refractive index above, then "
-            "add standards with the form below the table. You can edit their measured "
-            "peak positions in the table. Click Compute coupling to fill the modeled "
-            "coupling column, then fit the instrument response."
-        ),
+        hover_description="Check each bead’s diameter and peak, then select Compute coupling.",
     )
 
     sphere_table_columns = ScatteringCalibrationStandardTable.sphere_table_columns
@@ -119,7 +113,7 @@ class ReferenceTable:
         self.layout_builder = ReferenceTableLayout(
             ids=self.ids,
             config=self.config,
-            table_columns=default_columns,
+            table_columns=parameters.table.with_bead_uncertainties(columns=default_columns),
             table_data=default_rows,
             action_config=self.action_config,
         )
@@ -144,6 +138,10 @@ class ReferenceTable:
                     [
                         model_layout.build_optical_configuration_controls(self.model_section),
                         model_layout.build_particle_configuration_section(self.model_section),
+                        dbc.Switch(
+                            id=self.ids.bead_uncertainty(field="columns"), value=False,
+                            label="Show uncertainties", className="my-2 small",
+                        ),
                         *body.children,
                     ],
                     label="Setup",
@@ -235,6 +233,16 @@ class ReferenceTable:
 
         self.model_section.register_callbacks(include_preview=False)
         register_reference_table_validation(self.ids)
+
+        @dash.callback(
+            dash.Output(self.ids.bead_table, "hidden_columns"),
+            dash.Input(self.ids.bead_uncertainty(field="columns"), "value"),
+            dash.Input(self.ids.bead_table, "columns"),
+        )
+        def show_bead_errors(show, columns):
+            """Hide optional columns without clearing the entered values."""
+            return [] if show else [column["id"] for column in columns if column["id"].endswith("_sd")]
+
         self._register_table_default_population_callback()
         self._register_table_callbacks()
         self._register_add_row_callback()
@@ -384,7 +392,7 @@ class ReferenceTable:
                 rows,
             )
 
-            return columns, rows
+            return parameters.table.with_bead_uncertainties(columns=columns), rows
 
     def _register_table_callbacks(self) -> None:
         """
@@ -430,7 +438,7 @@ class ReferenceTable:
                 len(next_rows),
             )
 
-            return next_columns, next_rows
+            return parameters.table.with_bead_uncertainties(columns=next_columns), next_rows
 
         @dash.callback(
             dash.Output(
@@ -709,7 +717,7 @@ class ReferenceTable:
                     logger=logger,
                 ),
                 calibration_diameter_peak_graph_payload=calibration_services.build_calibration_standard_diameter_peak_position_figure(
-                    peak_payload=page_state.scattering_peak_lines_payload,
+                    peak_payload=None,
                     current_table_rows=computed_rows,
                     mie_model=resolved_mie_model,
                 ).to_dict(),

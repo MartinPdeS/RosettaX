@@ -10,6 +10,7 @@ from RosettaX.pages.p07_documentation.components import (
 )
 from RosettaX.workflow.detector.catalog import load_instrument_catalog
 from RosettaX.workflow.detector.loader import (
+    DETECTOR_FIELDS,
     load_detector_configuration_presets,
 )
 from RosettaX.workflow.scattering import ModelConfiguration
@@ -23,6 +24,7 @@ CATALOG_PATH = "/documentation/supported-cytometers"
 PRESET_ID = f"{PAGE_NAME}-preset"
 GEOMETRY_ID = f"{PAGE_NAME}-geometry"
 SETTINGS_ID = f"{PAGE_NAME}-settings"
+UNCERTAINTY_ID = f"{PAGE_NAME}-uncertainty"
 
 
 def _preset_models(*, model: str) -> tuple[str, ...]:
@@ -56,6 +58,10 @@ def _geometry_viewer(*, preset_names: list[str]) -> dbc.Card:
                 style={"height": "clamp(340px, 52vh, 560px)"},
             )),
             html.Details([
+                html.Summary("Detector uncertainty"),
+                html.Div(id=UNCERTAINTY_ID, className="mt-2"),
+            ], className="mb-2"),
+            html.Details([
                 html.Summary("Preset settings"),
                 html.Pre(id=SETTINGS_ID, className="small mt-2 mb-0", style={"whiteSpace": "pre-wrap", "overflowWrap": "anywhere"}),
             ]),
@@ -86,6 +92,34 @@ def update_geometry(preset_name: str):
     )
     settings = {key: value for key, value in preset.items() if not key.startswith("_")}
     return figure, json.dumps(settings, indent=2, sort_keys=True)
+
+
+@dash.callback(dash.Output(UNCERTAINTY_ID, "children"), dash.Input(PRESET_ID, "value"))
+def show_detector_uncertainty(preset_name: str):
+    """Show nominal values, standard uncertainties and sources for the selected geometry."""
+    preset = load_detector_configuration_presets().get(preset_name, {})
+    entries = preset.get("uncertainty", {})
+    if not entries:
+        return html.Small("No uncertainty values are available for this preset.", className="text-body-secondary")
+    return [
+        html.Div([
+            html.Strong(DETECTOR_FIELDS[key], className="me-2"),
+            html.Span(f"{preset[key]} ± {entry['value']:.3g} (1σ)"),
+            dbc.Badge(entry["source"].capitalize(), color="secondary", className="ms-2"),
+            html.Div(entry["reference"], className="small text-body-secondary"),
+        ], className="mb-2")
+        for key, entry in entries.items()
+    ]
+
+
+@dash.callback(
+    dash.Output("generic-detector-uncertainties", "data"),
+    *[dash.Input(f"{PAGE_NAME}-{key}", "value") for key in DETECTOR_FIELDS],
+    prevent_initial_call=True,
+)
+def save_generic_uncertainties(*values):
+    """Use the current tab's custom detector settings for subsequent generic fits."""
+    return {key: value for key, value in zip(DETECTOR_FIELDS, values, strict=True) if value is not None}
 
 
 def model_slug(*, brand: str, model: str) -> str:
@@ -185,6 +219,18 @@ class SupportedCytometersDocumentationPage:
                     ],
                 ),
                 self._supported_cytometers_card(),
+                html.Details([
+                    html.Summary("Generic detector uncertainty"),
+                    html.P("Enter standard uncertainties (1σ) for the Generic detector in this browser tab. Leave unknown values blank.",
+                           className="small text-body-secondary my-2"),
+                    dbc.Row([
+                        dbc.Col([
+                            html.Label(label, htmlFor=self._id(key), className="small fw-semibold"),
+                            dbc.Input(id=self._id(key), type="number", min=0, step="any", persistence=True, persistence_type="session"),
+                        ], xs=12, sm=6, lg=4)
+                        for key, label in DETECTOR_FIELDS.items()
+                    ], className="g-2"),
+                ], className="mt-3"),
                 html.Details([
                     html.Summary("Additional models without validation recordings"),
                     html.Ul([

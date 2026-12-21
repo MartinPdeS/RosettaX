@@ -20,6 +20,7 @@ def resolve_detector_angular_weights(
     current_detector_gamma_angle_degree: Any = None,
     current_medium_refractive_index: Any = None,
     current_detector_angular_weighting: Any = None,
+    geometry_override: dict[str, float] | None = None,
 ) -> np.ndarray | None:
     """
     Resolve optional angular weights for a detector preset.
@@ -67,6 +68,8 @@ def resolve_detector_angular_weights(
 
         if not preset:
             return None
+        if geometry_override:
+            preset = {**preset, **geometry_override}
         weighting = preset.get("detector_angular_weighting")
         if current_medium_refractive_index is not None and isinstance(weighting, dict) and weighting.get("mode") == "mirror-angle-range":
             preset = {**preset, "medium_refractive_index": float(current_medium_refractive_index)}

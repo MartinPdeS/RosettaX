@@ -743,6 +743,11 @@ class Test_DocumentationDeepDivePages:
         assert "Apogee A60-Micro Standard SALS" in selector.options
         assert "Apogee A60-Micro Modified MALS" in selector.options
         assert "Generic detector" not in selector.options
+        assert page.UNCERTAINTY_ID in _collect_component_ids(layout)
+        details = " ".join(_collect_text(page.show_detector_uncertainty("Apogee A60-Micro Modified MALS")[0]))
+        assert "Blocker bar NA" in details and "0.0375" in details and "Estimated" in details
+        assert "No uncertainty values" in str(page.show_detector_uncertainty("Agilent NovoCyte FSC"))
+        assert page.save_generic_uncertainties(1., None, None, None, None, None) == {"wavelength_nm": 1.}
         _, settings = page.update_geometry("Apogee A60-Micro Modified MALS")
         assert "Modified MALS" in settings
         assert "_path" not in settings

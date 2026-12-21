@@ -32,11 +32,7 @@ class Upload:
             "Load the scattering bead file acquired on the instrument. This file "
             "becomes the source for detector selection and peak detection."
         ),
-        hover_description=(
-            "Upload an FCS file measured from calibration beads. The bead populations "
-            "should have known reference values, so RosettaX can link measured peak "
-            "positions to physical calibration standards."
-        ),
+        hover_description="Choose the FCS file recorded with your calibration beads.",
     )
 
     def __init__(

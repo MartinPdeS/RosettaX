@@ -145,6 +145,7 @@ def build_stores() -> list[Any]:
             data=0,
             storage_type="session",
         ),
+        dcc.Store(id="generic-detector-uncertainties", storage_type="session"),
         dcc.Store(
             id="runtime-config-store",
             storage_type="session",

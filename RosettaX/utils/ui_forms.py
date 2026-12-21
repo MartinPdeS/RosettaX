@@ -320,7 +320,7 @@ def build_title_with_info(
     tooltip_id: str,
     tooltip_text: str,
     subtitle: str | None = None,
-    placement: str = "right",
+    placement: str = "bottom",
     title_style_overrides: dict[str, Any] | None = None,
 ) -> html.Div:
     """
@@ -329,13 +329,19 @@ def build_title_with_info(
     tooltip_content = _merge_tooltip_text(tooltip_text, subtitle)
     return html.Div(
         [
-            html.Span(title, id=tooltip_target_id, tabIndex=0, **{"aria-describedby": tooltip_id}),
-            dbc.Tooltip(
-                tooltip_content,
-                id=tooltip_id,
-                target=tooltip_target_id,
-                placement=placement,
-            ),
+            html.Span(title),
+            html.Span([
+                html.Button(
+                    html.Span("i", **{"aria-hidden": "true"}),
+                    type="button", id=tooltip_target_id, className="section-help-button",
+                    **{"aria-label": f"Help for {title}", "aria-describedby": tooltip_id},
+                ),
+                dbc.Tooltip(
+                    tooltip_content, id=tooltip_id, target=tooltip_target_id, placement=placement,
+                    trigger="hover focus", delay={"show": 300, "hide": 0},
+                    class_name="section-help-tooltip",
+                ),
+            ], className="section-help"),
         ],
         style=styling.merge_style(
             styling.WORKFLOW_SECTION["title_with_info"],
@@ -352,7 +358,7 @@ def build_card_header_with_info(
     tooltip_id: str,
     tooltip_text: str,
     subtitle: str | None = None,
-    placement: str = "right",
+    placement: str = "bottom",
     color_name: str = "blue",
     header_style_overrides: dict[str, Any] | None = None,
     title_style_overrides: dict[str, Any] | None = None,

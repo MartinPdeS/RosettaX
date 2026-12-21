@@ -109,6 +109,16 @@ def make_collapsible_section_card(
     )
     is_open = not initially_collapsed
     header_children = ui_forms.normalize_children(header.children)
+    # Only the collapsible header owns the toggle. Leave help inside the card body intact.
+    pending = list(header_children)
+    while pending:
+        component = pending.pop()
+        children = ui_forms.normalize_children(getattr(component, "children", None))
+        if getattr(component, "className", None) == "rosettax-workflow-card-title":
+            component.children = [child for child in children if getattr(child, "className", None) != "section-help"]
+        else:
+            pending.extend(children)
+
     header.children = dash.html.Div(
         [
             dash.html.Div(

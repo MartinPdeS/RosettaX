@@ -91,14 +91,14 @@ def _collect_text(component: Any) -> list[str]:
         ),
     ],
 )
-def test_calibration_workflow_cards_have_expected_open_state_and_tooltips(
+def test_calibration_workflow_cards_keep_overview_and_plain_headers(
     monkeypatch,
     module_name: str,
     page_class_name: str,
     page_name: str,
     section_keys: tuple[str, ...],
 ) -> None:
-    """Check overview titles, section tooltips, and initial open states."""
+    """Keep the overview cards and collapsible headers without section help."""
     monkeypatch.setattr(dash, "register_page", lambda *args, **kwargs: None)
     sections_callback_module_name = module_name.rsplit(".", 1)[0] + ".sections.callbacks"
     if page_name != "cross-calibration":
@@ -135,9 +135,9 @@ def test_calibration_workflow_cards_have_expected_open_state_and_tooltips(
         assert calibration_cards.collapse_label(is_open=initially_open) in _collect_text(
             card.children[0]
         )
-        tooltip = _find_component_by_type(card.children[0], dbc.Tooltip)
-        assert tooltip is not None
-        assert step.tooltip_text in _collect_text(tooltip)
+        assert _find_component_by_type(card.children[0], dbc.Tooltip) is None
+        assert _find_component_by_type(card.children[0], dash.html.Button) is None
+        assert card.children[0].children.className == "workflow-toggle"
         assert f"{section_key}. {step.title}" in _collect_text(card.children[0])
         assert step.number == section_key
         assert step.title in overview_text

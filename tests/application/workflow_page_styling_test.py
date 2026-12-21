@@ -70,7 +70,7 @@ class Test_WorkflowPageStyling:
         ]
 
     def test_calibration_headers_share_a_compact_progress_row(self) -> None:
-        """Show the current step and keep explanations available on hover."""
+        """Keep progress steps accessible without native hover popups."""
         section = SimpleNamespace(card_color=styling.get_workflow_page_header_color())
         for card in (
             fluorescence_header_layout.get_layout(section),
@@ -81,7 +81,8 @@ class Test_WorkflowPageStyling:
             assert progress.className == "workflow-steps"
             assert "workflow-step--current" in progress.children[0].className
             assert "workflow-step--pending" in progress.children[1].className
-            assert progress.children[0].title
+            assert not getattr(progress.children[0], "title", None)
+            assert getattr(progress.children[0], "aria-description")
             assert len(progress.children[0].children) == 2
 
     def test_compact_progress_keeps_navigation_and_completion_state(self) -> None:

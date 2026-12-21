@@ -229,6 +229,24 @@ class Test_ScatteringModelConfigurationScattererPresets:
             "70",
         ]
 
+        for row in rows:
+            assert row["particle_diameter_nm_sd"] == pytest.approx(.015 * float(row["particle_diameter_nm"]))
+            assert row["particle_refractive_index_sd"] == .003
+
+    def test_rosetta_mix_preserves_edits_only_for_matching_sizes(self):
+        """Retain cleared or customized inputs through refreshes and avoid carrying estimates to another mix."""
+        _, rows = ModelConfiguration.build_table_state_from_scatterer_preset(preset_name=ROSETTA_MIX_PRESET_NAME)
+        rows[0].update(particle_diameter_nm_sd="", particle_refractive_index_sd=.002)
+        _, updated = ModelConfiguration.build_table_state_from_scatterer_preset(
+            preset_name=ROSETTA_MIX_PRESET_NAME, current_rows=rows,
+        )
+        assert updated[0]["particle_diameter_nm_sd"] == ""
+        assert updated[0]["particle_refractive_index_sd"] == .002
+        _, other = ModelConfiguration.build_table_state_from_scatterer_preset(
+            preset_name="Small particle standard", current_rows=updated,
+        )
+        assert all("particle_diameter_nm_sd" not in row and "particle_refractive_index_sd" not in row for row in other)
+
     def test_rosetta_mix_preset_preserves_other_table_columns(self):
         """Check Rosetta mix preset preserves other table columns."""
         columns, rows = ModelConfiguration.build_table_state_from_scatterer_preset(
@@ -257,6 +275,9 @@ class Test_ScatteringModelConfigurationScattererPresets:
         ]
         assert rows[0] == {
             "particle_diameter_nm": "994",
+            "particle_diameter_nm_sd": 14.91,
+            "particle_refractive_index_sd": 0.003,
+            "bead_uncertainty_preset": "Rosetta Mix",
             "particle_refractive_index": "Polystyrene(1.59796)",
             "medium_refractive_index": "Water(1.33698)",
             "measured_peak_position": "12.3",
@@ -265,6 +286,9 @@ class Test_ScatteringModelConfigurationScattererPresets:
         }
         assert rows[1] == {
             "particle_diameter_nm": "799",
+            "particle_diameter_nm_sd": 11.985,
+            "particle_refractive_index_sd": 0.003,
+            "bead_uncertainty_preset": "Rosetta Mix",
             "particle_refractive_index": "Polystyrene(1.59796)",
             "medium_refractive_index": "Water(1.33698)",
             "measured_peak_position": "78.9",

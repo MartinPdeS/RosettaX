@@ -42,6 +42,45 @@ To inspect the optics, open **Documentation → Supported cytometers & 3D geomet
 and select your model. Choose a preset under **3D detector geometry**.
 Drag to rotate and scroll to zoom. This selection leaves your calibration settings unchanged.
 
+The calibration graph starts with the standards and fitted curve. Select
+**Bead uncertainty** in the legend to show or hide the available bead range
+(approximately 95%). Open **Graph settings and fit details** and select
+**View uncertainty** for the breakdown.
+
+Under **Documentation → Supported cytometers**, select a model and open
+**Detector uncertainty** beside its 3D preview to review preset values and
+sources. Use **Generic detector uncertainty** on the catalog page to enter
+custom values for the browser tab. The saved calibration includes available
+detector contributions in its combined uncertainty. The graph and breakdown
+on the calibration page show only bead contributions.
+
+Use **Show uncertainties** for independent values per row. Enter size
+uncertainties in nm and refractive index uncertainties in absolute units.
+Clear a value to remove it. Hiding the columns keeps the values active.
+
+The Rosetta Mix preset and Rosetta peak scripts supply illustrative standard
+uncertainties of 1.5% of each bead diameter and 0.003 in refractive index.
+For a 600 nm bead the diameter entry is 9 nm. These assumptions are independent
+between rows and do not represent certified values or bead population widths.
+Replace them with lot-specific standard uncertainties when available, or
+clear them to exclude them. The calibration records which estimates were used.
+
+The Apogee blocker bar estimate assumes a uniform width-to-diameter ratio
+from 0.04 to 0.14, based on the range recorded in the instrument catalog.
+At a numerical aperture of 1.3, the standard uncertainty in projected
+blocker NA is 1.3 × (0.14 − 0.04) / √12 ≈ 0.0375. This is a modeling
+estimate. The calibration metadata records its source and assumption.
+For a single uniform detector input, RosettaX refits at the midpoints of
+20 equal intervals using at least 8,000 detector samples. It reports the
+standard deviation of the log inverse slope and uses the estimated 2.5th
+and 97.5th percentiles for the saved detector interval. Other inputs use local ±1σ refits.
+
+For a zero-intercept fit, RosettaX varies each detector parameter across all
+standards together, holding measured peaks fixed. It combines independent
+relative contributions in quadrature, using only available inputs. The result
+excludes measurement scatter. If the response is too nonlinear for the
+local approximation, RosettaX withholds the affected band and the combined value.
+
 If your company would like RosettaX to support another cytometer, contact the
 maintainer with an example FCS file, the detector naming you want recognized,
 and any public optical-geometry documentation that should inform the preset.
