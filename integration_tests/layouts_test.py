@@ -41,8 +41,8 @@ def test_real_dash_application_endpoints(application, path):
 
 
 @pytest.mark.parametrize("section_intro", [False, True])
-def test_card_tooltip_targets_the_title(section_intro):
-    """Expose the help tooltip through the title text and keyboard focus."""
+def test_contextual_help_has_an_accessible_target(section_intro):
+    """Keep intro headings focusable and use a separate help button for contextual titles."""
     title = "Upload bead FCS"
     if section_intro:
         header = ui_forms.build_section_intro(
@@ -51,6 +51,9 @@ def test_card_tooltip_targets_the_title(section_intro):
             title_tooltip_id="card-help",
             title_tooltip_text="Select an FCS file.",
         ).children[0]
+        heading, tooltip = header.children
+        assert heading.tabIndex == 0
+        target = heading
     else:
         header = ui_forms.build_title_with_info(
             title=title,
@@ -58,9 +61,12 @@ def test_card_tooltip_targets_the_title(section_intro):
             tooltip_id="card-help",
             tooltip_text="Select an FCS file.",
         )
-    heading, tooltip = header.children
+        heading, help_control = header.children
+        target, tooltip = help_control.children
+        assert isinstance(target, dash.html.Button)
+        assert getattr(target, "aria-label") == f"Help for {title}"
+        assert not hasattr(heading, "aria-describedby")
     assert heading.children == title
-    assert heading.tabIndex == 0
-    assert getattr(heading, "aria-describedby") == tooltip.id
-    assert tooltip.target == heading.id
+    assert getattr(target, "aria-describedby") == tooltip.id
+    assert tooltip.target == target.id
     assert tooltip.children == "Select an FCS file."
