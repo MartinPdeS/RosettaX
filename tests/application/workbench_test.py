@@ -27,7 +27,25 @@ def test_home_document(client, monkeypatch):
     response = client.get("/")
     assert response.status_code == 200
     assert b"<!DOCTYPE html>" in response.data
+    assert b"home_art.js" in response.data and b"home_hero_motion.js" in response.data
+    assert b'data-banner="drift"' in response.data
     assert b'href="/scattering"' in response.data
+    assert response.text.count('class="rosettax-sidebar-group"') == 3
+    for label in ("Calibration", "FCS tools", "Learn"):
+        assert f'<section class="rosettax-sidebar-group" aria-label="{label}">' in response.text
+
+
+@pytest.mark.parametrize("design", ["drift", "contours", "trails", "unknown"])
+def test_home_art_previews(client, monkeypatch, design):
+    """Limit alternate artwork to explicit preview links on the home page."""
+    monkeypatch.setattr(workbench.usage_metrics, "record_home_page_visit", lambda: SimpleNamespace(home_page_visit_count=1))
+    response = client.get("/", query_string={"banner": design})
+    assert response.status_code == 200
+    assert b"home_art.js" in response.data
+    expected = "drift" if design == "unknown" else design
+    assert f'data-banner="{expected}"' in response.text
+    assert b"home_hero_motion.js" in response.data
+    assert b"home_art.js" not in client.get("/tutorials", query_string={"banner": design}).data
 
 
 @pytest.mark.parametrize(

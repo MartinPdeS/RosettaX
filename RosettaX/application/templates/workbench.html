@@ -17,6 +17,7 @@
 {% set fitting=page in ['fluorescence','scattering'] %}
 {% set visual=page=='visualization' %}
 {% set batch=page in ['calibrate','fcs-merge','fcs-slicer'] %}
+{% set design = request.args.get('banner') if request.args.get('banner') in ('contours', 'trails') else 'drift' %}
 <!DOCTYPE html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -26,15 +27,25 @@
 <script>try{const root=document.documentElement;root.dataset.mode=JSON.parse(localStorage.getItem('theme-store'))?.theme||'light';root.dataset.rail=localStorage.getItem('rx-rail')||'wide'}catch{}</script>
 <script defer src="/assets/instruments.js"></script>
 <script defer src="/assets/workbench.js"></script>
-{% if not page %}<script defer src="/assets/home_hero_motion.js"></script><script defer src="/assets/studio.js"></script>{% endif %}
+{% if not page %}
+<link rel="stylesheet" href="/assets/home_art.css">
+<script defer src="/assets/home_art.js"></script>
+<script defer src="/assets/home_hero_motion.js"></script>
+
+{% endif %}
 </head>
-<body class="rx" data-page="{{ page }}">
+<body class="rx" data-page="{{ page }}"{% if not page %} data-banner="{{ design }}"{% endif %}>
 <script type="application/json" id="seeds">{{ profiles|tojson }}</script>
 <header class="mobile"><button id="menu" aria-controls="rail" aria-expanded="false">☰ &nbsp; Menu</button><a href="/">Rosetta<b>X</b></a></header>
 <aside id="rail">
 <div class="brand"><a href="/" aria-label="RosettaX home"><img alt="RosettaX" src="/assets/logo/logo_light.svg"></a><button id="fold" aria-label="Collapse sidebar" title="Collapse sidebar"><svg class="symbol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg></button></div>
-<nav aria-label="Workspace">{{ link('','Home') }}
-{% for group,links in groups.items() %}<h2>{{ group }}</h2>{% for key,label in links.items() %}{{ link(key,label) }}{% endfor %}{% endfor %}
+<nav class="rosettax-sidebar-navigation" aria-label="Workspace">{{ link('','Home') }}
+{% for group,links in groups.items() %}
+<section class="rosettax-sidebar-group" aria-label="{{ group }}">
+<h2 class="rosettax-sidebar-group-title">{{ group }}</h2>
+{% for key,label in links.items() %}{{ link(key,label) }}{% endfor %}
+</section>
+{% endfor %}
 </nav>
 <div class="personal"><label>Active profile<select id="profile"></select></label>
 {% if settings %}{{ link('settings','Settings') }}{% endif %}

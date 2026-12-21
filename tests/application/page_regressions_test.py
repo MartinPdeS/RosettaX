@@ -934,11 +934,11 @@ class Test_SidebarNavigation:
             group.to_plotly_json()["props"]["aria-label"]: group
             for group in navigation.children[1:]
         }
-        assert set(groups) == {"Calibration", "FCS data tools", "Guides & examples"}
+        assert set(groups) == {"Calibration", "FCS tools", "Learn"}
         expected_links = {
             "Calibration": {"/fluorescence", "/scattering", "/cross-calibration", "/calibrate"},
-            "FCS data tools": {"/fcs-inspector", "/visualization", "/fcs-slicer", "/fcs-merge"},
-            "Guides & examples": {"/sample-files", "/tutorials", "/documentation", "/help"},
+            "FCS tools": {"/fcs-inspector", "/visualization", "/fcs-slicer", "/fcs-merge"},
+            "Learn": {"/sample-files", "/tutorials", "/documentation", "/help"},
         }
         for label, group in groups.items():
             assert group.className == "rosettax-sidebar-group"
@@ -948,7 +948,7 @@ class Test_SidebarNavigation:
         assert ">" not in text_nodes
         assert not _collect_component_ids(navigation)
         assert "/settings" not in _collect_component_hrefs(navigation)
-        assert text_nodes.index("Guides & examples") < text_nodes.index("Documentation")
+        assert text_nodes.index("Learn") < text_nodes.index("Documentation")
         assert text_nodes.index("Documentation") < text_nodes.index("Help")
 
     def test_navigation_icons_and_settings_footer(self) -> None:

@@ -300,7 +300,7 @@ class Sidebar:
                     ],
                 ),
                 self._build_navigation_group(
-                    label="FCS data tools",
+                    label="FCS tools",
                     links=[
                         self._nav_link("FCS Inspector", "/fcs-inspector", tier="child"),
                         self._nav_link("Visualize data", "/visualization", tier="child"),
@@ -309,7 +309,7 @@ class Sidebar:
                     ],
                 ),
                 self._build_navigation_group(
-                    label="Guides & examples",
+                    label="Learn",
                     links=[
                         self._nav_link("Sample files", "/sample-files", tier="child"),
                         self._nav_link("Tutorials", "/tutorials", tier="child"),

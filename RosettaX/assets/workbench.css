@@ -205,7 +205,11 @@
     color: var(--studio-muted);
 }
 .rx #rail h2 {
-    padding: 19px 12px 6px;
+    margin: 0;
+    padding: 0 10px 5px;
+}
+.rx #rail .rosettax-sidebar-group a {
+    padding: 8px 10px;
 }
 .rx .personal {
     margin-top: auto;
@@ -229,6 +233,9 @@
     }
     [data-rail="small"] .rx #rail {
         padding: 12px;
+    }
+    [data-rail="small"] .rx #rail .rosettax-sidebar-group {
+        padding: 3px;
     }
     [data-rail="small"] .rx #rail :is(span, label, h2) {
         display: none;

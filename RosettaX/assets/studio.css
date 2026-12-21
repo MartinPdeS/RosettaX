@@ -27,12 +27,18 @@
     max-width: 177px;
     margin: auto;
 }
-#sidebar-content .rosettax-sidebar-navigation {
-    gap: 15px;
+#sidebar-content .rosettax-sidebar-navigation,
+#rail .rosettax-sidebar-navigation {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
 }
-#sidebar-content .rosettax-sidebar-group {
-    background: transparent;
-    padding: 0;
+#sidebar-content .rosettax-sidebar-group,
+#rail .rosettax-sidebar-group {
+    background: color-mix(in srgb, #7594be 9%, var(--rosettax-surface-background));
+    border: 1px solid color-mix(in srgb, #7594be 17%, transparent);
+    border-radius: 13px;
+    padding: 11px 6px 6px;
 }
 #sidebar-content .rosettax-sidebar-group-title {
     font:
@@ -44,10 +50,17 @@
     margin: 0 10px 5px;
 }
 #sidebar-content .rosettax-sidebar-link {
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    text-shadow: none;
     font-size: 0.92rem !important;
     padding: 8px 10px !important;
     border-radius: 8px !important;
     font-weight: 500;
+}
+#sidebar-content .rosettax-sidebar-link:hover {
+    background: color-mix(in srgb, var(--studio-blue) 7%, transparent);
 }
 #sidebar-content .rosettax-sidebar-link.active {
     color: var(--studio-blue) !important;
