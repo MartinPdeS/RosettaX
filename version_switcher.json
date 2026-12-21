@@ -1,0 +1,12 @@
+[
+  {
+    "name": "latest",
+    "version": "latest",
+    "url": "https://martinpdes.github.io/RosettaX/docs/latest"
+  },
+  {
+    "name": "v0.17.19",
+    "version": "v0.17.19",
+    "url": "https://martinpdes.github.io/RosettaX/docs/v0.17.19"
+  }
+]
