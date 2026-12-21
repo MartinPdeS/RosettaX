@@ -6,7 +6,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>RosettaX.workflow.scattering.model &#8212; RosettaX 0.18.2 documentation</title>
+    <title>RosettaX.workflow.scattering.model &#8212; RosettaX 0.18.3 documentation</title>
   
   
   
@@ -45,7 +45,7 @@
   <link rel="preload" as="script" href="../../../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../../../_static/documentation_options.js?v=6739ae40"></script>
+    <script src="../../../../_static/documentation_options.js?v=ce79da26"></script>
     <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/sg-tags.js?v=d80f6fa4"></script>
@@ -54,7 +54,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://martinpdes.github.io/RosettaX/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.18.2';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.18.3';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -66,7 +66,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.18.2" />
+  <meta name="docsearch:version" content="0.18.3" />
   
     
     <script src="../../../../_static/searchtools.js"></script>
@@ -573,6 +573,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">functools</span><span class="w"> </span><span class="kn">import</span> <span class="n">lru_cache</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">RosettaX.utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">RuntimeConfig</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">RosettaX.utils.casting</span><span class="w"> </span><span class="kn">import</span> <span class="n">as_optional_float</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">RosettaX.workflow</span><span class="w"> </span><span class="kn">import</span> <span class="n">detector</span><span class="p">,</span> <span class="n">parameters</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">RosettaX.workflow.parameters.refractive_index</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
     <span class="n">format_refractive_index_display</span><span class="p">,</span>
@@ -610,7 +611,41 @@
     <span class="n">particle_diameters_nm</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="p">()</span>
     <span class="n">core_diameters_nm</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="p">()</span>
     <span class="n">shell_thicknesses_nm</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="p">()</span>
-    <span class="n">description</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span></div>
+    <span class="n">description</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span>
+    <span class="n">estimated_diameter_sd_percent</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">estimated_particle_refractive_index_sd</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+
+<div class="viewcode-block" id="ScatteringCalibrationScattererPreset.estimated_uncertainties">
+<a class="viewcode-back" href="../../../../api/workflows.html#RosettaX.workflow.scattering.model.ScatteringCalibrationScattererPreset.estimated_uncertainties">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">estimated_uncertainties</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">diameter_nm</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""Return illustrative 1σ values in nm and absolute RI for a listed size."""</span>
+        <span class="n">diameter</span> <span class="o">=</span> <span class="n">as_optional_float</span><span class="p">(</span><span class="n">diameter_nm</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">diameter</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">particle_diameters_nm</span><span class="p">:</span>
+            <span class="k">return</span> <span class="p">{}</span>
+        <span class="n">estimates</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">estimated_diameter_sd_percent</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">estimates</span><span class="p">[</span><span class="s2">"particle_diameter_nm_sd"</span><span class="p">]</span> <span class="o">=</span> <span class="nb">round</span><span class="p">(</span><span class="n">diameter</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">estimated_diameter_sd_percent</span> <span class="o">/</span> <span class="mi">100</span><span class="p">,</span> <span class="mi">8</span><span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">estimated_particle_refractive_index_sd</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">estimates</span><span class="p">[</span><span class="s2">"particle_refractive_index_sd"</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">estimated_particle_refractive_index_sd</span>
+        <span class="k">return</span> <span class="n">estimates</span></div>
+
+
+<div class="viewcode-block" id="ScatteringCalibrationScattererPreset.apply_uncertainties">
+<a class="viewcode-back" href="../../../../api/workflows.html#RosettaX.workflow.scattering.model.ScatteringCalibrationScattererPreset.apply_uncertainties">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">apply_uncertainties</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">row</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">previous_diameter_nm</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Set defaults for new sizes, preserving edits and cleared cells for unchanged beads."""</span>
+        <span class="n">diameter</span> <span class="o">=</span> <span class="n">as_optional_float</span><span class="p">(</span><span class="n">row</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"particle_diameter_nm"</span><span class="p">))</span>
+        <span class="n">estimates</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">estimated_uncertainties</span><span class="p">(</span><span class="n">diameter_nm</span><span class="o">=</span><span class="n">diameter</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">diameter</span> <span class="o">!=</span> <span class="n">as_optional_float</span><span class="p">(</span><span class="n">previous_diameter_nm</span><span class="p">)</span> <span class="ow">or</span> <span class="p">(</span>
+            <span class="n">row</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"bead_uncertainty_preset"</span><span class="p">)</span> <span class="ow">and</span> <span class="n">row</span><span class="p">[</span><span class="s2">"bead_uncertainty_preset"</span><span class="p">]</span> <span class="o">!=</span> <span class="bp">self</span><span class="o">.</span><span class="n">name</span>
+        <span class="p">):</span>
+            <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"particle_diameter_nm_sd"</span><span class="p">,</span> <span class="s2">"particle_refractive_index_sd"</span><span class="p">,</span> <span class="s2">"bead_uncertainty_preset"</span><span class="p">):</span>
+                <span class="n">row</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">estimates</span><span class="p">:</span>
+            <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">estimates</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+                <span class="n">row</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="n">value</span><span class="p">)</span>
+            <span class="n">row</span><span class="p">[</span><span class="s2">"bead_uncertainty_preset"</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">name</span></div>
+</div>
 
 
 
@@ -693,12 +728,30 @@
                 <span class="k">for</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">preset_payload</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"shell_thicknesses_nm"</span><span class="p">,</span> <span class="p">[])</span>
             <span class="p">),</span>
             <span class="n">description</span><span class="o">=</span><span class="nb">str</span><span class="p">(</span><span class="n">preset_payload</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"description"</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">""</span><span class="p">),</span>
+            <span class="n">estimated_diameter_sd_percent</span><span class="o">=</span><span class="n">preset_payload</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"estimated_diameter_sd_percent"</span><span class="p">),</span>
+            <span class="n">estimated_particle_refractive_index_sd</span><span class="o">=</span><span class="n">preset_payload</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"estimated_particle_refractive_index_sd"</span><span class="p">),</span>
         <span class="p">)</span>
 
         <span class="k">if</span> <span class="n">preset</span><span class="o">.</span><span class="n">name</span><span class="p">:</span>
             <span class="n">presets</span><span class="p">[</span><span class="n">preset</span><span class="o">.</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">preset</span>
 
     <span class="k">return</span> <span class="n">presets</span></div>
+
+
+
+<div class="viewcode-block" id="estimated_bead_inputs">
+<a class="viewcode-back" href="../../../../api/workflows.html#RosettaX.workflow.scattering.model.estimated_bead_inputs">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">estimated_bead_inputs</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">row</span><span class="p">:</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Identify active preset estimates, excluding cleared and edited uncertainties."""</span>
+    <span class="n">name</span> <span class="o">=</span> <span class="n">row</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"bead_uncertainty_preset"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">name</span><span class="p">:</span>
+        <span class="k">return</span> <span class="p">{}</span>
+    <span class="n">preset</span> <span class="o">=</span> <span class="n">get_scattering_calibration_scatterer_preset</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
+    <span class="n">estimates</span> <span class="o">=</span> <span class="n">preset</span><span class="o">.</span><span class="n">estimated_uncertainties</span><span class="p">(</span><span class="n">diameter_nm</span><span class="o">=</span><span class="n">row</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"particle_diameter_nm"</span><span class="p">))</span>
+    <span class="k">return</span> <span class="p">{</span>
+        <span class="n">key</span><span class="o">.</span><span class="n">removesuffix</span><span class="p">(</span><span class="s2">"_sd"</span><span class="p">):</span> <span class="n">preset</span><span class="o">.</span><span class="n">name</span> <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">estimates</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">as_optional_float</span><span class="p">(</span><span class="n">row</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">key</span><span class="p">))</span> <span class="o">==</span> <span class="n">value</span>
+    <span class="p">}</span></div>
 
 
 
@@ -1296,6 +1349,11 @@
                 <span class="n">preset_rows</span><span class="o">=</span><span class="n">rows</span><span class="p">,</span>
                 <span class="n">current_rows</span><span class="o">=</span><span class="n">current_rows</span><span class="p">,</span>
             <span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">preset</span><span class="o">.</span><span class="n">mie_model</span> <span class="o">==</span> <span class="n">parameters</span><span class="o">.</span><span class="n">table</span><span class="o">.</span><span class="n">MIE_MODEL_SOLID_SPHERE</span><span class="p">:</span>
+            <span class="k">for</span> <span class="n">index</span><span class="p">,</span> <span class="n">row</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">rows</span><span class="p">):</span>
+                <span class="n">previous</span> <span class="o">=</span> <span class="n">current_rows</span><span class="p">[</span><span class="n">index</span><span class="p">]</span> <span class="k">if</span> <span class="n">current_rows</span> <span class="ow">and</span> <span class="n">index</span> <span class="o">&lt;</span> <span class="nb">len</span><span class="p">(</span><span class="n">current_rows</span><span class="p">)</span> <span class="k">else</span> <span class="p">{}</span>
+                <span class="n">preset</span><span class="o">.</span><span class="n">apply_uncertainties</span><span class="p">(</span><span class="n">row</span><span class="o">=</span><span class="n">row</span><span class="p">,</span> <span class="n">previous_diameter_nm</span><span class="o">=</span><span class="n">previous</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"particle_diameter_nm"</span><span class="p">))</span>
 
         <span class="k">return</span> <span class="n">columns</span><span class="p">,</span> <span class="n">rows</span></div>
 

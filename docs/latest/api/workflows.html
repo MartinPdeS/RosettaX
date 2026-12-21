@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Workflow API &#8212; RosettaX 0.18.2 documentation</title>
+    <title>Workflow API &#8212; RosettaX 0.18.3 documentation</title>
   
   
   
@@ -46,7 +46,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=6739ae40"></script>
+    <script src="../_static/documentation_options.js?v=ce79da26"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/sg-tags.js?v=d80f6fa4"></script>
@@ -55,7 +55,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://martinpdes.github.io/RosettaX/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.18.2';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.18.3';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -69,7 +69,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.18.2" />
+  <meta name="docsearch:version" content="0.18.3" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -631,6 +631,8 @@
     
     <li class="nav-item"><a class="nav-link" href="#RosettaX.workflow.parameters.table.table_is_effectively_empty">table_is_effectively_empty</a></li>
     
+    <li class="nav-item"><a class="nav-link" href="#RosettaX.workflow.parameters.table.with_bead_uncertainties">with_bead_uncertainties</a></li>
+    
     <li class="nav-item"><a class="nav-link" href="#RosettaX.workflow.parameters.model.compute_model_for_rows">compute_model_for_rows</a></li>
     
     <li class="nav-item"><a class="nav-link" href="#RosettaX.workflow.parameters.refractive_index.calculate_sellmeier_refractive_index">calculate_sellmeier_refractive_index</a></li>
@@ -718,6 +720,8 @@
     <li class="nav-item"><a class="nav-link" href="#RosettaX.workflow.scattering.model.build_scattering_calibration_scatterer_preset_options">build_scattering_calibration_scatterer_preset_options</a></li>
     
     <li class="nav-item"><a class="nav-link" href="#RosettaX.workflow.scattering.model.build_scattering_calibration_scatterer_presets">build_scattering_calibration_scatterer_presets</a></li>
+    
+    <li class="nav-item"><a class="nav-link" href="#RosettaX.workflow.scattering.model.estimated_bead_inputs">estimated_bead_inputs</a></li>
     
     <li class="nav-item"><a class="nav-link" href="#RosettaX.workflow.scattering.model.get_scattering_calibration_scatterer_preset">get_scattering_calibration_scatterer_preset</a></li>
     
@@ -1844,6 +1848,20 @@ core shell sphere table schemas.</p>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
 <dd class="field-even"><p>bool</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="RosettaX.workflow.parameters.table.with_bead_uncertainties">
+<span class="sig-name descname"><span class="pre">with_bead_uncertainties</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">columns</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/RosettaX/workflow/parameters/table.html#with_bead_uncertainties"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#RosettaX.workflow.parameters.table.with_bead_uncertainties" title="Link to this definition">#</a></dt>
+<dd><p>Place optional standard uncertainties beside their nominal values.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>columns</strong> (<em>list</em><em>[</em><em>dict</em><em>]</em>)</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>list[dict]</p>
 </dd>
 </dl>
 </dd></dl>
@@ -3609,7 +3627,7 @@ selected peak detector channel.</p>
 
 <dl class="py class">
 <dt class="sig sig-object py" id="RosettaX.workflow.scattering.model.ScatteringCalibrationScattererPreset">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">ScatteringCalibrationScattererPreset</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mie_model</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">medium_refractive_index</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">particle_refractive_index</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">core_refractive_index</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">shell_refractive_index</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">medium_refractive_index_source</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">particle_refractive_index_source</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">core_refractive_index_source</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">shell_refractive_index_source</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">particle_diameters_nm</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">core_diameters_nm</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">shell_thicknesses_nm</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">description</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/RosettaX/workflow/scattering/model.html#ScatteringCalibrationScattererPreset"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#RosettaX.workflow.scattering.model.ScatteringCalibrationScattererPreset" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">ScatteringCalibrationScattererPreset</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mie_model</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">medium_refractive_index</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">particle_refractive_index</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">core_refractive_index</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">shell_refractive_index</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">medium_refractive_index_source</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">particle_refractive_index_source</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">core_refractive_index_source</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">shell_refractive_index_source</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">particle_diameters_nm</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">core_diameters_nm</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">shell_thicknesses_nm</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">description</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">estimated_diameter_sd_percent</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">estimated_particle_refractive_index_sd</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/RosettaX/workflow/scattering/model.html#ScatteringCalibrationScattererPreset"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#RosettaX.workflow.scattering.model.ScatteringCalibrationScattererPreset" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
 <p>Preset values for scattering calibration standards.</p>
 <dl class="field-list simple">
@@ -3629,9 +3647,28 @@ selected peak detector channel.</p>
 <li><p><strong>core_diameters_nm</strong> (<em>tuple</em><em>[</em><em>float</em><em>, </em><em>...</em><em>]</em>)</p></li>
 <li><p><strong>shell_thicknesses_nm</strong> (<em>tuple</em><em>[</em><em>float</em><em>, </em><em>...</em><em>]</em>)</p></li>
 <li><p><strong>description</strong> (<em>str</em>)</p></li>
+<li><p><strong>estimated_diameter_sd_percent</strong> (<em>float</em><em> | </em><em>None</em>)</p></li>
+<li><p><strong>estimated_particle_refractive_index_sd</strong> (<em>float</em><em> | </em><em>None</em>)</p></li>
 </ul>
 </dd>
 </dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="RosettaX.workflow.scattering.model.ScatteringCalibrationScattererPreset.apply_uncertainties">
+<span class="sig-name descname"><span class="pre">apply_uncertainties</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">row</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">previous_diameter_nm</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/RosettaX/workflow/scattering/model.html#ScatteringCalibrationScattererPreset.apply_uncertainties"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#RosettaX.workflow.scattering.model.ScatteringCalibrationScattererPreset.apply_uncertainties" title="Link to this definition">#</a></dt>
+<dd><p>Set defaults for new sizes, preserving edits and cleared cells for unchanged beads.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>row</strong> (<em>dict</em>)</p></li>
+<li><p><strong>previous_diameter_nm</strong> (<em>Any</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>None</p>
+</dd>
+</dl>
+</dd></dl>
+
 <dl class="py attribute">
 <dt class="sig sig-object py" id="RosettaX.workflow.scattering.model.ScatteringCalibrationScattererPreset.core_diameters_nm">
 <span class="sig-name descname"><span class="pre">core_diameters_nm</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">float</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">()</span></span><a class="headerlink" href="#RosettaX.workflow.scattering.model.ScatteringCalibrationScattererPreset.core_diameters_nm" title="Link to this definition">#</a></dt>
@@ -3651,6 +3688,30 @@ selected peak detector channel.</p>
 <dt class="sig sig-object py" id="RosettaX.workflow.scattering.model.ScatteringCalibrationScattererPreset.description">
 <span class="sig-name descname"><span class="pre">description</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">''</span></span><a class="headerlink" href="#RosettaX.workflow.scattering.model.ScatteringCalibrationScattererPreset.description" title="Link to this definition">#</a></dt>
 <dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="RosettaX.workflow.scattering.model.ScatteringCalibrationScattererPreset.estimated_diameter_sd_percent">
+<span class="sig-name descname"><span class="pre">estimated_diameter_sd_percent</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#RosettaX.workflow.scattering.model.ScatteringCalibrationScattererPreset.estimated_diameter_sd_percent" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="RosettaX.workflow.scattering.model.ScatteringCalibrationScattererPreset.estimated_particle_refractive_index_sd">
+<span class="sig-name descname"><span class="pre">estimated_particle_refractive_index_sd</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#RosettaX.workflow.scattering.model.ScatteringCalibrationScattererPreset.estimated_particle_refractive_index_sd" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="RosettaX.workflow.scattering.model.ScatteringCalibrationScattererPreset.estimated_uncertainties">
+<span class="sig-name descname"><span class="pre">estimated_uncertainties</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">diameter_nm</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/RosettaX/workflow/scattering/model.html#ScatteringCalibrationScattererPreset.estimated_uncertainties"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#RosettaX.workflow.scattering.model.ScatteringCalibrationScattererPreset.estimated_uncertainties" title="Link to this definition">#</a></dt>
+<dd><p>Return illustrative 1σ values in nm and absolute RI for a listed size.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>diameter_nm</strong> (<em>Any</em>)</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>dict[str, float]</p>
+</dd>
+</dl>
+</dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="RosettaX.workflow.scattering.model.ScatteringCalibrationScattererPreset.medium_refractive_index">
@@ -3857,6 +3918,20 @@ selected peak detector channel.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p>dict[str, <a class="reference internal" href="#RosettaX.workflow.scattering.model.ScatteringCalibrationScattererPreset" title="RosettaX.workflow.scattering.model.ScatteringCalibrationScattererPreset"><em>ScatteringCalibrationScattererPreset</em></a>]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="RosettaX.workflow.scattering.model.estimated_bead_inputs">
+<span class="sig-name descname"><span class="pre">estimated_bead_inputs</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">row</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/RosettaX/workflow/scattering/model.html#estimated_bead_inputs"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#RosettaX.workflow.scattering.model.estimated_bead_inputs" title="Link to this definition">#</a></dt>
+<dd><p>Identify active preset estimates, excluding cleared and edited uncertainties.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>row</strong> (<em>dict</em>)</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>dict[str, str]</p>
 </dd>
 </dl>
 </dd></dl>
@@ -6989,6 +7064,7 @@ that has:
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#RosettaX.workflow.parameters.table.remap_table_rows_to_model"><code class="docutils literal notranslate"><span class="pre">remap_table_rows_to_model()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#RosettaX.workflow.parameters.table.resolve_mie_model"><code class="docutils literal notranslate"><span class="pre">resolve_mie_model()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#RosettaX.workflow.parameters.table.table_is_effectively_empty"><code class="docutils literal notranslate"><span class="pre">table_is_effectively_empty()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#RosettaX.workflow.parameters.table.with_bead_uncertainties"><code class="docutils literal notranslate"><span class="pre">with_bead_uncertainties()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#RosettaX.workflow.parameters.model.compute_model_for_rows"><code class="docutils literal notranslate"><span class="pre">compute_model_for_rows()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#RosettaX.workflow.parameters.refractive_index.calculate_sellmeier_refractive_index"><code class="docutils literal notranslate"><span class="pre">calculate_sellmeier_refractive_index()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#RosettaX.workflow.parameters.refractive_index.format_refractive_index_display"><code class="docutils literal notranslate"><span class="pre">format_refractive_index_display()</span></code></a></li>
@@ -7164,10 +7240,14 @@ that has:
 </ul>
 </li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#RosettaX.workflow.scattering.model.ScatteringCalibrationScattererPreset"><code class="docutils literal notranslate"><span class="pre">ScatteringCalibrationScattererPreset</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#RosettaX.workflow.scattering.model.ScatteringCalibrationScattererPreset.apply_uncertainties"><code class="docutils literal notranslate"><span class="pre">ScatteringCalibrationScattererPreset.apply_uncertainties()</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#RosettaX.workflow.scattering.model.ScatteringCalibrationScattererPreset.core_diameters_nm"><code class="docutils literal notranslate"><span class="pre">ScatteringCalibrationScattererPreset.core_diameters_nm</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#RosettaX.workflow.scattering.model.ScatteringCalibrationScattererPreset.core_refractive_index"><code class="docutils literal notranslate"><span class="pre">ScatteringCalibrationScattererPreset.core_refractive_index</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#RosettaX.workflow.scattering.model.ScatteringCalibrationScattererPreset.core_refractive_index_source"><code class="docutils literal notranslate"><span class="pre">ScatteringCalibrationScattererPreset.core_refractive_index_source</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#RosettaX.workflow.scattering.model.ScatteringCalibrationScattererPreset.description"><code class="docutils literal notranslate"><span class="pre">ScatteringCalibrationScattererPreset.description</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#RosettaX.workflow.scattering.model.ScatteringCalibrationScattererPreset.estimated_diameter_sd_percent"><code class="docutils literal notranslate"><span class="pre">ScatteringCalibrationScattererPreset.estimated_diameter_sd_percent</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#RosettaX.workflow.scattering.model.ScatteringCalibrationScattererPreset.estimated_particle_refractive_index_sd"><code class="docutils literal notranslate"><span class="pre">ScatteringCalibrationScattererPreset.estimated_particle_refractive_index_sd</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#RosettaX.workflow.scattering.model.ScatteringCalibrationScattererPreset.estimated_uncertainties"><code class="docutils literal notranslate"><span class="pre">ScatteringCalibrationScattererPreset.estimated_uncertainties()</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#RosettaX.workflow.scattering.model.ScatteringCalibrationScattererPreset.medium_refractive_index"><code class="docutils literal notranslate"><span class="pre">ScatteringCalibrationScattererPreset.medium_refractive_index</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#RosettaX.workflow.scattering.model.ScatteringCalibrationScattererPreset.medium_refractive_index_source"><code class="docutils literal notranslate"><span class="pre">ScatteringCalibrationScattererPreset.medium_refractive_index_source</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#RosettaX.workflow.scattering.model.ScatteringCalibrationScattererPreset.mie_model"><code class="docutils literal notranslate"><span class="pre">ScatteringCalibrationScattererPreset.mie_model</span></code></a></li>
@@ -7201,6 +7281,7 @@ that has:
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#RosettaX.workflow.scattering.model.as_dropdown_options"><code class="docutils literal notranslate"><span class="pre">as_dropdown_options()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#RosettaX.workflow.scattering.model.build_scattering_calibration_scatterer_preset_options"><code class="docutils literal notranslate"><span class="pre">build_scattering_calibration_scatterer_preset_options()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#RosettaX.workflow.scattering.model.build_scattering_calibration_scatterer_presets"><code class="docutils literal notranslate"><span class="pre">build_scattering_calibration_scatterer_presets()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#RosettaX.workflow.scattering.model.estimated_bead_inputs"><code class="docutils literal notranslate"><span class="pre">estimated_bead_inputs()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#RosettaX.workflow.scattering.model.get_scattering_calibration_scatterer_preset"><code class="docutils literal notranslate"><span class="pre">get_scattering_calibration_scatterer_preset()</span></code></a></li>
 </ul>
 </li>

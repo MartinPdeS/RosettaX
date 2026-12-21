@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Scattering workflow &#8212; RosettaX 0.18.2 documentation</title>
+    <title>Scattering workflow &#8212; RosettaX 0.18.3 documentation</title>
   
   
   
@@ -46,7 +46,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=6739ae40"></script>
+    <script src="../_static/documentation_options.js?v=ce79da26"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/sg-tags.js?v=d80f6fa4"></script>
@@ -56,7 +56,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://martinpdes.github.io/RosettaX/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.18.2';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.18.3';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -70,7 +70,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.18.2" />
+  <meta name="docsearch:version" content="0.18.3" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -641,6 +641,39 @@ channel in <strong>Detect peaks</strong>.
 To inspect the optics, open <strong>Documentation → Supported cytometers &amp; 3D geometry</strong>
 and select your model. Choose a preset under <strong>3D detector geometry</strong>.
 Drag to rotate and scroll to zoom. This selection leaves your calibration settings unchanged.</p>
+<p>The calibration graph starts with the standards and fitted curve. Select
+<strong>Bead uncertainty</strong> in the legend to show or hide the available bead range
+(approximately 95%). Open <strong>Graph settings and fit details</strong> and select
+<strong>View uncertainty</strong> for the breakdown.</p>
+<p>Under <strong>Documentation → Supported cytometers</strong>, select a model and open
+<strong>Detector uncertainty</strong> beside its 3D preview to review preset values and
+sources. Use <strong>Generic detector uncertainty</strong> on the catalog page to enter
+custom values for the browser tab. The saved calibration includes available
+detector contributions in its combined uncertainty. The graph and breakdown
+on the calibration page show only bead contributions.</p>
+<p>Use <strong>Show uncertainties</strong> for independent values per row. Enter size
+uncertainties in nm and refractive index uncertainties in absolute units.
+Clear a value to remove it. Hiding the columns keeps the values active.</p>
+<p>The Rosetta Mix preset and Rosetta peak scripts supply illustrative standard
+uncertainties of 1.5% of each bead diameter and 0.003 in refractive index.
+For a 600 nm bead the diameter entry is 9 nm. These assumptions are independent
+between rows and do not represent certified values or bead population widths.
+Replace them with lot-specific standard uncertainties when available, or
+clear them to exclude them. The calibration records which estimates were used.</p>
+<p>The Apogee blocker bar estimate assumes a uniform width-to-diameter ratio
+from 0.04 to 0.14, based on the range recorded in the instrument catalog.
+At a numerical aperture of 1.3, the standard uncertainty in projected
+blocker NA is 1.3 × (0.14 − 0.04) / √12 ≈ 0.0375. This is a modeling
+estimate. The calibration metadata records its source and assumption.
+For a single uniform detector input, RosettaX refits at the midpoints of
+20 equal intervals using at least 8,000 detector samples. It reports the
+standard deviation of the log inverse slope and uses the estimated 2.5th
+and 97.5th percentiles for the saved detector interval. Other inputs use local ±1σ refits.</p>
+<p>For a zero-intercept fit, RosettaX varies each detector parameter across all
+standards together, holding measured peaks fixed. It combines independent
+relative contributions in quadrature, using only available inputs. The result
+excludes measurement scatter. If the response is too nonlinear for the
+local approximation, RosettaX withholds the affected band and the combined value.</p>
 <p>If your company would like RosettaX to support another cytometer, contact the
 maintainer with an example FCS file, the detector naming you want recognized,
 and any public optical-geometry documentation that should inform the preset.</p>

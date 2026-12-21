@@ -6,7 +6,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>RosettaX.workflow.apply_calibration.scattering.dataframe_apply &#8212; RosettaX 0.18.2 documentation</title>
+    <title>RosettaX.workflow.apply_calibration.scattering.dataframe_apply &#8212; RosettaX 0.18.3 documentation</title>
   
   
   
@@ -45,7 +45,7 @@
   <link rel="preload" as="script" href="../../../../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../../../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../../../../_static/documentation_options.js?v=6739ae40"></script>
+    <script src="../../../../../_static/documentation_options.js?v=ce79da26"></script>
     <script src="../../../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../../_static/sg-tags.js?v=d80f6fa4"></script>
@@ -54,7 +54,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://martinpdes.github.io/RosettaX/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.18.2';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.18.3';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -66,7 +66,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.18.2" />
+  <meta name="docsearch:version" content="0.18.3" />
   
     
     <script src="../../../../../_static/searchtools.js"></script>
@@ -741,13 +741,17 @@
     <span class="n">grid</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">relation</span><span class="o">.</span><span class="n">theoretical_coupling</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
     <span class="n">grid</span> <span class="o">=</span> <span class="n">grid</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">grid</span><span class="p">)</span> <span class="o">&amp;</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">relation</span><span class="o">.</span><span class="n">diameter_nm</span><span class="p">)]</span>
     <span class="k">if</span> <span class="n">grid</span><span class="o">.</span><span class="n">size</span> <span class="o">&gt;=</span> <span class="mi">2</span><span class="p">:</span>
-        <span class="n">extrapolated</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">estimated_coupling</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span>
-            <span class="p">(</span><span class="n">estimated_coupling</span> <span class="o">&lt;</span> <span class="n">grid</span><span class="o">.</span><span class="n">min</span><span class="p">())</span> <span class="o">|</span> <span class="p">(</span><span class="n">estimated_coupling</span> <span class="o">&gt;</span> <span class="n">grid</span><span class="o">.</span><span class="n">max</span><span class="p">())</span>
-        <span class="p">)</span>
-        <span class="k">if</span> <span class="n">extrapolated</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
+        <span class="n">finite</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">estimated_coupling</span><span class="p">)</span>
+        <span class="n">lower</span><span class="p">,</span> <span class="n">upper</span> <span class="o">=</span> <span class="n">grid</span><span class="o">.</span><span class="n">min</span><span class="p">(),</span> <span class="n">grid</span><span class="o">.</span><span class="n">max</span><span class="p">()</span>
+        <span class="n">below</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">count_nonzero</span><span class="p">(</span><span class="n">finite</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">estimated_coupling</span> <span class="o">&lt;</span> <span class="n">lower</span><span class="p">))</span>
+        <span class="n">above</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">count_nonzero</span><span class="p">(</span><span class="n">finite</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">estimated_coupling</span> <span class="o">&gt;</span> <span class="n">upper</span><span class="p">))</span>
+        <span class="n">total</span> <span class="o">=</span> <span class="n">estimated_coupling</span><span class="o">.</span><span class="n">size</span>
+        <span class="k">if</span> <span class="n">below</span> <span class="ow">or</span> <span class="n">above</span><span class="p">:</span>
             <span class="n">warnings</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
-                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">int</span><span class="p">(</span><span class="n">extrapolated</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span><span class="si">}</span><span class="s2"> of </span><span class="si">{</span><span class="n">estimated_coupling</span><span class="o">.</span><span class="n">size</span><span class="si">}</span><span class="s2"> events required linear "</span>
-                <span class="s2">"extrapolation outside the resolved Mie coupling range. Review the target model."</span>
+                <span class="sa">f</span><span class="s2">"Diameters for </span><span class="si">{</span><span class="n">below</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">above</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> of </span><span class="si">{</span><span class="n">total</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> events (</span><span class="si">{</span><span class="p">(</span><span class="n">below</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">above</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">total</span><span class="si">:</span><span class="s2">.2%</span><span class="si">}</span><span class="s2">) "</span>
+                <span class="sa">f</span><span class="s2">"used linear extrapolation beyond the target Mie curve. Estimated coupling "</span>
+                <span class="sa">f</span><span class="s2">"below </span><span class="si">{</span><span class="n">lower</span><span class="si">:</span><span class="s2">.6g</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="n">below</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2">) or above </span><span class="si">{</span><span class="n">upper</span><span class="si">:</span><span class="s2">.6g</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="n">above</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2">). "</span>
+                <span class="s2">"Check the target diameter range and refractive indices before using these sizes."</span>
             <span class="p">)</span>
     <span class="n">reference_peak_roundtrip_warning</span> <span class="o">=</span> <span class="n">_build_reference_peak_roundtrip_warning</span><span class="p">(</span>
         <span class="n">scattering_calibration</span><span class="o">=</span><span class="n">scattering_calibration</span><span class="p">,</span>
@@ -841,7 +845,7 @@
         <span class="p">)</span>
 
     <span class="k">return</span> <span class="p">(</span>
-        <span class="s2">"Reference peak round-trip check on saved calibration centroids: "</span>
+        <span class="s2">"Bead diameter @ raw peak -&gt; target-model diameter. Different bead and target optical properties can give different diameters for the same signal. "</span>
         <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">formatted_entries</span><span class="si">}</span><span class="s2">."</span>
     <span class="p">)</span>
 </pre></div>

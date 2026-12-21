@@ -6,7 +6,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Index &#8212; RosettaX 0.18.2 documentation</title>
+    <title>Index &#8212; RosettaX 0.18.3 documentation</title>
   
   
   
@@ -45,7 +45,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="_static/documentation_options.js?v=6739ae40"></script>
+    <script src="_static/documentation_options.js?v=ce79da26"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/sg-tags.js?v=d80f6fa4"></script>
@@ -54,7 +54,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://martinpdes.github.io/RosettaX/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.18.2';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.18.3';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -66,7 +66,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.18.2" />
+  <meta name="docsearch:version" content="0.18.3" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -594,6 +594,8 @@
 </li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/workflows.html#RosettaX.workflow.scattering.model.ScatteringCalibrationScattererPreset.apply_uncertainties">apply_uncertainties() (ScatteringCalibrationScattererPreset method)</a>
+</li>
       <li><a href="api/workflows.html#RosettaX.workflow.peak.adapters.base.BasePeakWorkflowAdapter.apply_values_to_first_matching_column">apply_values_to_first_matching_column() (BasePeakWorkflowAdapter method)</a>
 </li>
       <li><a href="api/workflows.html#RosettaX.workflow.apply_calibration.services.ApplyCalibrationFilesResult">ApplyCalibrationFilesResult (class in RosettaX.workflow.apply_calibration.services)</a>
@@ -1160,22 +1162,30 @@
       </ul></li>
       <li><a href="api/workflows.html#RosettaX.workflow.apply_calibration.scattering.MonotonicDiameterInterval.end_index">end_index (MonotonicDiameterInterval attribute)</a>
 </li>
+      <li><a href="api/workflows.html#RosettaX.workflow.scattering.model.estimated_bead_inputs">estimated_bead_inputs() (in module RosettaX.workflow.scattering.model)</a>
+</li>
       <li><a href="api/workflows.html#RosettaX.workflow.scattering.calibration_services.ScatteringApplicationResult.estimated_coupling">estimated_coupling (ScatteringApplicationResult attribute)</a>
 
       <ul>
         <li><a href="api/workflows.html#RosettaX.workflow.apply_calibration.scattering.ScatteringOutputColumns.estimated_coupling">(ScatteringOutputColumns attribute)</a>
 </li>
       </ul></li>
+      <li><a href="api/workflows.html#RosettaX.workflow.scattering.model.ScatteringCalibrationScattererPreset.estimated_diameter_sd_percent">estimated_diameter_sd_percent (ScatteringCalibrationScattererPreset attribute)</a>
+</li>
+      <li><a href="api/workflows.html#RosettaX.workflow.scattering.model.ScatteringCalibrationScattererPreset.estimated_particle_refractive_index_sd">estimated_particle_refractive_index_sd (ScatteringCalibrationScattererPreset attribute)</a>
+</li>
+      <li><a href="api/workflows.html#RosettaX.workflow.scattering.model.ScatteringCalibrationScattererPreset.estimated_uncertainties">estimated_uncertainties() (ScatteringCalibrationScattererPreset method)</a>
+</li>
       <li><a href="api/pages.html#RosettaX.pages.p03_scattering.backend.ModeledCouplingResult.expected_coupling_values">expected_coupling_values (ModeledCouplingResult attribute)</a>
 
       <ul>
         <li><a href="api/pages.html#RosettaX.pages.p03_scattering.backend.ScatteringCalibrationFitResult.expected_coupling_values">(ScatteringCalibrationFitResult attribute)</a>
 </li>
       </ul></li>
-      <li><a href="api/pages.html#RosettaX.pages.p03_scattering.backend.ScatteringCalibrationFitResult.expected_coupling_values_log10">expected_coupling_values_log10 (ScatteringCalibrationFitResult attribute)</a>
-</li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/pages.html#RosettaX.pages.p03_scattering.backend.ScatteringCalibrationFitResult.expected_coupling_values_log10">expected_coupling_values_log10 (ScatteringCalibrationFitResult attribute)</a>
+</li>
       <li><a href="api/pages.html#RosettaX.pages.p03_scattering.backend.ModeledCouplingResult.expected_cross_section_nm2_values">expected_cross_section_nm2_values (ModeledCouplingResult attribute)</a>
 </li>
       <li><a href="api/utilities.html#RosettaX.utils.runtime_config.RuntimeConfigField.expected_type">expected_type (RuntimeConfigField attribute)</a>
@@ -2747,6 +2757,8 @@
       </ul></li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/workflows.html#RosettaX.workflow.parameters.table.with_bead_uncertainties">with_bead_uncertainties() (in module RosettaX.workflow.parameters.table)</a>
+</li>
       <li><a href="api/utilities.html#RosettaX.utils.runtime_config.RuntimeConfig.with_path">with_path() (RuntimeConfig method)</a>
 </li>
       <li><a href="api/utilities.html#RosettaX.utils.runtime_config.RuntimeConfig.with_path_updates">with_path_updates() (RuntimeConfig method)</a>

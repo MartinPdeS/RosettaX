@@ -6,7 +6,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>RosettaX.workflow.apply_calibration.services &#8212; RosettaX 0.18.2 documentation</title>
+    <title>RosettaX.workflow.apply_calibration.services &#8212; RosettaX 0.18.3 documentation</title>
   
   
   
@@ -45,7 +45,7 @@
   <link rel="preload" as="script" href="../../../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../../../_static/documentation_options.js?v=6739ae40"></script>
+    <script src="../../../../_static/documentation_options.js?v=ce79da26"></script>
     <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/sg-tags.js?v=d80f6fa4"></script>
@@ -54,7 +54,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://martinpdes.github.io/RosettaX/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.18.2';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.18.3';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -66,7 +66,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.18.2" />
+  <meta name="docsearch:version" content="0.18.3" />
   
     
     <script src="../../../../_static/searchtools.js"></script>
@@ -892,13 +892,23 @@
             <span class="n">result</span> <span class="o">=</span> <span class="n">transform</span><span class="p">(</span><span class="n">dataframe</span><span class="p">)</span>
             <span class="n">coverage</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">dict</span><span class="p">(</span><span class="n">file</span><span class="o">=</span><span class="n">filename</span><span class="p">,</span> <span class="n">source</span><span class="o">=</span><span class="n">source_channel</span><span class="p">,</span> <span class="n">output</span><span class="o">=</span><span class="n">output_channels</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="o">**</span><span class="n">counts</span><span class="p">))</span>
             <span class="k">if</span> <span class="n">counts</span><span class="p">[</span><span class="s2">"below"</span><span class="p">]</span> <span class="ow">or</span> <span class="n">counts</span><span class="p">[</span><span class="s2">"above"</span><span class="p">]</span> <span class="ow">or</span> <span class="n">counts</span><span class="p">[</span><span class="s2">"nonfinite"</span><span class="p">]:</span>
-                <span class="n">warnings</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
-                    <span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="n">filename</span><span class="si">}</span><span class="s1"> (</span><span class="si">{</span><span class="n">source_channel</span><span class="si">}</span><span class="s1"> to </span><span class="si">{</span><span class="n">output_channels</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">}</span><span class="s1">), </span><span class="si">{</span><span class="n">counts</span><span class="p">[</span><span class="s2">"total"</span><span class="p">]</span><span class="si">}</span><span class="s1"> events. '</span>
-                    <span class="sa">f</span><span class="s1">'Below paired standards </span><span class="si">{</span><span class="n">counts</span><span class="p">[</span><span class="s2">"below"</span><span class="p">]</span><span class="si">}</span><span class="s1">, above </span><span class="si">{</span><span class="n">counts</span><span class="p">[</span><span class="s2">"above"</span><span class="p">]</span><span class="si">}</span><span class="s1">, '</span>
-                    <span class="sa">f</span><span class="s1">'nonfinite </span><span class="si">{</span><span class="n">counts</span><span class="p">[</span><span class="s2">"nonfinite"</span><span class="p">]</span><span class="si">}</span><span class="s1">. Review the signal range before interpretation.'</span>
-                    <span class="k">if</span> <span class="n">counts</span><span class="p">[</span><span class="s2">"within"</span><span class="p">]</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span>
-                    <span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="n">filename</span><span class="si">}</span><span class="s1"> (</span><span class="si">{</span><span class="n">source_channel</span><span class="si">}</span><span class="s1">) has </span><span class="si">{</span><span class="n">counts</span><span class="p">[</span><span class="s2">"nonfinite"</span><span class="p">]</span><span class="si">}</span><span class="s1"> nonfinite events.'</span>
-                <span class="p">)</span>
+                <span class="n">message</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">filename</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="n">source_channel</span><span class="si">}</span><span class="s2"> to </span><span class="si">{</span><span class="n">output_channels</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">}</span><span class="s2">), </span><span class="si">{</span><span class="n">counts</span><span class="p">[</span><span class="s1">'total'</span><span class="p">]</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> events. "</span>
+                <span class="k">if</span> <span class="n">counts</span><span class="p">[</span><span class="s2">"within"</span><span class="p">]</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                    <span class="n">total</span> <span class="o">=</span> <span class="n">counts</span><span class="p">[</span><span class="s2">"total"</span><span class="p">]</span>
+                    <span class="n">message</span> <span class="o">+=</span> <span class="p">(</span>
+                        <span class="sa">f</span><span class="s2">"Raw detector signal vs. calibration peaks (</span><span class="si">{</span><span class="n">measured</span><span class="o">.</span><span class="n">min</span><span class="p">()</span><span class="si">:</span><span class="s2">.6g</span><span class="si">}</span><span class="s2"> to </span><span class="si">{</span><span class="n">measured</span><span class="o">.</span><span class="n">max</span><span class="p">()</span><span class="si">:</span><span class="s2">.6g</span><span class="si">}</span><span class="s2"> a.u.). "</span>
+                        <span class="sa">f</span><span class="s2">"Below lowest peak </span><span class="si">{</span><span class="n">counts</span><span class="p">[</span><span class="s1">'below'</span><span class="p">]</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="n">counts</span><span class="p">[</span><span class="s1">'below'</span><span class="p">]</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">total</span><span class="si">:</span><span class="s2">.3%</span><span class="si">}</span><span class="s2">), "</span>
+                        <span class="sa">f</span><span class="s2">"within range </span><span class="si">{</span><span class="n">counts</span><span class="p">[</span><span class="s1">'within'</span><span class="p">]</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="n">counts</span><span class="p">[</span><span class="s1">'within'</span><span class="p">]</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">total</span><span class="si">:</span><span class="s2">.3%</span><span class="si">}</span><span class="s2">), "</span>
+                        <span class="sa">f</span><span class="s2">"above highest peak </span><span class="si">{</span><span class="n">counts</span><span class="p">[</span><span class="s1">'above'</span><span class="p">]</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="n">counts</span><span class="p">[</span><span class="s1">'above'</span><span class="p">]</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">total</span><span class="si">:</span><span class="s2">.3%</span><span class="si">}</span><span class="s2">). "</span>
+                    <span class="p">)</span>
+                    <span class="k">if</span> <span class="n">counts</span><span class="p">[</span><span class="s2">"below"</span><span class="p">]</span> <span class="ow">or</span> <span class="n">counts</span><span class="p">[</span><span class="s2">"above"</span><span class="p">]:</span>
+                        <span class="n">message</span> <span class="o">+=</span> <span class="p">(</span>
+                            <span class="s2">"Outside this range the standards do not verify accuracy. "</span>
+                            <span class="s2">"The lowest peak is not a detection limit. Check channel and gain settings."</span>
+                        <span class="p">)</span>
+                <span class="k">if</span> <span class="n">counts</span><span class="p">[</span><span class="s2">"nonfinite"</span><span class="p">]:</span>
+                    <span class="n">message</span> <span class="o">+=</span> <span class="sa">f</span><span class="s2">" Missing or infinite signals </span><span class="si">{</span><span class="n">counts</span><span class="p">[</span><span class="s1">'nonfinite'</span><span class="p">]</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2">."</span>
+                <span class="n">warnings</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">message</span><span class="p">)</span>
             <span class="k">return</span> <span class="n">result</span>
 
         <span class="k">return</span> <span class="n">checked_transform</span>

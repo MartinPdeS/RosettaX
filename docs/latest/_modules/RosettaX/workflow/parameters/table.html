@@ -6,7 +6,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>RosettaX.workflow.parameters.table &#8212; RosettaX 0.18.2 documentation</title>
+    <title>RosettaX.workflow.parameters.table &#8212; RosettaX 0.18.3 documentation</title>
   
   
   
@@ -45,7 +45,7 @@
   <link rel="preload" as="script" href="../../../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../../../_static/documentation_options.js?v=6739ae40"></script>
+    <script src="../../../../_static/documentation_options.js?v=ce79da26"></script>
     <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/sg-tags.js?v=d80f6fa4"></script>
@@ -54,7 +54,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://martinpdes.github.io/RosettaX/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.18.2';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.18.3';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -66,7 +66,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.18.2" />
+  <meta name="docsearch:version" content="0.18.3" />
   
     
     <script src="../../../../_static/searchtools.js"></script>
@@ -593,6 +593,39 @@
 <span class="n">COLUMN_EXPECTED_CROSS_SECTION_NM2</span> <span class="o">=</span> <span class="s2">"expected_cross_section_nm2"</span>
 
 
+<span class="n">BEAD_UNCERTAINTY_COLUMNS</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="n">COLUMN_PARTICLE_DIAMETER_NM</span><span class="p">:</span> <span class="s2">"± Ø [nm]"</span><span class="p">,</span>
+    <span class="n">COLUMN_PARTICLE_REFRACTIVE_INDEX</span><span class="p">:</span> <span class="s2">"± RI"</span><span class="p">,</span>
+    <span class="n">COLUMN_CORE_DIAMETER_NM</span><span class="p">:</span> <span class="s2">"± Core [nm]"</span><span class="p">,</span>
+    <span class="n">COLUMN_SHELL_THICKNESS_NM</span><span class="p">:</span> <span class="s2">"± Shell [nm]"</span><span class="p">,</span>
+    <span class="n">COLUMN_CORE_REFRACTIVE_INDEX</span><span class="p">:</span> <span class="s2">"± Core RI"</span><span class="p">,</span>
+    <span class="n">COLUMN_SHELL_REFRACTIVE_INDEX</span><span class="p">:</span> <span class="s2">"± Shell RI"</span><span class="p">,</span>
+<span class="p">}</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_row_uncertainties</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">row</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">columns</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Retain entered uncertainties only for parameters present in the new schema."""</span>
+    <span class="n">keys</span> <span class="o">=</span> <span class="p">(</span><span class="n">column</span><span class="p">[</span><span class="s2">"id"</span><span class="p">]</span> <span class="o">+</span> <span class="s2">"_sd"</span> <span class="k">for</span> <span class="n">column</span> <span class="ow">in</span> <span class="n">columns</span> <span class="k">if</span> <span class="n">column</span><span class="p">[</span><span class="s2">"id"</span><span class="p">]</span> <span class="ow">in</span> <span class="n">BEAD_UNCERTAINTY_COLUMNS</span><span class="p">)</span>
+    <span class="n">values</span> <span class="o">=</span> <span class="p">{</span><span class="n">key</span><span class="p">:</span> <span class="n">row</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">keys</span> <span class="k">if</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">row</span><span class="p">}</span>
+    <span class="k">if</span> <span class="s2">"particle_diameter_nm_sd"</span> <span class="ow">in</span> <span class="n">values</span> <span class="ow">and</span> <span class="n">row</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"bead_uncertainty_preset"</span><span class="p">):</span>
+        <span class="n">values</span><span class="p">[</span><span class="s2">"bead_uncertainty_preset"</span><span class="p">]</span> <span class="o">=</span> <span class="n">row</span><span class="p">[</span><span class="s2">"bead_uncertainty_preset"</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">values</span>
+
+
+<div class="viewcode-block" id="with_bead_uncertainties">
+<a class="viewcode-back" href="../../../../api/workflows.html#RosettaX.workflow.parameters.table.with_bead_uncertainties">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">with_bead_uncertainties</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">columns</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Place optional standard uncertainties beside their nominal values."""</span>
+    <span class="n">expanded</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">column</span> <span class="ow">in</span> <span class="n">columns</span><span class="p">:</span>
+        <span class="n">expanded</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">column</span><span class="p">)</span>
+        <span class="n">key</span> <span class="o">=</span> <span class="n">column</span><span class="p">[</span><span class="s2">"id"</span><span class="p">]</span>
+        <span class="k">if</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">BEAD_UNCERTAINTY_COLUMNS</span><span class="p">:</span>
+            <span class="n">expanded</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">dict</span><span class="p">(</span><span class="nb">id</span><span class="o">=</span><span class="n">key</span> <span class="o">+</span> <span class="s2">"_sd"</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="n">BEAD_UNCERTAINTY_COLUMNS</span><span class="p">[</span><span class="n">key</span><span class="p">],</span> <span class="nb">type</span><span class="o">=</span><span class="s2">"numeric"</span><span class="p">,</span> <span class="n">editable</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">expanded</span></div>
+
+
+
 <span class="n">sphere_table_columns</span> <span class="o">=</span> <span class="p">[</span>
     <span class="p">{</span>
         <span class="s2">"name"</span><span class="p">:</span> <span class="s2">"Peak [a.u.]"</span><span class="p">,</span>
@@ -1010,6 +1043,7 @@
         <span class="p">),</span>
         <span class="n">COLUMN_MEDIUM_REFRACTIVE_INDEX</span><span class="p">:</span> <span class="n">normalize_refractive_index_value</span><span class="p">(</span><span class="n">row</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">COLUMN_MEDIUM_REFRACTIVE_INDEX</span><span class="p">)),</span>
         <span class="n">COLUMN_CORE_REFRACTIVE_INDEX</span><span class="p">:</span> <span class="n">normalize_refractive_index_value</span><span class="p">(</span><span class="n">row</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">COLUMN_CORE_REFRACTIVE_INDEX</span><span class="p">)),</span>
+        <span class="o">**</span><span class="n">_row_uncertainties</span><span class="p">(</span><span class="n">row</span><span class="o">=</span><span class="n">row</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="n">core_shell_table_columns</span><span class="p">),</span>
         <span class="n">COLUMN_SHELL_REFRACTIVE_INDEX</span><span class="p">:</span> <span class="n">normalize_refractive_index_value</span><span class="p">(</span><span class="n">row</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">COLUMN_SHELL_REFRACTIVE_INDEX</span><span class="p">)),</span>
         <span class="n">COLUMN_MEASURED_PEAK_POSITION</span><span class="p">:</span> <span class="n">measured_peak_position</span><span class="p">,</span>
         <span class="n">COLUMN_EXPECTED_COUPLING</span><span class="p">:</span> <span class="n">expected_coupling</span><span class="p">,</span>
@@ -1074,6 +1108,7 @@
     <span class="k">return</span> <span class="p">{</span>
         <span class="n">COLUMN_PARTICLE_DIAMETER_NM</span><span class="p">:</span> <span class="n">particle_diameter_nm</span><span class="p">,</span>
         <span class="n">COLUMN_PARTICLE_REFRACTIVE_INDEX</span><span class="p">:</span> <span class="n">normalize_refractive_index_value</span><span class="p">(</span><span class="n">row</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">COLUMN_PARTICLE_REFRACTIVE_INDEX</span><span class="p">)),</span>
+        <span class="o">**</span><span class="n">_row_uncertainties</span><span class="p">(</span><span class="n">row</span><span class="o">=</span><span class="n">row</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="n">sphere_table_columns</span><span class="p">),</span>
         <span class="n">COLUMN_MEDIUM_REFRACTIVE_INDEX</span><span class="p">:</span> <span class="n">normalize_refractive_index_value</span><span class="p">(</span><span class="n">row</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">COLUMN_MEDIUM_REFRACTIVE_INDEX</span><span class="p">)),</span>
         <span class="n">COLUMN_MEASURED_PEAK_POSITION</span><span class="p">:</span> <span class="n">measured_peak_position</span><span class="p">,</span>
         <span class="n">COLUMN_EXPECTED_COUPLING</span><span class="p">:</span> <span class="n">expected_coupling</span><span class="p">,</span>
@@ -1165,6 +1200,7 @@
         <span class="p">),</span>
         <span class="n">COLUMN_MEDIUM_REFRACTIVE_INDEX</span><span class="p">:</span> <span class="n">normalize_refractive_index_value</span><span class="p">(</span><span class="n">row</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">COLUMN_MEDIUM_REFRACTIVE_INDEX</span><span class="p">)),</span>
         <span class="n">COLUMN_CORE_REFRACTIVE_INDEX</span><span class="p">:</span> <span class="n">normalize_refractive_index_value</span><span class="p">(</span><span class="n">row</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">COLUMN_CORE_REFRACTIVE_INDEX</span><span class="p">)),</span>
+        <span class="o">**</span><span class="n">_row_uncertainties</span><span class="p">(</span><span class="n">row</span><span class="o">=</span><span class="n">row</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="n">core_shell_table_columns</span><span class="p">),</span>
         <span class="n">COLUMN_SHELL_REFRACTIVE_INDEX</span><span class="p">:</span> <span class="n">normalize_refractive_index_value</span><span class="p">(</span><span class="n">row</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">COLUMN_SHELL_REFRACTIVE_INDEX</span><span class="p">)),</span>
         <span class="n">COLUMN_MEASURED_PEAK_POSITION</span><span class="p">:</span> <span class="n">normalize_cell_value</span><span class="p">(</span>
             <span class="n">row</span><span class="o">.</span><span class="n">get</span><span class="p">(</span>
@@ -1205,6 +1241,7 @@
             <span class="p">)</span>
         <span class="p">),</span>
         <span class="n">COLUMN_PARTICLE_REFRACTIVE_INDEX</span><span class="p">:</span> <span class="n">normalize_refractive_index_value</span><span class="p">(</span><span class="n">row</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">COLUMN_PARTICLE_REFRACTIVE_INDEX</span><span class="p">)),</span>
+        <span class="o">**</span><span class="n">_row_uncertainties</span><span class="p">(</span><span class="n">row</span><span class="o">=</span><span class="n">row</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="n">sphere_table_columns</span><span class="p">),</span>
         <span class="n">COLUMN_MEDIUM_REFRACTIVE_INDEX</span><span class="p">:</span> <span class="n">normalize_refractive_index_value</span><span class="p">(</span><span class="n">row</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">COLUMN_MEDIUM_REFRACTIVE_INDEX</span><span class="p">)),</span>
         <span class="n">COLUMN_MEASURED_PEAK_POSITION</span><span class="p">:</span> <span class="n">normalize_cell_value</span><span class="p">(</span>
             <span class="n">row</span><span class="o">.</span><span class="n">get</span><span class="p">(</span>
