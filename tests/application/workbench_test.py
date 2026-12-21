@@ -9,6 +9,7 @@ if __name__ == "__main__":
 import pytest
 from flask import Flask
 from RosettaX.application import workbench, workspace
+from types import SimpleNamespace
 
 
 @pytest.fixture
@@ -18,6 +19,15 @@ def client(monkeypatch):
     server = Flask(__name__)
     server.register_blueprint(workbench.workbench)
     return server.test_client()
+
+
+def test_home_document(client, monkeypatch):
+    """Match the HTML signature expected by the container smoke test."""
+    monkeypatch.setattr(workbench.usage_metrics, "record_home_page_visit", lambda: SimpleNamespace(home_page_visit_count=1))
+    response = client.get("/")
+    assert response.status_code == 200
+    assert b"<!DOCTYPE html>" in response.data
+    assert b'href="/scattering"' in response.data
 
 
 @pytest.mark.parametrize(
