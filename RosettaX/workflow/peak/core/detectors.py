@@ -203,7 +203,8 @@ def populate_peak_script_detector_dropdowns(
         if isinstance(detector_dropdown_id, dict):
             detector_role = detector_dropdown_id.get("channel")
 
-        if is_rosetta_script and reset_rosetta_v1:
+        suggest_channel = selection_mode == "auto-detect" and current_value not in valid_values
+        if is_rosetta_script and reset_rosetta_v1 and selection_mode != "auto-detect":
             default_value = None
         elif is_rosetta_script:
             selected = (
@@ -212,7 +213,7 @@ def populate_peak_script_detector_dropdowns(
                     detector_role=detector_role,
                     matched_rule=matched_rule,
                 )
-                if auto_select_this_process
+                if auto_select_this_process or suggest_channel
                 else None
             )
             default_value = selected or (current_value if current_value in valid_values else None)

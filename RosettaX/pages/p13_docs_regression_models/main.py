@@ -111,6 +111,19 @@ class RegressionModelsDocumentationPage:
                 html.Div(
                     "The default workflow usually fixes the intercept to zero. When that assumption is used, the fitted slope represents the conversion factor from measured channel units into modeled coupling units under the chosen optical model.",
                 ),
+                html.Div(
+                    "To include bead uncertainty, enter one standard uncertainty for each certified mean. "
+                    "For example, 2 nm on a 200 nm mean diameter is 1%. Enter refractive index in absolute units. "
+                    "Diameter errors are independent between standards. For layered beads both dimensions scale "
+                    "together. Each material’s index error is shared across sizes and independent of the other inputs."
+                ),
+                html.Div(
+                    "RosettaX recomputes Mie coupling at ±1 standard uncertainty and refits the inverse slope. "
+                    "It combines the half differences in log slope in quadrature. The teal band uses ±1.96 times "
+                    "this local estimate assuming approximately normal log errors. It excludes detector, peak and "
+                    "fit uncertainty. The amber limits describe the fitted mean signal at fixed coupling. "
+                    "If curvature exceeds 20% of the first-order change, the teal band is withheld."
+                ),
             ],
         )
 

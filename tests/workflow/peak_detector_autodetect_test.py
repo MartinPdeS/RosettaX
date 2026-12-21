@@ -713,6 +713,13 @@ def test_catalog_rosetta_channels_use_explicit_measurements(monkeypatch):
         logger=detectors.logger,
     )
     assert selected == ["SSC-H", "FITC-A"]
+    _, suggested = detectors.populate_peak_script_detector_dropdowns(
+        uploaded_fcs_path="example.fcs", detector_dropdown_ids=dropdowns,
+        current_detector_values=["SSC-A", None], reset_rosetta_v1=True,
+        detector_selection_runtime_config_path="scattering_calibration.default_detector_selection_mode",
+        logger=detectors.logger,
+    )
+    assert suggested == ["SSC-A", "FITC-A"]
 
     rule = detectors.resolve_detector_auto_detect_rule(metadata=metadata)
     assert detectors.infer_rosetta_v1_channel(

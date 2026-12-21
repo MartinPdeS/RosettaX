@@ -46,6 +46,7 @@ class ScatteringPeakWorkflowAdapter(BasePeakWorkflowAdapter):
         "scattering_calibration.peak_table_sort_order"
     )
 
+    detector_selection_runtime_config_path = "scattering_calibration.default_detector_selection_mode"
     scattering_peak_column_name: str = "measured_peak_position"
 
     scattering_peak_column_candidates: tuple[str, ...] = (

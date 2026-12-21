@@ -175,6 +175,10 @@ class CalibrationSectionIds:
 
     prefix: str
 
+    def bead_uncertainty(self, *, field: str) -> str:
+        """Return the ID of an optional bead uncertainty control."""
+        return f"{self.prefix}-bead-uncertainty-{field}"
+
     @property
     def graph_store(self) -> str:
         return f"{self.prefix}-calibration-graph-store"

@@ -17,6 +17,16 @@ from RosettaX.pages.p02_fluorescence.sections.s04_calibration import services
 class Test_FluorescenceCalibrationPreview:
     """Regression checks for fluorescence calibration preview."""
 
+    def test_reference_deviation_highlights_middle_standard(self):
+        """Locate the inconsistent reference in a three-point log fit."""
+        result = services.run_calibration_workflow(
+            bead_file_path="/tmp/beads.fcs",
+            table_data=[{"col1": "100", "col2": "10"}, {"col1": "2000", "col2": "100"}, {"col1": "10000", "col2": "1000"}],
+            detector_column=None, scattering_detector_column=None, scattering_threshold=None,
+            logger=logging.getLogger(__name__),
+        )
+        assert "Largest reference deviation 37.00%" in result.apply_status
+
     def test_log_fit_rejects_degenerate_measured_values(self) -> None:
         """Check log fit rejects degenerate measured values."""
         with pytest.raises(ValueError, match="distinct"):

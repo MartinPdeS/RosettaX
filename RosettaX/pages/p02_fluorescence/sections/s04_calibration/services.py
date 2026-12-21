@@ -696,6 +696,16 @@ def run_calibration_workflow(
         valid_event_count=valid_event_count,
     )
 
+    signals = np.asarray(extracted_points.intensity_au, dtype=float)
+    if signals.size > 2:
+        log_residual = fit_result.slope * fit_result.intensity_au_log10 + fit_result.intercept - fit_result.intensity_calibrated_units_log10
+        relative_error = np.abs(np.expm1(np.log(10) * log_residual))
+        worst = int(np.argmax(relative_error))
+        apply_status += (
+            f" Range {signals.min():.4g}–{signals.max():.4g} a.u. · "
+            f"Largest reference deviation {relative_error[worst]:.2%} at {signals[worst]:.4g} a.u."
+        )
+
     result = CalibrationResult(
         figure_store=figure.to_dict(),
         calibration_store=calibration_payload,

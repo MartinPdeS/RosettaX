@@ -212,6 +212,40 @@ class Calibration:
         """
         return dbc.CardBody(
             [
+                dash.html.Details(
+                    [
+                        dash.html.Summary("Bead uncertainty (optional)", className="fw-semibold"),
+                        dash.html.P(
+                            "Use the standard uncertainty (1σ) of each certified mean, not the spread of individual beads. "
+                            "Leave unknown values blank. Only entered contributions appear in the teal band.",
+                            className="small text-body-secondary mt-2 mb-2",
+                        ),
+                        dbc.Row([
+                            dbc.Col(
+                                [
+                                    dbc.Label(label, html_for=self.ids.bead_uncertainty(field=field)),
+                                    dbc.Input(
+                                        id=self.ids.bead_uncertainty(field=field), type="text",
+                                        placeholder=example, debounce=True,
+                                    ),
+                                ],
+                                id=self.ids.bead_uncertainty(field=field + "-group"),
+                                xs=12, md=True, style={"display": "none"} if field == "shell_index_sd" else {},
+                            )
+                            for field, label, example in (
+                                ("diameter_percent", "Diameter (%)", "e.g. 1.5"),
+                                ("index_sd", "Particle or core RI (absolute)", "e.g. 0.003"),
+                                ("shell_index_sd", "Shell RI (absolute)", "e.g. 0.002"),
+                            )
+                        ], className="g-2"),
+                        dash.html.Div(
+                            "Diameter errors are independent between sizes. Each material’s refractive index (RI) "
+                            "is shared across sizes. Core and shell dimensions scale together. Recreate the calibration after edits.",
+                            className="small text-body-secondary mt-2",
+                        ),
+                    ],
+                    className="border rounded-3 bg-body-tertiary p-3 mb-3",
+                ),
                 self._build_action_panel(),
                 dash.html.Div(
                     style={
@@ -279,7 +313,7 @@ class Calibration:
             tooltip_text=(
                 "This graph shows the fitted relation between measured "
                 "standard peak intensity and modeled coupling in watts. "
-                "The fit treats coupling as fixed. Horizontal bars and shading show pointwise 95% confidence limits for the mean signal."
+                "Horizontal bars and amber shading show 95% confidence limits for mean signal at fixed coupling. Optional teal shading shows approximate 95% coupling limits from bead properties alone at fixed signal."
             ),
             graph_id=self.ids.graph_calibration,
             plot_options_id=self.ids.instrument_response_plot_options,
@@ -568,6 +602,15 @@ class Calibration:
 
         self._register_graph_style_callback()
         self._register_fit_calibration_callback()
+
+        @dash.callback(
+            dash.Output(self.ids.bead_uncertainty(field="shell_index_sd-group"), "style"),
+            dash.Input(self.page.ids.Parameters.mie_model, "value"),
+        )
+        def hide_shell_uncertainty(mie_model):
+            """Show shell uncertainty only for layered standards."""
+            return {} if resolve_mie_model(mie_model) == "Core/Shell Sphere" else {"display": "none"}
+
         self._register_left_graph_callback()
         self._register_right_graph_callback()
 
@@ -612,6 +655,9 @@ class Calibration:
             dash.Output(self.ids.r_squared_out, "children"),
             dash.Output(self.ids.apply_status, "children"),
             dash.Input(self.ids.calibrate_btn, "n_clicks"),
+            dash.State(self.ids.bead_uncertainty(field="diameter_percent"), "value"),
+            dash.State(self.ids.bead_uncertainty(field="index_sd"), "value"),
+            dash.State(self.ids.bead_uncertainty(field="shell_index_sd"), "value"),
             dash.State(self.page.ids.State.page_state_store, "data"),
             dash.State(self.page.ids.Scattering.process_dropdown, "value"),
             dash.State(
@@ -651,6 +697,9 @@ class Calibration:
         )
         def fit_scattering_instrument_response(
             n_clicks: int,
+            diameter_percent: str | None,
+            index_sd: str | None,
+            shell_index_sd: str | None,
             page_state_payload: Any,
             selected_peak_process_name: Any,
             detector_dropdown_ids: list[dict[str, Any]],
@@ -708,6 +757,9 @@ class Calibration:
                 confirmed_rows = None
 
             result = services.run_scattering_calibration(
+                bead_uncertainties={
+                    "diameter_percent": diameter_percent, "index_sd": index_sd, "shell_index_sd": shell_index_sd,
+                },
                 uploaded_fcs_path=page_state.uploaded_fcs_path,
                 detector_column=detector_column,
                 mie_model=mie_model,
@@ -740,6 +792,12 @@ class Calibration:
                 r_squared_text,
                 apply_status,
             ) = result.to_tuple()
+
+            if calibration_payload is not None:
+                apply_status = dash.html.Div([
+                    dash.html.Strong(result.fit_summary),
+                    dash.html.Div(apply_status, className="text-body-secondary small mt-1"),
+                ], role="status")
 
             if calibration_payload is not None and confirmed_rows is not None:
                 metadata = calibration_payload.setdefault("metadata", {})

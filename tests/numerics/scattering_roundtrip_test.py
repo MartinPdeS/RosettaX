@@ -10,6 +10,7 @@ if __name__ == "__main__":
 import logging
 import numpy as np
 import pandas as pd
+import pytest
 from RosettaX.pages.p03_scattering.sections.s05_calibration import (
     services as calibration_services,
 )
@@ -19,6 +20,7 @@ from RosettaX.workflow.apply_calibration.scattering import (
     SolidSphereTargetModel,
     apply_scattering_calibration_to_dataframe,
 )
+from RosettaX.workflow.scattering.bead_uncertainty import propagate_bead_uncertainty
 from types import SimpleNamespace
 
 
@@ -55,12 +57,67 @@ def _fake_modeled_coupling_from_core_shell_dimensions(*args, **kwargs) -> Simple
     )
 
 
+@pytest.mark.parametrize("percent", [1.0, 0.5, 0.25])
+def test_bead_uncertainty_matches_linear_response(percent):
+    """Compare independent size and common RI errors to an analytic log-slope derivative."""
+    diameters = np.array([80., 130., 200.])
+
+    def model(*, particle_diameters_nm, particle_refractive_index):
+        """Return synthetic coupling linear in both material and size."""
+        return SimpleNamespace(expected_coupling_values=particle_diameters_nm * particle_refractive_index * 1e-8)
+
+    result = propagate_bead_uncertainty(
+        model=model, parameters=dict(particle_diameters_nm=diameters, particle_refractive_index=1.5),
+        coupling=diameters * 1.5e-8, signals=diameters * 10, diameter_percent=percent,
+        index_sd=1.5 * percent / 100,
+    )
+    weights = diameters**2 / (diameters @ diameters)
+    expected = percent / 100 * np.sqrt(1 + weights @ weights)
+    assert result["log_slope_sd"] == pytest.approx(expected, rel=percent**2 * 1e-4)
+    assert result["coupling_factors_95"] == pytest.approx(np.exp(np.array([-1.96, 1.96]) * expected), rel=5e-6)
+    assert not result["nonlinear"]
+
+
+@pytest.mark.parametrize("invalid", [-1, "nan", "inf", "bad", 100])
+def test_invalid_bead_uncertainty(invalid):
+    """Reject invalid size errors before invoking the solver."""
+    with pytest.raises(ValueError, match="uncertaint"):
+        propagate_bead_uncertainty(
+            model=_fake_modeled_coupling_from_diameters, parameters={"particle_diameters_nm": np.array([1., 2.])},
+            coupling=np.array([1., 2.]), signals=np.array([1., 2.]), diameter_percent=invalid,
+        )
+
+
+def test_nonlinear_index_response_withholds_misleading_band():
+    """Reject the zero linear sensitivity of a quadratic minimum."""
+    coupling = np.array([1.0, 2.0, 4.0])
+
+    def model(*, particle_refractive_index):
+        """Simulate a symmetric turning point in refractive index."""
+        return SimpleNamespace(expected_coupling_values=coupling * (1 + (particle_refractive_index - 1.5)**2))
+
+    uncertainty = propagate_bead_uncertainty(
+        model=model, parameters=dict(particle_refractive_index=1.5),
+        coupling=coupling, signals=coupling * 100, index_sd=0.1,
+    )
+    assert uncertainty["nonlinear"]
+    figure = calibration_services.build_instrument_response_figure(
+        measured_peak_positions=coupling * 100, expected_coupling_values=coupling,
+        particle_diameters_nm=np.array([80., 100., 120.]), slope=0.01, intercept=0., force_zero_intercept=True,
+    )
+    status = calibration_services.add_bead_band(figure=figure, uncertainty=uncertainty)
+    assert "Band withheld" in status
+    assert all(not (trace.meta or {}).get("bead_band") for trace in figure.data)
+
+
 class Test_ScatteringRoundTrip:
     """Regression checks for scattering round trip."""
 
+    @pytest.mark.parametrize("diameter_percent", [0, 1])
     def test_synthetic_solid_sphere_calibration_roundtrips_reference_peaks(
         self,
         monkeypatch,
+        diameter_percent,
     ) -> None:
         """Check synthetic solid sphere calibration roundtrips reference peaks."""
         monkeypatch.setattr(
@@ -101,10 +158,19 @@ class Test_ScatteringRoundTrip:
             detector_configuration_preset="",
             simulated_curve_point_count=32,
             logger=logging.getLogger(__name__),
+            bead_uncertainties={"diameter_percent": diameter_percent},
         )
 
         assert calibration_result.calibration_store is not None
-        assert calibration_result.apply_status == "Instrument response fitted successfully."
+        metadata = calibration_result.calibration_store["metadata"]
+        assert "Largest signal deviation" in calibration_result.fit_summary
+        if diameter_percent:
+            assert metadata["bead_uncertainty"]["log_slope_sd"] > 0
+            assert calibration_result.figure_store["data"][-1]["meta"]["bead_band"]
+            assert "95%" in calibration_result.apply_status
+        else:
+            assert "bead_uncertainty" not in metadata
+            assert calibration_result.apply_status == "Instrument response fitted successfully."
 
         apply_result = apply_scattering_calibration_to_dataframe(
             dataframe=pd.DataFrame(
@@ -139,9 +205,11 @@ class Test_ScatteringRoundTrip:
             for warning in apply_result.warnings
         )
 
+    @pytest.mark.parametrize("diameter_percent", [0, 1])
     def test_synthetic_core_shell_apply_outputs_outer_diameter(
         self,
         monkeypatch,
+        diameter_percent,
     ) -> None:
         """Check synthetic core shell apply outputs outer diameter."""
         monkeypatch.setattr(
@@ -184,10 +252,19 @@ class Test_ScatteringRoundTrip:
             detector_configuration_preset="",
             simulated_curve_point_count=32,
             logger=logging.getLogger(__name__),
+            bead_uncertainties={"diameter_percent": diameter_percent},
         )
 
         assert calibration_result.calibration_store is not None
-        assert calibration_result.apply_status == "Core shell instrument response fitted successfully."
+        metadata = calibration_result.calibration_store["metadata"]
+        assert "Largest signal deviation" in calibration_result.fit_summary
+        if diameter_percent:
+            assert metadata["bead_uncertainty"]["log_slope_sd"] > 0
+            assert calibration_result.figure_store["data"][-1]["meta"]["bead_band"]
+            assert "95%" in calibration_result.apply_status
+        else:
+            assert "bead_uncertainty" not in metadata
+            assert calibration_result.apply_status == "Core shell instrument response fitted successfully."
 
         apply_result = apply_scattering_calibration_to_dataframe(
             dataframe=pd.DataFrame(
