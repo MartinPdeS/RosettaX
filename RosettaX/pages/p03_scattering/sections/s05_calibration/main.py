@@ -723,7 +723,7 @@ class Calibration:
                 apply_status,
             ) = result.to_tuple()
 
-            uncertainty_details = None
+            fit_details = None
 
             if calibration_payload is not None:
                 metadata = calibration_payload.get("metadata", {})
@@ -732,10 +732,10 @@ class Calibration:
                 labels = {"bead_size": "Bead size", "bead_refractive_index": "Bead RI", "total": "Total for beads"}
                 budget = {key: metadata.get("uncertainty_budget", {}).get(key) for key in labels}
                 budget["total"] = bead_error.get("log_slope_sd")
+                fit_details = [dash.html.Div(result.fit_summary, className="small text-body-secondary mt-2")]
                 if bead_error and not withheld:
-                    uncertainty_details = dash.html.Details([
-                        dash.html.Summary("View uncertainty", className="small fw-semibold text-primary"),
-                        dash.html.Div("Select Bead uncertainty in the legend to show or hide the shaded range (≈95%).", className="small mt-2"),
+                    fit_details.append(dash.html.Div([
+                        dash.html.Div("Select Bead uncertainty in the legend to hide or show the shaded range (≈95%).", className="small"),
                         dash.html.Div("Includes Rosetta Mix estimates. Replace them with values from your bead certificate when available.",
                                       className="small") if bead_error.get("estimated_inputs") else None,
                         dash.html.Small("Relative uncertainty (1σ) · Available contributions only", className="text-body-secondary"),
@@ -747,11 +747,8 @@ class Calibration:
                             for key, value in budget.items()
                         ], className="g-2 mt-0"),
                         dash.html.Div(apply_status, className="text-body-secondary small mt-1"),
-                    ], className="mt-3")
-                apply_status = dash.html.Div([
-                    dash.html.Div(result.fit_summary, className="small text-body-secondary"),
-                    dash.html.Div(apply_status, className="small mt-1") if withheld else None,
-                ], role="status")
+                    ], className="border-top mt-3 pt-3"))
+                apply_status = dash.html.Div(apply_status, className="small mt-1", role="status") if withheld else None
 
             if calibration_payload is not None and confirmed_rows is not None:
                 metadata = calibration_payload.setdefault("metadata", {})
@@ -785,7 +782,7 @@ class Calibration:
                 ui_forms.build_diagnostics_message(
                     message=apply_status, source="Create scattering calibration", severity="error",
                 ) if apply_status and calibration_payload is None else apply_status,
-                uncertainty_details,
+                fit_details,
             )
 
     def _register_left_graph_callback(self) -> None:

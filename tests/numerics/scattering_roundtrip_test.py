@@ -271,6 +271,7 @@ def test_response_legend_offers_only_bead_uncertainty():
     )
     assert "Detector" not in status and "Beads" in status
     assert len(figure.data) == 3
+    assert figure.data[2].visible is True
     # Saved graphs from earlier sessions may still contain this trace.
     calibration_services.add_model_band(figure=figure, uncertainty=estimate, source="Detector")
     calibration_services.style_response_plot(figure=figure)
@@ -280,7 +281,7 @@ def test_response_legend_offers_only_bead_uncertainty():
     assert [trace.name for trace in figure.data if trace.showlegend is not False] == [
         "Bead standards", "Calibration fit", "Bead uncertainty",
     ]
-    assert figure.data[2].visible == "legendonly"
+    assert figure.data[2].visible is True
     assert figure.data[2].showlegend and figure.data[2].fill == "toself"
     assert figure.data[3].visible is False
 

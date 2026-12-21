@@ -740,7 +740,7 @@ def build_missing_input_result(
 
 
 def style_response_plot(*, figure: go.Figure) -> None:
-    """Expose available bands through the legend, leaving the curve clear initially."""
+    """Show the available bead band initially and allow toggling it in the legend."""
     if not any(trace.name == "Instrument response fit" for trace in figure.data):
         return
     figure.update_yaxes(title_text="Optical coupling", tickformat=".3~s", ticksuffix="W",
@@ -762,7 +762,7 @@ def style_response_plot(*, figure: go.Figure) -> None:
             trace.showlegend = False
         elif meta.get("bead_band"):
             trace.name = "Bead uncertainty"
-            trace.visible = "legendonly" if len(trace.x) else False
+            trace.visible = bool(len(trace.x))
             trace.showlegend = True
             trace.fillcolor = "rgba(8, 159, 146, 0.18)"
             trace.line.update(color="#089f92", width=1)
@@ -811,7 +811,7 @@ def add_model_band(*, figure: go.Figure, uncertainty: dict[str, Any] | None, sou
         name=f"{source} (≈95%)", mode="lines", fill="toself",
         x=np.r_[signal, signal[::-1]].tolist(),
         y=np.r_[coupling * lower, coupling[::-1] * upper].tolist(),
-        visible="legendonly", showlegend=True,
+        visible=(key == "bead_band"), showlegend=True,
         line=dict(color="rgba(0,0,0,0)", width=0), hoverinfo="skip",
         meta={key: True, "relative_sd": uncertainty["log_slope_sd"]},
     ))

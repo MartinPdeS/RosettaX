@@ -42,10 +42,10 @@ To inspect the optics, open **Documentation → Supported cytometers & 3D geomet
 and select your model. Choose a preset under **3D detector geometry**.
 Drag to rotate and scroll to zoom. This selection leaves your calibration settings unchanged.
 
-The calibration graph starts with the standards and fitted curve. Select
-**Bead uncertainty** in the legend to show or hide the available bead range
-(approximately 95%). Open **Graph settings and fit details** and select
-**View uncertainty** for the breakdown.
+The calibration graph shows the fitted curve, standards and the bead
+uncertainty range (approximately 95%) when available. Select **Bead uncertainty**
+in the legend to hide or restore the shading. Open **Graph settings and fit
+details** to see the signal range, largest deviation and uncertainty breakdown.
 
 Under **Documentation → Supported cytometers**, select a model and open
 **Detector uncertainty** beside its 3D preview to review preset values and
