@@ -4,6 +4,15 @@ Quick start
 Open RosettaX or follow :doc:`installation` to run a local copy. To practice,
 open **Sample files** and download a bead recording for your workflow.
 
+Using the workspace
+-------------------
+
+Open **Tutorials** for a guided example. Select a numbered card to inspect
+or revise a step. For scattering, open **Compute coupling** and use **Setup**
+to choose the brand, model and detector. Verify any automatically detected
+settings and review the bead table before computing coupling. Open **Results**
+to inspect the relationship between diameter, coupling and measured signal.
+
 Choose the right workflow
 -------------------------
 

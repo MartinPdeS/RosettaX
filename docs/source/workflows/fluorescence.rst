@@ -59,6 +59,27 @@ These values are saved directly into the calibration payload so the fit can be
 reviewed without reopening the original session.
 
 
+Explore a fit
+-------------
+
+After creating a calibration, select **Explore fit and residuals** in the same
+tab. You can also choose **Explore a fluorescence fit** on the home page to
+start with illustrative MESF values. **Open JSON** reads a saved fluorescence
+calibration up to 2 MB. The editor sends only the selected intensity pairs to
+the fitting service.
+
+Enter 2 to 128 positive pairs in **Review bead intensities**, then select
+**Review calibration curve**. Each numbered card opens independently and
+retains your edits when closed. Uncheck a row to see how excluding it changes
+the fit. Each residual is the observed log₁₀ reference minus the fitted value
+at that signal. A two-point fit cannot reveal curvature. Select a plotted point
+to focus its row, or open **Export plot** to download the curve and residuals together as SVG.
+
+Exploratory edits leave the saved calibration and the FCS workflow unchanged.
+To use revised assignments, update the reference table in **Fluorescence**,
+create the calibration again and save the new JSON.
+
+
 Saved payload
 -------------
 

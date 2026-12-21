@@ -3,6 +3,8 @@ import json
 import logging
 from .access import admin_login
 from .callbacks import record_request_activity
+from .studio import studio
+from .workbench import workbench
 from dash import Dash
 from flask import Response, abort, jsonify, request, send_file
 from html import escape
@@ -112,6 +114,8 @@ def register_server_routes(app: Dash) -> None:
     """
     logger.debug("Registering Flask server routes")
 
+    app.server.register_blueprint(studio)
+    app.server.register_blueprint(workbench)
     app.server.add_url_rule("/admin/login", view_func=admin_login, methods=["GET", "POST"])
 
     @app.server.get("/api/calibrated-downloads/<uuid:token>")

@@ -112,7 +112,10 @@ class Test_HomePage:
             assert getattr(link.children[0], "aria-hidden") == "true"
 
         link_destinations = {component.href for component in _collect_components(layout) if hasattr(component, "href")}
-        assert {"/calibrate", "/fcs-inspector", "/sample-files", "/tutorials"} <= link_destinations
+        assert {
+            "/calibrate", "/fluorescence", "/scattering", "/cross-calibration", "/studio/fluorescence",
+            "/fcs-inspector", "/visualization", "/fcs-slicer", "/fcs-merge", "/sample-files", "/tutorials",
+        } <= link_destinations
 
 
 @pytest.mark.parametrize(

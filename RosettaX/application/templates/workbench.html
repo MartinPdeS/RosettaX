@@ -1,0 +1,153 @@
+{% macro icon(route) %}<svg class="symbol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{{ icons['/' + route]|safe }}</svg>{% endmacro %}
+{% macro link(key,label) %}<a href="/{{ key }}" title="{{ label }}" aria-label="{{ label }}" {% if page==key %}aria-current="page"{% endif %}>{{ icon(key) }}<span>{{ label }}</span></a>{% endmacro %}
+{% macro card(key,number,label) %}
+<details class="stage" id="{{ key }}" {% if number==1 %}open{% endif %}>
+<summary><span class="number">{{ '%02d'|format(number) }}</span><span class="stage-title">{{ label }}<small></small></span><span class="state"></span></summary>
+<div class="inside"><p class="notice" role="status" hidden></p>{{ caller() }}</div>
+</details>
+{% endmacro %}
+{% macro field(key,label,value='',step='any') %}<label>{{ label }}<input type="number" step="{{ step }}" id="{{ key }}" value="{{ value }}"></label>{% endmacro %}
+{% macro save(number) %}
+{% call card('save',number,'Save calibration') %}
+<p>Download a reusable JSON record with the reference points, fit parameters and detector information.</p>
+<button class="primary" id="saveRecord" disabled>Download calibration JSON</button>
+{% endcall %}
+{% endmacro %}
+{% set scatter=page=='scattering' %}
+{% set fitting=page in ['fluorescence','scattering'] %}
+{% set visual=page=='visualization' %}
+{% set batch=page in ['calibrate','fcs-merge','fcs-slicer'] %}
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{ title }} · RosettaX</title><link rel="icon" href="/assets/logo/favicon.svg">
+<link rel="stylesheet" href="/assets/home_support.css"><link rel="stylesheet" href="/assets/studio.css">
+<link rel="stylesheet" href="/assets/workbench.css">
+<script>try{const root=document.documentElement;root.dataset.mode=JSON.parse(localStorage.getItem('theme-store'))?.theme||'light';root.dataset.rail=localStorage.getItem('rx-rail')||'wide'}catch{}</script>
+<script defer src="/assets/instruments.js"></script>
+<script defer src="/assets/workbench.js"></script>
+{% if not page %}<script defer src="/assets/home_hero_motion.js"></script><script defer src="/assets/studio.js"></script>{% endif %}
+</head>
+<body class="rx" data-page="{{ page }}">
+<script type="application/json" id="seeds">{{ profiles|tojson }}</script>
+<header class="mobile"><button id="menu" aria-controls="rail" aria-expanded="false">☰ &nbsp; Menu</button><a href="/">Rosetta<b>X</b></a></header>
+<aside id="rail">
+<div class="brand"><a href="/" aria-label="RosettaX home"><img alt="RosettaX" src="/assets/logo/logo_light.svg"></a><button id="fold" aria-label="Collapse sidebar" title="Collapse sidebar"><svg class="symbol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg></button></div>
+<nav aria-label="Workspace">{{ link('','Home') }}
+{% for group,links in groups.items() %}<h2>{{ group }}</h2>{% for key,label in links.items() %}{{ link(key,label) }}{% endfor %}{% endfor %}
+</nav>
+<div class="personal"><label>Active profile<select id="profile"></select></label>
+{% if settings %}{{ link('settings','Settings') }}{% endif %}
+<button id="theme" title="Switch theme" aria-label="Switch theme"><svg class="symbol" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" fill="none"><path d="M20 14A9 9 0 0 1 10 4 9 9 0 1 0 20 14Z"/></svg><span></span></button></div>
+</aside>
+<main id="workspace">
+{% if not page %}
+<section class="home-hero"><div class="home-hero-main"><div class="home-hero-copy">
+<div class="home-hero-version">RosettaX <strong>v{{ version }}</strong></div>
+<h1 class="home-hero-title">Flow cytometry <span>calibration</span></h1>
+<p class="home-hero-description">Calibrate fluorescence and scattering from bead measurements, then apply the results to your FCS files.</p>
+<div class="home-hero-actions"><a class="home-hero-link" href="/calibrate">Apply calibration <span>→</span></a><a class="home-hero-guide" href="/tutorials">Get started</a></div>
+</div></div>
+<div class="home-support-strip">{% if visits %}<span class="home-view-metric"><strong>{{ visits }}</strong> Home page views</span>{% endif %}<div class="home-support-actions"><a class="home-support-button" href="https://github.com/sponsors/MartinPdeS">♡ Support developer</a><a class="home-support-button" href="https://github.com/MartinPdeS/RosettaX">☆ GitHub</a></div></div></section>
+<div class="section-title"><h2>Build a calibration</h2><a href="/studio/fluorescence">Explore a fluorescence fit ↗</a></div>
+<div class="studio-methods">{% for key,description in [('fluorescence','Match measured peaks to reference intensities such as MESF.'),('scattering','Fit detector response to optical coupling from bead standards.'),('cross-calibration','Transfer a primary calibration to routine beads.')] %}
+<a class="studio-method" href="/{{ key }}"><span class="studio-illustration" aria-hidden="true"></span><strong>{{ groups.Calibration[key] }} <span>→</span></strong>{{ description }}</a>{% endfor %}</div>
+<section id="recent" hidden><div class="section-title"><h2>Recent calibrations</h2><button id="forget">Clear history</button></div><div class="recent-list"></div></section>
+<div class="section-title"><h2>FCS tools</h2><a href="/sample-files">Browse sample files →</a></div>
+<div class="tools">{% for key,label in groups['FCS tools'].items() %}<a href="/{{ key }}">{{ icon(key) }}<strong>{{ label }}</strong><small>{{ ['Inspect channels and metadata','Plot recorded events','Keep selected channels','Combine acquisitions'][loop.index0] }}</small></a>{% endfor %}</div>
+<div class="section-title"><h2>Getting started</h2></div>
+<div class="guides">{% for key,label in [('fluorescence','Fit a fluorescence standard'),('scattering','Size Rosetta Mix beads'),('calibrate','Apply a saved calibration')] %}<a href="/tutorials#{{ key }}">{{ icon('tutorials') }}{{ label }} →</a>{% endfor %}</div>
+{% else %}
+<header class="banner"><span>{{ 'Calibration' if fitting or page in ['calibrate','cross-calibration'] else 'FCS tools' if page in groups['FCS tools'] else 'RosettaX' }}</span><h1>{{ title }}</h1></header>
+{% endif %}
+{% if fitting or visual or batch or page=='fcs-inspector' %}
+{% call card('upload',1,'Upload bead FCS' if fitting else 'Select FCS recordings' if batch else 'Open an FCS recording') %}
+<label class="chooser">{{ icon('sample-files') }}<strong>{{ 'Choose FCS files' if batch else 'Choose an FCS file' }}</strong><input id="files" type="file" accept=".fcs" {% if batch %}multiple{% endif %}><small>Browse your recordings</small></label>
+<div id="fileInfo" class="metrics"></div>
+<div class="row"><a href="/sample-files" target="_blank" rel="noopener">Get sample files ↗</a>{% if fitting %}<a href="?advanced=1">Advanced workflow ↗</a>{% endif %}</div>
+{% endcall %}
+{% endif %}
+{% if fitting or visual %}
+{% call card('detect',2,'Inspect distributions' if visual else 'Detect and review peaks') %}
+<div class="fields">
+<label>{{ 'X detector' if visual else 'Scatter detector' if scatter else 'Fluorescence detector' }}<select id="channel"></select></label>
+{% if visual or fitting %}<label>{{ 'Y detector' if visual else 'Marker detector' }}<select id="other"></select></label>{% endif %}
+{% if fitting %}<label>Detection<select id="method">{% if scatter %}<option value="mix">Rosetta Mix</option>{% endif %}<option value="auto">Automatic 1D</option>{% for method in ['Prominence 1D','Gated K-means 1D','Automatic 2D','Prominence 2D','Gated K-means 2D'] + (['Rosetta Script Conservative','Rosetta Script V1','Rosetta Script'] if scatter else []) %}<option>{{ method }}</option>{% endfor %}<option value="manual">Manual</option></select></label>
+{{ field('count','Maximum peaks',5,1) }}{% endif %}
+{{ field('limit','First events',100000,1) }}{{ field('bins','Histogram bins',256,1) }}
+</div>
+<button id="analyze" class="primary">{{ 'Plot events' if visual else 'Detect peaks' }}</button>
+<div id="distribution"></div>
+<div id="gateInputs" hidden><div class="fields">{{ field('lo','Gate minimum (a.u.)') }}{{ field('hi','Gate maximum (a.u.)') }}</div>
+<div class="row"><button id="gate">Apply gate</button><button id="resetGate">Reset gate</button></div>
+<p>Drag the boundary handles to select a signal interval, then apply the gate. This filters peak detection only.</p></div>
+{% if fitting %}<div id="peakTools" hidden><p>Drag a peak to adjust its signal. Select the histogram to add a peak, or edit the values below.</p>
+<div id="peaks" class="row"></div><button id="confirm" class="primary">Confirm peaks →</button></div>{% endif %}
+{% endcall %}
+{% endif %}
+{% if fitting %}
+{% call card('assign',3,'Configure optics and bead standards' if scatter else 'Assign reference intensities') %}
+{% if scatter %}<p id="preset"></p><div class="fields" id="geometry">
+<label>Detector preset<select id="presetName">{% for option in presets %}<option value="{{ option.value }}">{{ option.label }}</option>{% endfor %}</select></label><label>Particle model<select id="model"><option value="solid">Solid sphere</option><option value="shell">Core/shell sphere</option></select></label>
+{{ field('core','Core index',1.45) }}{{ field('shell','Shell index',1.4) }}{{ field('thickness','Shell thickness (nm)',5) }}
+{% for key,label in [('wavelength_nm','Wavelength (nm)'),('medium_refractive_index','Medium index'),('particle_refractive_index','Sphere index'),('detector_numerical_aperture','Detector NA'),('detector_cache_numerical_aperture','Cache NA'),('blocker_bar_numerical_aperture','Blocker NA'),('detector_sampling','Detector samples'),('detector_phi_angle_degree','φ (degrees)'),('detector_gamma_angle_degree','γ (degrees)')] %}{{ field(key,label) }}{% endfor %}</div>
+<label class="check"><input id="zero" type="checkbox" checked> Force zero intercept</label><p>Use outer diameters. Check the detector geometry and indices at the stated wavelength. For tabulated coupling, use the <a href="?advanced=1">advanced workflow</a>.</p>
+{% else %}<label>Reference ladder<select id="ladder"><option value="">Enter the lot sheet values</option>{% for ladder in ladders %}<option value="{{ ladder.mesf_values|tojson }}">{{ ladder.name }}</option>{% endfor %}</select></label><p>Verify the bead lot and peak order before fitting. Presets are examples.</p>{% endif %}
+<div class="scroll"><table><thead><tr><th>Fit</th><th>Peak (a.u.)</th><th>{{ 'Diameter (nm)' if scatter else 'Reference (MESF)' }}</th><th>Residual</th></tr></thead><tbody id="pairs"></tbody></table></div>
+<div class="fields"><label>Calibration name<input id="name" value="{{ page }}-calibration"></label><label>Output channel<input id="output" value="{{ 'Diameter (nm)' if scatter else 'MESF' }}"></label></div>
+<button class="primary" id="fit">Create calibration →</button>
+{% endcall %}
+{% call card('quality',4,'Review the fit and residuals') %}
+<p id="empty">Create a calibration to see its diagnostics.</p><div id="diagnostics"></div>
+{% endcall %}
+{{ save(5) }}
+{% elif page=='cross-calibration' %}
+{% call card('references',1,'Load primary and routine bead calibrations') %}
+<div class="fields"><label>Primary calibration<input id="primary" type="file" accept=".json"></label><label>Routine calibration<input id="secondary" type="file" accept=".json"></label>
+<label>Transfer name<input id="name" value="cross-calibration"></label></div><button id="transfer" class="primary">Fit transfer relation →</button>{% endcall %}
+{% call card('quality',2,'Review transfer relation') %}<p id="empty">Fit two calibrations to inspect the paired populations.</p><div id="diagnostics"></div>{% endcall %}{{ save(3) }}
+{% elif page=='calibrate' %}
+{% call card('records',2,'Choose calibrations and target model') %}
+<label>Calibration JSON files<input type="file" id="recordsInput" multiple accept=".json"></label>
+<div id="recordInfo"></div><div id="target" hidden><p>Use outer diameters. Enter indices at your measurement wavelength. <a href="?advanced=1">More target models ↗</a></p><div class="fields"><label>Particle model<select id="model"><option value="solid">Solid sphere</option><option value="shell">Core/shell sphere</option></select></label>
+{{ field('core','Core index',1.45) }}{{ field('shell','Shell index',1.4) }}{{ field('thickness','Shell thickness (nm)',5) }}{{ field('medium','Medium index',1.333) }}{{ field('particle','Particle index',1.45) }}{{ field('min','Minimum diameter (nm)',50) }}{{ field('max','Maximum diameter (nm)',1000) }}</div></div>
+<button class="primary" id="continue">Review export →</button>{% endcall %}
+{% endif %}
+{% if batch %}
+{% call card('export',3 if page=='calibrate' else 2,'Apply and export' if page=='calibrate' else 'Select channels and export' if page=='fcs-slicer' else 'Review and merge') %}
+{% if page=='fcs-merge' %}<p>Append compatible recordings in selection order. The first recording defines the channel order.</p>
+{% else %}<p>Choose the original channels to keep.</p><div class="fields" id="columns"></div>{% endif %}
+{% if page=='fcs-slicer' %}<label class="check"><input type="checkbox" id="drop"> Discard spillover metadata</label>{% endif %}
+<button class="primary" id="runExport">{{ 'Apply calibration' if page=='calibrate' else 'Export selected channels' if page=='fcs-slicer' else 'Merge recordings' }}</button><div class="row" id="downloads"></div>
+{% endcall %}
+{% elif page=='fcs-inspector' %}
+{% call card('metadata',2,'Review channels and acquisition metadata') %}<div id="keywords"></div>{% endcall %}
+{% elif page=='sample-files' %}
+<section class="panel"><h2>Practice recordings</h2><p>Choose a recording, then open it in a calibration or FCS tool. Missing local recordings are linked to the project repository.</p>
+{% for category in ['fluorescence','cross_device','summer_school'] %}<details><summary>{{ category.replace('_',' ')|title }}</summary>{% for key,local,size in samples if key.startswith(category+'/') %}<p><a download href="{{ '/assets/sample-files/' if local else 'https://raw.githubusercontent.com/MartinPdeS/RosettaX/master/RosettaX/assets/sample-files/' }}{{ key|urlencode }}">{{ key.split('/')[-1] }}</a> · {{ (size/1000000)|round(2) }} MB</p>{% endfor %}</details>{% endfor %}</section>
+{% elif page=='tutorials' %}
+{% for key,label,steps in [('fluorescence','Fit a fluorescence standard',['Download Apogee_APC_MESF_01.fcs from Sample files. Choose the 638DRed(Peak) detector.','Use Automatic 1D with four peaks. Inspect the markers and confirm the assignments.','Enter the four corresponding MESF values from the lot sheet. Review residuals before saving.']),('scattering','Size Rosetta Mix beads',['Open bd_facsymphony_a1_cal003_2022-02-11.fcs from the cross-device samples.','Choose SSC-H and B530/30-A. Inspect the four Rosetta Mix assignments before confirming.','In Compute coupling, verify the detector and bead indices in Setup. Compute coupling, review Results, then create and save the calibration.']),('calibrate','Apply a saved calibration',['Use recordings acquired with matching instrument settings.','Load one JSON per source channel. For scattering, check the target material and diameter range.','Choose your original channels. Download the calibrated data and the accompanying PDF.'])] %}
+<section class="panel" id="{{ key }}"><h2>{{ label }}</h2><ol>{% for step in steps %}<li>{{ step }}</li>{% endfor %}</ol><a href="/{{ key }}">Open {{ groups.Calibration[key] }} →</a></section>{% endfor %}
+{% elif page=='settings' %}
+<section class="panel"><h2>Profile preferences</h2><p>Profiles are stored in this browser.</p><div class="fields"><label>Profile name<input id="profileName"></label>{{ field('limit','First events',100000,1) }}{{ field('bins','Histogram bins',256,1) }}</div>
+<label class="check"><input id="advance" type="checkbox" checked> Open the next card after completing a step</label><div class="row"><button id="saveProfile" class="primary">Save profile</button><a href="?advanced=1">All profile settings ↗</a></div><p role="status" id="settingsStatus"></p></section>
+{% elif guide %}
+<section class="panel"><p>{{ guide.summary }}</p><a href="{{ guide.action[1] }}">{{ guide.action[0] }} →</a>
+{% for heading,detail in guide.steps %}
+<h2>{{ loop.index }}. {{ heading }}</h2>
+<p>{{ detail }}</p>
+{% endfor %}</section>
+<div class="guides">{% for label,url in guide.related %}<a href="{{ url }}">{{ label }} →</a>{% endfor %}</div>
+{% elif validation %}
+<section class="panel"><h2>Reference recordings</h2><div class="scroll"><table>
+<thead><tr><th>Recording</th><th>Status</th><th>{{ 'Detector' if validation=='fluorescence' else 'Model' }}</th><th>Evidence</th></tr></thead>
+<tbody>{% for row in rows %}<tr><td>{{ row.Recording }}</td><td>{{ row.Status }}</td><td>{{ row.Detector or row.Model }}</td><td><a href="/{{ page }}/{{ slug(row=row) }}">View plots →</a></td></tr>{% endfor %}</tbody></table></div></section>
+{% elif page in ['documentation','help'] %}
+<div class="guides">{% for key,item in guides.items() %}<a href="/documentation/{{ key }}">{{ item.title }} →</a>{% endfor %}</div>
+<section class="panel"><h2>Validation</h2><div class="guides">{% for key in ['fluorescence','scattering'] %}<a href="/documentation/validation/{{ key }}">{{ key|title }} recordings →</a>{% endfor %}</div></section>
+<section class="panel"><h2>Working with bead standards</h2><p>Use fluorescence for an intensity ladder and scattering for diameter standards. Match instrument settings between calibration and sample acquisition.</p><div class="guides"><a href="/tutorials">Follow a tutorial →</a><a href="/sample-files">Get recordings →</a><a href="?advanced=1">Open the complete {{ title|lower }} library →</a></div></section>
+<section class="panel"><h2>Review a fit</h2><p>Check population order, peak separation and the reference range. A high R² does not confirm the assignments. A systematic trend in the residuals suggests that the model or the assignments need further review.</p><a href="/studio/fluorescence">Explore an example fit →</a></section>
+{% elif page=='citation' %}<section class="panel"><h2>RosettaX v{{ version }}</h2>
+<p>Martin Poinsinet de Sivry-Houle. <em>RosettaX</em> (version {{ version }}). Zenodo. <a href="https://doi.org/10.5281/zenodo.19846629">doi.org/10.5281/zenodo.19846629</a></p><a href="?advanced=1">Citation record and BibTeX →</a></section>{% endif %}
+<footer><a href="/citation">Cite RosettaX</a><a href="https://www.vesiclecenter.com/">Amsterdam Vesicle Center</a><a href="/documentation/install-local">Install locally</a></footer>
+</main></body></html>

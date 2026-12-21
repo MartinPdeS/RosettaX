@@ -14,6 +14,7 @@ rosettax_datas = collect_data_files(
     "RosettaX",
     includes=[
         "assets/*",
+        "application/templates/*.html",
         "profiles/**/*.json",
         "calibrations/**/*.json",
         "data/**/*",

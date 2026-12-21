@@ -307,53 +307,45 @@ class HomePage:
         )
 
     def _workflow_shortcuts(self) -> html.Nav:
-        """Group existing destinations into compact workflow menus."""
-        workflow_groups = (
-            (
-                "Build a calibration", "◇",
-                (
-                    ("Fluorescence", "/fluorescence"),
-                    ("Scattering", "/scattering"),
-                    ("Cross-calibration", "/cross-calibration"),
-                ),
-            ),
-            (
-                "FCS tools", "⌕",
-                (
-                    ("FCS Inspector", "/fcs-inspector"),
-                    ("Visualize data", "/visualization"),
-                    ("Slice FCS files", "/fcs-slicer"),
-                    ("Merge FCS files", "/fcs-merge"),
-                ),
-            ),
-            (
-                "Sample files & tutorials", "▤",
-                (("Sample files", "/sample-files"), ("Tutorials", "/tutorials")),
-            ),
+        """Show calibration methods and file tools without nested menus."""
+        methods = (
+            ("Fluorescence", "/fluorescence", "Match bead peaks to reference intensities such as MESF."),
+            ("Scattering", "/scattering", "Relate scatter signals to modeled or tabulated standards."),
+            ("Cross-calibration", "/cross-calibration", "Transfer a calibration between measurements."),
+        )
+        file_tools = (
+            ("FCS Inspector", "/fcs-inspector"),
+            ("Visualize data", "/visualization"),
+            ("Slice FCS files", "/fcs-slicer"),
+            ("Merge FCS files", "/fcs-merge"),
         )
         return html.Nav(
             [
-                html.Details(
-                    [
-                        html.Summary(
-                            [
-                                html.Span(icon, className="home-workflow-icon", **{"aria-hidden": "true"}),
-                                title,
-                                html.Span("→", className="home-workflow-arrow", **{"aria-hidden": "true"}),
-                            ],
-                        ),
-                        html.Ul(
-                            [
-                                html.Li(dcc.Link(label, href=href, refresh=False))
-                                for label, href in destinations
-                            ],
-                        ),
-                    ],
-                    className="home-workflow",
-                )
-                for title, icon, destinations in workflow_groups
+                html.Div([
+                    html.H2("Build a calibration"),
+                    html.A("Explore a fluorescence fit ↗", href="/studio/fluorescence"),
+                ], className="studio-heading"),
+                html.Div([
+                    dcc.Link([
+                        html.Span(className="studio-illustration", **{"aria-hidden": "true"}),
+                        html.Strong([title, html.Span("→", **{"aria-hidden": "true"})]),
+                        html.Span(description),
+                    ], href=href, refresh=False, className="studio-method")
+                    for title, href, description in methods
+                ], className="studio-methods"),
+                html.Div([
+                    html.Section([
+                        html.H2("FCS tools"),
+                        *[dcc.Link(label, href=href, refresh=False) for label, href in file_tools],
+                    ]),
+                    html.Section([
+                        html.H2("Sample files & tutorials"),
+                        dcc.Link("Sample files", href="/sample-files", refresh=False),
+                        dcc.Link("Tutorials", href="/tutorials", refresh=False),
+                    ]),
+                ], className="studio-tools"),
             ],
-            className="home-workflows",
+            className="studio-launcher",
             **{"aria-label": "Workflow shortcuts"},
         )
 

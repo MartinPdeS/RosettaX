@@ -1,0 +1,112 @@
+"""Regression tests for the native calibration and FCS workspaces."""
+
+if __name__ == "__main__":
+    import pytest
+
+    raise SystemExit(pytest.main([__file__, "-o", "addopts=", "-v"]))
+
+
+import pytest
+from flask import Flask
+from RosettaX.application import workbench, workspace
+
+
+@pytest.fixture
+def client(monkeypatch):
+    """Serve the native pages with no Dash application or persistent visit records."""
+    monkeypatch.setattr(workbench, "record_request_page_visit", lambda path: None)
+    server = Flask(__name__)
+    server.register_blueprint(workbench.workbench)
+    return server.test_client()
+
+
+@pytest.mark.parametrize(
+    "route",
+    [
+        *workbench.GROUPS["FCS tools"],
+        *workbench.GROUPS["Learn"],
+        "citation",
+        *("documentation/" + key for key in workbench.GUIDES),
+        "documentation/validation/scattering",
+        "documentation/validation/fluorescence",
+    ],
+)
+def test_native_routes(client, route):
+    """Render each primary page independently of the classic renderer."""
+    response = client.get("/" + route)
+    assert response.status_code == 200
+    assert b"/assets/workbench.js" in response.data
+    assert b"Find a tool" not in response.data
+    assert b"_dash-renderer" not in response.data
+
+
+def test_access_and_classic_fallback(client):
+    """Pass restricted settings and requests for advanced controls through to the host."""
+    client.application.config["ROSETTAX_HOSTED"] = True
+    assert client.get("/settings").status_code == 404
+    assert client.get("/calibrate?advanced=1&selected_calibration=beads").location == "/calibrate?selected_calibration=beads"
+
+
+@pytest.mark.parametrize("route", ["fluorescence", "scattering", "cross-calibration", "calibrate", "settings"])
+def test_full_workflow_routes(client, route):
+    """Leave normal navigation to Dash and normalize older bookmarks."""
+    assert client.get("/" + route).status_code == 404
+    assert client.get("/" + route + "?advanced=1").location == "/" + route
+
+
+@pytest.mark.parametrize("inputs", [[], {}, {"tokens": []}, {"tokens": ["/tmp/example.fcs"]}])
+def test_reject_invalid_uploads(client, inputs):
+    """Only accept managed upload identifiers."""
+    result = client.post("/api/workspace/inspect", json=inputs)
+    assert result.status_code == 400
+    assert result.json["error"]
+
+
+def test_power_law_fit_and_review(monkeypatch, tmp_path):
+    """Recover a known fluorescence response and check the reviewed signal gate."""
+    monkeypatch.setattr(workspace, "describe_recording", lambda *, path: {"channels": ["FL1"]})
+    inputs = dict(
+        pairs=[[1, 10], [10, 1000], [100, 100000]],
+        channel="FL1",
+        kind="fluorescence",
+        output="MESF",
+        name="ladder",
+        gate=[1, 100],
+    )
+    path = tmp_path / "example.fcs"
+    record = workspace.calibrate(path=path, inputs=inputs)
+    fit = workspace.diagnostics(record=record)
+    assert fit["slope"] == pytest.approx(2)
+    assert fit["intercept"] == pytest.approx(1)
+    assert fit["residuals"] == pytest.approx([0, 0, 0], abs=1e-12)
+    assert fit["intervals"] is None
+    noisy = workspace.calibrate(path=path, inputs={**inputs, "pairs": [[1, 10], [10, 1020], [100, 100000]]})
+    assert len(workspace.diagnostics(record=noisy)["intervals"]) == 3
+    assert (
+        workspace.read_records(records=[dict(record=record, filename="test.json")])[0]["payload"]
+        == record["payload"]
+    )
+    with pytest.raises(ValueError, match="interval"):
+        workspace.calibrate(path=path, inputs={**inputs, "gate": [2, 100]})
+    with pytest.raises(ValueError, match="distinct"):
+        workspace.calibrate(path=path, inputs={**inputs, "pairs": [[1, 10], [1, 30]]})
+
+
+def test_reject_unversioned_calibration():
+    """Reject unversioned envelopes before using their contents."""
+    with pytest.raises(ValueError, match="schema"):
+        workspace.read_records(records=[dict(record={"payload": {}}, filename="test.json")])
+
+
+def test_scattering_fit_orientation():
+    """Review signal residuals in the original fit direction of a constrained fit."""
+    record = {
+        "payload": dict(
+            calibration_type="scattering",
+            instrument_response=dict(slope=0.25, intercept=0, force_zero_intercept=True, r_squared=1),
+            reference_table=[dict(expected_coupling=x, measured_peak_position=4 * x) for x in (1, 2, 3)],
+        )
+    }
+    result = workspace.diagnostics(record=record)
+    assert result["slope"] == 4
+    assert result["residuals"] == [0, 0, 0]

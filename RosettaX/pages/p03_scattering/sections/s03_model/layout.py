@@ -330,6 +330,7 @@ def build_optical_configuration_controls(section: Model) -> dash.html.Div:
                 },
             ),
         ],
+        className="scattering-optical-controls",
         style={
             "flex": "1 1 520px",
             "minWidth": 0,

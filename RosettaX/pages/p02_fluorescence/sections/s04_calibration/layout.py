@@ -62,6 +62,7 @@ def _build_body(section) -> dbc.CardBody:
             _build_graph_store(section),
             _build_calibration_store(section),
             _build_action_panel(section),
+            dash.html.A("Explore fit and residuals →", href="/studio/fluorescence#current", className="studio-fit-link"),
             dash.html.Hr(className="my-3"),
             _build_graph_block(section),
         ],

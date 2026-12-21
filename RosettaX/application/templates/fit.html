@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width,initial-scale=1" />
+        <title>Fluorescence fit · RosettaX</title>
+        <link rel="icon" href="/assets/logo/favicon.svg" />
+        <link rel="stylesheet" href="/assets/studio.css" />
+        <script defer src="/assets/studio.js"></script>
+    </head>
+    <body class="fit-page" data-calibration-store="{{ calibration_store }}">
+        <main>
+            <header>
+                <a href="/"><img src="/assets/logo/logo_light.svg" width="154" alt="RosettaX home" /></a>
+                <a href="/fluorescence">Calibrate an FCS file →</a>
+            </header>
+            <section class="fit-banner">
+                <small>ROSETTAX &nbsp; / &nbsp; FLUORESCENCE</small>
+                <h1>Explore a fluorescence fit</h1>
+                <p>
+                    Inspect a saved calibration or enter paired bead intensities. Edits here leave your calibration
+                    unchanged.
+                </p>
+            </section>
+            <div class="fit-cards">
+                <details open id="pairs">
+                    <summary>1. Review bead intensities</summary>
+                    <div class="fit-card-body">
+                        <div class="fit-actions">
+                            <button id="open-fit">Open JSON</button>
+                            <input hidden type="file" accept=".json" id="file" />
+                            <button id="example">Load example</button>
+                        </div>
+                        <p id="source" role="status">Illustrative data · MESF</p>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Fit</th>
+                                    <th>Signal (a.u.)</th>
+                                    <th>Reference</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                        <button id="add">+ Add pair</button>
+                        <p>Uncheck a pair to exclude it from the fit. Select a point to locate its values.</p>
+                        <button id="review">Review calibration curve →</button>
+                    </div>
+                </details>
+                <details id="results">
+                    <summary>2. Review calibration curve and residuals</summary>
+                    <div class="fit-card-body">
+                        <p>Log₁₀ reference versus log₁₀ signal (a.u.)</p>
+                        <output aria-live="polite"></output>
+                        <svg
+                            id="curve"
+                            role="img"
+                            aria-label="Log-log fit and residuals in log10 reference units"
+                            viewBox="0 0 600 390"
+                        ></svg>
+                        <p id="readout"></p>
+                    </div>
+                </details>
+                <details>
+                    <summary>3. Export plot</summary>
+                    <div class="fit-card-body">
+                        <p>Save the current curve and residuals together as a vector graphic.</p>
+                        <button id="export" disabled>Download plot as SVG</button>
+                    </div>
+                </details>
+            </div>
+        </main>
+    </body>
+</html>
