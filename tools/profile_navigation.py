@@ -90,7 +90,7 @@ def main() -> None:
                     raise TimeoutError("Page did not settle within 60 seconds")
                 page.wait_for_timeout(50)
             page.wait_for_function(
-                """() => document.querySelector('#sidebar-content a[href="/scattering"]')
+                """() => document.querySelector(':is(#sidebar-content, #rail) a[href="/scattering"]')
                 && !document.title.startsWith('Updating')
                 && !document.querySelector('[data-dash-is-loading="true"]')"""
             )
@@ -143,7 +143,7 @@ def main() -> None:
             )
 
         def measure_navigation(label: str, path: str) -> None:
-            link = page.locator(f'#sidebar-content a[href="{path}"]').first
+            link = page.locator(f':is(#sidebar-content, #rail) a[href="{path}"]').first
             measure(label, link.click)
 
         measure("initial home", lambda: page.goto(arguments.url))
