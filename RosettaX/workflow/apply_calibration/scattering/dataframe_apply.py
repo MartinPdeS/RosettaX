@@ -166,13 +166,17 @@ def apply_scattering_calibration_to_dataframe(
     grid = np.asarray(relation.theoretical_coupling, dtype=float)
     grid = grid[np.isfinite(grid) & np.isfinite(relation.diameter_nm)]
     if grid.size >= 2:
-        extrapolated = np.isfinite(estimated_coupling) & (
-            (estimated_coupling < grid.min()) | (estimated_coupling > grid.max())
-        )
-        if extrapolated.any():
+        finite = np.isfinite(estimated_coupling)
+        lower, upper = grid.min(), grid.max()
+        below = np.count_nonzero(finite & (estimated_coupling < lower))
+        above = np.count_nonzero(finite & (estimated_coupling > upper))
+        total = estimated_coupling.size
+        if below or above:
             warnings.append(
-                f"{int(extrapolated.sum())} of {estimated_coupling.size} events required linear "
-                "extrapolation outside the resolved Mie coupling range. Review the target model."
+                f"Diameters for {below + above:,} of {total:,} events ({(below + above) / total:.2%}) "
+                f"used linear extrapolation beyond the target Mie curve. Estimated coupling "
+                f"below {lower:.6g} ({below:,}) or above {upper:.6g} ({above:,}). "
+                "Check the target diameter range and refractive indices before using these sizes."
             )
     reference_peak_roundtrip_warning = _build_reference_peak_roundtrip_warning(
         scattering_calibration=scattering_calibration,
@@ -265,6 +269,6 @@ def _build_reference_peak_roundtrip_warning(
         )
 
     return (
-        "Reference peak round-trip check on saved calibration centroids: "
+        "Bead diameter @ raw peak -> target-model diameter. Different bead and target optical properties can give different diameters for the same signal. "
         f"{formatted_entries}."
     )

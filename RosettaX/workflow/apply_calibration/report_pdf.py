@@ -96,7 +96,7 @@ class _PdfReportComposer:
         if coverage:
             report_tables.draw_table(
                 self,
-                title="Event counts relative to paired standards (n/a means unknown range)",
+                title="Raw signals relative to the calibration peak range (n/a means unknown range)",
                 headers=["File", "Output", "Total", "Below", "Within", "Above", "Nonfinite"],
                 rows=[
                     [str(row[key]) if row[key] is not None else "n/a"

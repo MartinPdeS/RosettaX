@@ -126,7 +126,12 @@ def test_report_coverage(monkeypatch, fluorescence):
     counts, = report["result"]["coverage"]
     assert counts == dict(file="sample.fcs", source="FITC", output=result.output_channels[0],
                           total=6, within=3, below=1, above=1, nonfinite=1)
-    assert "Below paired standards 1" in result.status
+    assert "calibration peaks (1 to 100 a.u.)" in result.status
+    assert "Below lowest peak 1 (16.667%)" in result.status
+    assert "within range 3 (50.000%)" in result.status
+    assert "above highest peak 1 (16.667%)" in result.status
+    assert "Missing or infinite signals 1" in result.status
+    assert "not a detection limit" in result.status
     assert "Student t" in quality.fit_summary(payload=fluorescence)[0][1]
     assert build_apply_report_pdf_bytes(report_payload=report).startswith(b"%PDF")
 

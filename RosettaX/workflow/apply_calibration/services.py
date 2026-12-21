@@ -307,13 +307,23 @@ def _build_calibration_transformer_factory(
             result = transform(dataframe)
             coverage.append(dict(file=filename, source=source_channel, output=output_channels[0], **counts))
             if counts["below"] or counts["above"] or counts["nonfinite"]:
-                warnings.append(
-                    f'{filename} ({source_channel} to {output_channels[0]}), {counts["total"]} events. '
-                    f'Below paired standards {counts["below"]}, above {counts["above"]}, '
-                    f'nonfinite {counts["nonfinite"]}. Review the signal range before interpretation.'
-                    if counts["within"] is not None else
-                    f'{filename} ({source_channel}) has {counts["nonfinite"]} nonfinite events.'
-                )
+                message = f"{filename} ({source_channel} to {output_channels[0]}), {counts['total']:,} events. "
+                if counts["within"] is not None:
+                    total = counts["total"]
+                    message += (
+                        f"Raw detector signal vs. calibration peaks ({measured.min():.6g} to {measured.max():.6g} a.u.). "
+                        f"Below lowest peak {counts['below']:,} ({counts['below'] / total:.3%}), "
+                        f"within range {counts['within']:,} ({counts['within'] / total:.3%}), "
+                        f"above highest peak {counts['above']:,} ({counts['above'] / total:.3%}). "
+                    )
+                    if counts["below"] or counts["above"]:
+                        message += (
+                            "Outside this range the standards do not verify accuracy. "
+                            "The lowest peak is not a detection limit. Check channel and gain settings."
+                        )
+                if counts["nonfinite"]:
+                    message += f" Missing or infinite signals {counts['nonfinite']:,}."
+                warnings.append(message)
             return result
 
         return checked_transform

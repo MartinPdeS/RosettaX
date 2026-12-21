@@ -175,7 +175,7 @@ class Test_ScatteringRoundTrip:
         apply_result = apply_scattering_calibration_to_dataframe(
             dataframe=pd.DataFrame(
                 {
-                    "SSC-A": [10000.0, 20000.0],
+                    "SSC-A": [10000.0, 20000.0, 2500.0, 30000.0, 35000.0],
                 }
             ),
             source_channel="SSC-A",
@@ -196,12 +196,18 @@ class Test_ScatteringRoundTrip:
         assert list(apply_result.dataframe.columns) == ["SSC-A", "nm"]
         assert np.allclose(
             apply_result.dataframe["nm"].to_numpy(),
-            np.asarray([100.0, 200.0], dtype=float),
+            np.asarray([100.0, 200.0, 25.0, 300.0, 350.0], dtype=float),
             atol=1e-9,
         )
         assert any(
             "100 nm @ 10000 -> 100 nm" in warning
             and "200 nm @ 20000 -> 200 nm" in warning
+            for warning in apply_result.warnings
+        )
+        assert any(
+            "3 of 5 events (60.00%)" in warning
+            and "below 5e-07 (1)" in warning
+            and "above 2.5e-06 (2)" in warning
             for warning in apply_result.warnings
         )
 

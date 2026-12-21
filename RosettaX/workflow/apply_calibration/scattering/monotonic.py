@@ -83,16 +83,15 @@ def resolve_monotonic_target_mie_relation(
     )
 
     warning = (
-        "Target Mie relation was not strictly monotonic over the full selected "
-        "diameter range. RosettaX automatically selected the left-most monotonic "
-        f"branch: {selected_interval.to_message_fragment()}. A monotone "
-        "approximation based on that branch is used across the selected "
-        "diameter range."
+        "The target Mie curve can assign the same signal to multiple diameters. "
+        "RosettaX approximated the full curve using the left-most monotonic branch "
+        f"({selected_interval.to_message_fragment()}). "
+        "Review the original curve before interpreting sizes outside this branch."
     )
 
     if smoothing_is_enabled:
         warning = (
-            f"{warning[:-1]} A Gaussian smoothing kernel "
+            f"{warning} A Gaussian smoothing kernel "
             f"(sigma={target_model_parameters.monotonic_smoothing_sigma_points:.3g} points) "
             "was then applied to soften sharp transitions."
         )
