@@ -7,6 +7,7 @@ from datetime import datetime
 from pathlib import Path
 from RosettaX.utils import plottings, service
 from RosettaX.utils.runtime_config import RuntimeConfig
+from RosettaX.utils.upload_limits import get_file_upload_limit
 from RosettaX.workflow.plotting.uncertainty import add_fit_error_bars
 from RosettaX.workflow.save.services import build_json_download_filename
 from RosettaX.workflow.upload.services import read_uploaded_file_bytes
@@ -116,7 +117,7 @@ def parse_uploaded_calibration(
     if not isinstance(contents, str):
         raise ValueError("Uploaded calibration file has a malformed Dash contents payload.")
 
-    raw_bytes = read_uploaded_file_bytes(contents)
+    raw_bytes = read_uploaded_file_bytes(contents, max_upload_bytes=get_file_upload_limit(extension=".json"))
 
     record = json.loads(raw_bytes.decode("utf-8"))
 

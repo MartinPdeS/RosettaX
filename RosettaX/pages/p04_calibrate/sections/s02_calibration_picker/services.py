@@ -2,6 +2,7 @@ import logging
 from .models import TargetMiePreviewControls, TargetMiePreviewResult
 from dash import html
 from pathlib import Path
+from RosettaX.utils.upload_limits import get_file_upload_limit
 from RosettaX.workflow import plotting
 from RosettaX.workflow.apply_calibration.payload import (
     CalibrationPayload,
@@ -45,7 +46,7 @@ def parse_uploaded_calibration(
         )
 
     return resolved_filename, decode_calibration_record(
-        content=read_uploaded_file_bytes(contents).decode("utf-8"),
+        content=read_uploaded_file_bytes(contents, max_upload_bytes=get_file_upload_limit(extension=".json")).decode("utf-8"),
         require_schema=True,
     )
 

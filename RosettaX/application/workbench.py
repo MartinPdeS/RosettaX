@@ -26,6 +26,7 @@ from RosettaX.utils.streamed_uploads import (
     DEFAULT_STREAMED_UPLOAD_DIRECTORY,
     resolve_streamed_upload,
 )
+from RosettaX.utils.upload_limits import format_upload_size, get_file_upload_limit
 from RosettaX.workflow.detector.configuration import build_detector_preset_options
 from RosettaX.workflow.validation_recordings import (
     SAMPLE_DIRECTORY,
@@ -103,8 +104,11 @@ def show_workspace():
             logger.warning("Home metrics unavailable.")
     title = guide.title if guide else f"{validation.title()} validation" if validation else TITLES[page]
     rows = recording_rows(workflow=validation) if validation else []
+    json_limit = get_file_upload_limit(extension=".json")
     return render_template(
         "workbench.html",
+        json_limit=json_limit,
+        json_limit_label=format_upload_size(json_limit),
         page=page,
         title=title,
         guide=guide,

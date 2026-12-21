@@ -186,12 +186,12 @@
         if (!selected) return;
         file.value = "";
         try {
-            if (selected.size > 2000000) throw Error();
+            if (selected.size > Number(document.documentElement.dataset.jsonLimit)) throw Error();
             const data = JSON.parse(await selected.text());
             loadCalibration(data, selected.name);
         } catch {
             source.textContent =
-                "Could not open this file. Choose fluorescence JSON with 2–128 paired points (up to 2 MB). Current rows unchanged.";
+                "Could not open this file. Choose fluorescence JSON with 2–128 paired points (up to " + document.documentElement.dataset.jsonLabel + "). Current rows unchanged.";
         }
     };
     document.querySelector("#example").onclick = () => {

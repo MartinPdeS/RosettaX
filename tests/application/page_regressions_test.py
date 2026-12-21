@@ -394,7 +394,7 @@ class Test_ApplyCalibrationPage:
         )
 
         assert upload_component is not None
-        assert upload_component.max_size == get_max_upload_bytes()
+        assert upload_component.max_size == min(1024**2, get_max_upload_bytes())
 
         component_ids = _collect_component_ids(layout)
         assert page.ids.FilePicker.preview_file in component_ids

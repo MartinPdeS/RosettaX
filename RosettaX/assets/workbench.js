@@ -761,7 +761,8 @@
         state("assign", "done", pairs.length + " included · " + excluded.length + " excluded");
     });
     async function readRecord(file) {
-        if (!file || file.size > 8000000) throw Error("Choose a calibration JSON up to 8 MB.");
+        const { jsonLimit, jsonLabel } = document.documentElement.dataset;
+        if (!file || file.size > Number(jsonLimit)) throw Error("Choose a calibration JSON up to " + jsonLabel + ".");
         const data = JSON.parse(await file.text());
         if (data.schema !== "rosettax_calibration_v1") throw Error("Choose a saved RosettaX calibration JSON.");
         const payload = data.payload;

@@ -99,6 +99,10 @@
             if (!input.multiple && files.length > 1) {
                 throw new Error("Select one file.");
             }
+            var fileLimit = uploadRoot.querySelector("[data-file-max-bytes]");
+            if (fileLimit && files.some(function (file) { return file.size > Number(fileLimit.dataset.fileMaxBytes); })) {
+                throw new Error("Each JSON file must be at most " + fileLimit.dataset.fileMaxLabel + ".");
+            }
             var batchLimit = uploadRoot.querySelector(BATCH_LIMIT_SELECTOR);
             if (batchLimit) {
                 var totalBytes = files.reduce(function (total, file) { return total + file.size; }, 0);

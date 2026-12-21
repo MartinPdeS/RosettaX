@@ -54,7 +54,8 @@ To use a different port or maximum upload size:
 
    ROSETTAX_PORT=8051 ROSETTAX_MAX_UPLOAD_SIZE=512MB docker compose up --build
 
-On the Apply Calibration page, the upload limit covers the combined size of
+Calibration JSON files are limited to 1 MiB each, or the configured upload
+limit if it is smaller. On the Apply Calibration page, the upload limit covers the combined size of
 the FCS files in one selection.
 
 Stop the application with Ctrl+C, or run ``docker compose down`` after starting

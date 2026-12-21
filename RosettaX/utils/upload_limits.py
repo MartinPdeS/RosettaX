@@ -102,6 +102,12 @@ def get_max_upload_bytes() -> int:
     return int(_configured_max_upload_bytes)
 
 
+def get_file_upload_limit(*, extension: str, max_upload_bytes: int | None = None) -> int:
+    """Return the per-file byte limit, capping calibration JSON at 1 MiB."""
+    limit = get_max_upload_bytes() if max_upload_bytes is None else int(max_upload_bytes)
+    return min(limit, 1024**2) if extension.lower() == ".json" else limit
+
+
 def format_upload_size(
     max_upload_bytes: Any = None,
 ) -> str:

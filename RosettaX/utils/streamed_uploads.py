@@ -4,7 +4,7 @@ import re
 import shutil
 from dataclasses import dataclass
 from pathlib import Path
-from RosettaX.utils.upload_limits import format_upload_size, get_max_upload_bytes
+from RosettaX.utils.upload_limits import format_upload_size, get_file_upload_limit
 from typing import Any, BinaryIO
 from uuid import UUID, uuid4
 
@@ -74,10 +74,10 @@ def stage_streamed_upload(
     max_upload_bytes: int | None = None,
 ) -> StreamedUpload:
     """Stream one request body to disk without materializing it in memory."""
-    resolved_max_upload_bytes = (
-        get_max_upload_bytes() if max_upload_bytes is None else int(max_upload_bytes)
-    )
     safe_filename = sanitize_streamed_upload_filename(filename)
+    resolved_max_upload_bytes = get_file_upload_limit(
+        extension=Path(safe_filename).suffix, max_upload_bytes=max_upload_bytes,
+    )
 
     if content_length is not None and int(content_length) > resolved_max_upload_bytes:
         raise ValueError(
@@ -156,8 +156,8 @@ def resolve_streamed_upload(
     file_path = resolved_file_path
     safe_filename = sanitize_streamed_upload_filename(file_path.name)
     size_bytes = file_path.stat().st_size
-    resolved_max_upload_bytes = (
-        get_max_upload_bytes() if max_upload_bytes is None else int(max_upload_bytes)
+    resolved_max_upload_bytes = get_file_upload_limit(
+        extension=Path(safe_filename).suffix, max_upload_bytes=max_upload_bytes,
     )
     if size_bytes > resolved_max_upload_bytes:
         raise ValueError(

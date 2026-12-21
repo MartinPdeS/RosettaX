@@ -2,7 +2,7 @@
 import dash_bootstrap_components as dbc
 from dash import dcc, html
 from RosettaX.utils import styling
-from RosettaX.utils.upload_limits import format_upload_size, get_max_upload_bytes
+from RosettaX.utils.upload_limits import format_upload_size, get_file_upload_limit
 from typing import Any
 
 
@@ -133,15 +133,15 @@ def build_upload_widget(
     limit_total_size: bool = False,
 ) -> dcc.Upload:
     """Build the standard RosettaX file upload control and information text."""
-    resolved_max_size = (
-        get_max_upload_bytes() if max_size_bytes is None else int(max_size_bytes)
+    resolved_max_size = get_file_upload_limit(
+        extension=accepted_file_extensions, max_upload_bytes=max_size_bytes,
     )
     selection_text = "Multiple files allowed" if multiple else "One file"
     formatted_limit = format_upload_size(resolved_max_size)
-    batch_limit_attributes = {}
+    limit_attributes = {}
     if limit_total_size and multiple:
         file_information = f"{accepted_file_extensions} · {formatted_limit} total per selection"
-        batch_limit_attributes = {
+        limit_attributes = {
             "data-rosettax-batch-max-bytes": resolved_max_size,
             "data-rosettax-batch-max-label": formatted_limit,
         }
@@ -151,6 +151,10 @@ def build_upload_widget(
             file_information += " per file"
     else:
         file_information = f"{selection_text} · Accepted: {accepted_file_extensions} · Maximum file size: {formatted_limit}"
+
+    if accepted_file_extensions.lower() == ".json":
+        limit_attributes["data-file-max-bytes"] = resolved_max_size
+        limit_attributes["data-file-max-label"] = formatted_limit
 
     return dcc.Upload(
         id=upload_id,
@@ -173,7 +177,7 @@ def build_upload_widget(
                 ),
             ],
             className="rosettax-compact-upload-copy" if compact else None,
-            **batch_limit_attributes,
+            **limit_attributes,
         ),
         style=styling.merge_style(
             styling.UPLOAD,

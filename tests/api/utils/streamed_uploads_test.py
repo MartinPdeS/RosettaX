@@ -55,6 +55,28 @@ def test_streamed_upload_rejects_oversized_content_and_removes_partial_file(
     assert list(tmp_path.iterdir()) == []
 
 
+def test_json_upload_limit_is_per_file_and_preserves_fcs_limit(tmp_path) -> None:
+    """Accept the exact JSON boundary and larger FCS files."""
+    limit = 1024**2
+    for filename, size in (("record.json", limit), ("sample.fcs", limit + 1)):
+        upload = stage_streamed_upload(
+            stream=BytesIO(bytes(size)), filename=filename, staging_directory=tmp_path,
+        )
+        assert resolve_streamed_upload(upload.token, staging_directory=tmp_path).size_bytes == size
+
+    for content_length in (None, limit + 1):
+        with pytest.raises(ValueError, match="1 MiB"):
+            stage_streamed_upload(
+                stream=BytesIO(bytes(limit + 1)), filename="record.JSON",
+                content_length=content_length, staging_directory=tmp_path,
+            )
+
+    with pytest.raises(ValueError, match="3 B"):
+        stage_streamed_upload(
+            stream=BytesIO(b"1234"), filename="record.json", staging_directory=tmp_path, max_upload_bytes=3,
+        )
+
+
 def test_streamed_upload_rejects_unsupported_extensions(tmp_path) -> None:
     """Check streamed upload rejects unsupported extensions."""
     with pytest.raises(ValueError, match="Unsupported uploaded file type"):

@@ -3,6 +3,7 @@
 import numpy as np
 from flask import Blueprint, jsonify, render_template, request
 from RosettaX.pages.p02_fluorescence.ids import Ids
+from RosettaX.utils.upload_limits import format_upload_size, get_file_upload_limit
 from RosettaX.workflow.calibration.fluorescence import fit_log10_calibration
 
 studio = Blueprint("studio", __name__, template_folder="templates")
@@ -11,7 +12,13 @@ studio = Blueprint("studio", __name__, template_folder="templates")
 @studio.get("/studio/fluorescence")
 def fluorescence_workspace():
     """Serve the standalone editor without loading Dash or Plotly."""
-    return render_template("fit.html", calibration_store=Ids.Calibration.calibration_store)
+    json_limit = get_file_upload_limit(extension=".json")
+    return render_template(
+        "fit.html",
+        json_limit=json_limit,
+        json_limit_label=format_upload_size(json_limit),
+        calibration_store=Ids.Calibration.calibration_store,
+    )
 
 
 @studio.post("/api/studio/fluorescence")

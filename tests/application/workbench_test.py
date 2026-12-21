@@ -29,6 +29,7 @@ def test_home_document(client, monkeypatch):
     assert b"<!DOCTYPE html>" in response.data
     assert b"home_art.js" in response.data and b"home_hero_motion.js" in response.data
     assert b'data-banner="drift"' in response.data
+    assert 'data-json-limit="1048576" data-json-label="1 MiB"' in response.text
     assert b'href="/scattering"' in response.data
     assert response.text.count('class="rosettax-sidebar-group"') == 3
     for label in ("Calibration", "FCS tools", "Learn"):

@@ -26,6 +26,7 @@ def test_studio_page(client):
     assert response.status_code == 200
     assert Ids.Calibration.calibration_store in response.text
     assert "/assets/studio.js" in response.text
+    assert 'data-json-limit="1048576" data-json-label="1 MiB"' in response.text
     assert "_dash-component" not in response.text
     assert response.text.count("<details") == 3
     assert response.text.count("<details open") == 1
