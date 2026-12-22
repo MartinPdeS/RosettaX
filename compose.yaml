@@ -1,7 +1,7 @@
 services:
   rosettax:
     build: .
-    # PyMieSim 5.1.2 provides x86-64 Linux wheels.
+    # The pinned PyMieSim release provides x86-64 Linux wheels.
     platform: linux/amd64
     ports:
       - "127.0.0.1:${ROSETTAX_PORT:-8050}:8050"

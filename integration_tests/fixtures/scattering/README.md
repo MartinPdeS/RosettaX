@@ -57,15 +57,17 @@ not held out for independent validation.
 | --- | ---: | ---: |
 | Detected raw scattering position | 261,763.2047 | 1,492,769.7195 |
 | Trial reference diameter (nm) | 400 | 799 |
-| Calibrated coupling position | 0.0000724394992 | 0.000413104244 |
-| Trial equivalent diameter (nm) | 415.1155 | 797.4329 |
-| Calibrated-event histogram mode | 0.000073671875 | 0.00041328125 |
+| Calibrated coupling position | 0.00173177929 | 0.00987590175 |
+| Trial equivalent diameter (nm) | 352.4774 | 808.6775 |
+| Calibrated-event histogram mode | 0.001759375 | 0.0101609375 |
 
-The recorded zero-intercept response slope is `2.7673675243e-10`; its R-squared
-is approximately 0.99763. Expected values were recorded from the current
-implementation when establishing this case. They are static regression
-baselines, not independently certified measurements, and tests never regenerate
-them from their own outputs.
+With PyMieSim 6.3.7 the zero-intercept response slope is
+`6.6158240058e-9` and R² is 0.98270 (absolute tolerance 0.001).
+The change from 6.0.4 affects modeled coupling while the measured peaks
+remain unchanged. The fitted couplings now fall below and above the 400–799 nm
+standard grid. The test checks the warning and both missing diameters, then
+uses the same optical parameters on a 300–850 nm target grid with 1 nm steps
+to check inversion without extrapolation. These are fixed regression values.
 
 Tolerances are numerical regression allowances: 1% for raw peaks and response
 slope, 1.5% for calibrated coupling peaks, and 2 nm for trial equivalent

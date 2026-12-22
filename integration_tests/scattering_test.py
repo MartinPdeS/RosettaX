@@ -9,6 +9,7 @@ if __name__ == "__main__":
 
 import numpy as np
 import pytest
+from RosettaX.workflow.detector import resolve_detector_angular_weights
 from RosettaX.workflow.scattering.backend import BackEnd
 from RosettaX.workflow.scattering.mie_relation import build_mie_relation_from_arrays
 
@@ -120,3 +121,34 @@ def test_weighted_detector_solid_and_core_shell_coupling(optical_parameters):
     assert np.all(solid.expected_coupling_values > 0)
     np.testing.assert_allclose(doubled.expected_coupling_values, 2 * solid.expected_coupling_values, rtol=1e-10)
     np.testing.assert_allclose(core_shell.expected_coupling_values, solid.expected_coupling_values, rtol=1e-8)
+
+
+def test_apogee_standard_lals_coupling():
+    """Check the 405 nm off-axis detector with its asymmetric mirror mask."""
+    medium_index = 1.3424372713274937
+    weights = resolve_detector_angular_weights(
+        preset_name="Apogee A60-Micro Standard LALS",
+        detector_sampling=1000,
+        current_medium_refractive_index=medium_index,
+    )
+    assert weights is not None
+    result = BackEnd.compute_modeled_coupling_from_diameters(
+        particle_diameters_nm=np.array([125.0, 147.0, 203.0, 296.0]),
+        wavelength_nm=405.0,
+        source_numerical_aperture=0.1,
+        optical_power_watt=1.0,
+        detector_numerical_aperture=1.3,
+        detector_cache_numerical_aperture=0.0,
+        detector_phi_offset_degree=28.8,
+        detector_sampling=1000,
+        detector_angular_weights=weights,
+        medium_refractive_index=medium_index,
+        particle_refractive_index=1.6108759204782248,
+    )
+    # PyMieSim 6.3.7 regression in watts for polystyrene in water.
+    np.testing.assert_allclose(
+        result.expected_coupling_values,
+        [2.0048222e-5, 4.8409479e-5, 2.5188667e-4, 1.1578209e-3],
+        rtol=1e-4,
+        atol=0,
+    )

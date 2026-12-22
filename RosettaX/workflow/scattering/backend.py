@@ -1094,8 +1094,6 @@ class BackEnd:
         )
 
         start_time = time.perf_counter()
-        # PyMieSim 5.8 (the Python 3.14 dependency) returns a labeled result.
-        # Older supported interpreters retain the pinned 5.1 NumPy-returning API.
         if callable(getattr(experiment, "run", None)):
             coupling_values = experiment.run("coupling").as_numpy()
         else:

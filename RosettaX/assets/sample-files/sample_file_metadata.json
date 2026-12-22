@@ -812,7 +812,7 @@
         994
       ],
       "expected_warning": "The dim fluorescent marker was not resolved",
-      "expected_curve_r_squared": 0.988773
+      "expected_curve_r_squared": 0.979967
     }
   },
   "cross_device/sony_id7000_experiment_2_beads.fcs": {
@@ -847,7 +847,7 @@
         994
       ],
       "expected_warning": "The dim fluorescent marker was not resolved",
-      "expected_curve_r_squared": 0.987975
+      "expected_curve_r_squared": 0.978866
     }
   },
   "fluorescence/Apogee_APC_MESF_01.fcs": {

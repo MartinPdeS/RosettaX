@@ -17,6 +17,13 @@ from RosettaX.pages.p03_scattering.sections.s05_calibration.services import (
     run_scattering_calibration,
 )
 from RosettaX.utils.reader import FCSFile
+from RosettaX.workflow.apply_calibration.scattering import (
+    ScatteringTargetModelParameters,
+    SolidSphereTargetModel,
+)
+from RosettaX.workflow.apply_calibration.scattering.mie_relation_builder import (
+    build_target_mie_relation,
+)
 from RosettaX.workflow.peak.scripts.rosetta_mix import (
     FluorescenceGuidedScatterPeakProcess,
 )
@@ -112,7 +119,7 @@ def test_real_fcs_scattering_calibration_matches_recorded_response(calibrated_ca
     expected = case["expected"]
     assert calibration.source_channel == case["detector_channels"]["scattering"]
     response = calibration.instrument_response
-    assert response.r_squared >= expected["minimum_fit_r_squared"]
+    assert response.r_squared == pytest.approx(expected["fit_r_squared"], abs=0.001)
     assert response.intercept == 0.0
     np.testing.assert_allclose(
         response.slope,
@@ -131,10 +138,31 @@ def test_real_fcs_calibrated_peak_positions_match_recorded_baseline(calibrated_c
     assert relation.is_monotonic, (
         "The trial diameter range no longer supports inversion."
     )
+    peaks = np.asarray(detection.new_peak_positions)
+    # With the trial assignments the fitted peaks straddle the standard grid.
+    bounded = apply_scattering_calibration(
+        calibration=calibration, measured_values=peaks, target_mie_relation=relation,
+    )
+    assert bounded.estimated_coupling[0] < min(relation.theoretical_coupling)
+    assert bounded.estimated_coupling[1] > max(relation.theoretical_coupling)
+    assert np.isnan(bounded.mie_equivalent_diameter_nm).all()
+    assert any("outside the valid target" in warning for warning in bounded.warnings)
+
+    target = build_target_mie_relation(
+        calibration_payload=calibration.to_dict(),
+        target_model_parameters=ScatteringTargetModelParameters(
+            target_model=SolidSphereTargetModel(
+                medium_refractive_index=case["calibration"]["medium_refractive_index"],
+                particle_refractive_index=case["calibration"]["particle_refractive_index"],
+                **case["target_grid"],
+            ),
+        ),
+    )
+    assert target.is_monotonic
     applied_peaks = apply_scattering_calibration(
         calibration=calibration,
-        measured_values=np.asarray(detection.new_peak_positions),
-        target_mie_relation=relation,
+        measured_values=peaks,
+        target_mie_relation=target,
     )
     assert not applied_peaks.warnings, applied_peaks.warnings
     np.testing.assert_allclose(

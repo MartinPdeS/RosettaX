@@ -656,7 +656,7 @@ class ReferenceTable:
                 detail = str(error).strip().splitlines()
                 reason = detail[0][:220] if detail else type(error).__name__
                 if isinstance(error, TypeError) and "incompatible function arguments" in reason:
-                    reason = "The installed PyMieSim API is incompatible. RosettaX targets PyMieSim 6.0.4."
+                    reason = "The installed PyMieSim API is incompatible. RosettaX targets PyMieSim 6.3.7."
                 return (
                     *(dash.no_update,) * 6,
                     dash.html.Span(
