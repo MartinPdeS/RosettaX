@@ -40,8 +40,8 @@ With Docker and Docker Compose installed, run from the repository checkout:
 
 Open http://localhost:8050 in your browser. The container uses Python 3.13 and
 Gunicorn, runs as a non-root user, and publishes the application on the local
-machine only. Compose targets ``linux/amd64`` because PyMieSim 6.0.4 provides
-x86-64 Linux wheels; Docker uses emulation on Apple Silicon.
+machine only. Compose targets ``linux/amd64`` because the pinned PyMieSim
+release provides x86-64 Linux wheels. Docker uses emulation on Apple Silicon.
 
 Uploads, server-side calibration files, and usage records are stored in the
 ``rosettax-data`` named volume and survive container recreation. User-created
