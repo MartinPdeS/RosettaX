@@ -287,7 +287,7 @@ class SupportedCytometersDocumentationPage:
             subtitle="A supported cytometer is not a promise that every vendor option has been fully reverse engineered.",
             body=[
                 html.Div(
-                    "The supported list reflects the models represented in the cross-device FCS validation suite. A dedicated detector geometry preset is available for some models.",
+                    "The supported list reflects the models represented in the scatter calibration validation suite. A dedicated detector geometry preset is available for some models.",
                 ),
                 html.Div(
                     "The point is reproducibility. Two users should be able to see the same preset label and know which geometry assumptions were used when the scattering calibration was fit.",

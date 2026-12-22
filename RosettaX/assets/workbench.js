@@ -8,6 +8,39 @@
     const scatter = page === "scattering",
         visual = page === "visualization";
     const stages = all(".stage");
+    if (page === "sample-files") {
+        const search = $("sample-search");
+        const buttons = all(".sample-switch button");
+        function filterRecordings() {
+            const words = search.value.toLowerCase().trim().split(/\s+/);
+            let count = 0;
+            for (const button of buttons) {
+                const collection = $(button.getAttribute("aria-controls"));
+                collection.hidden = button.getAttribute("aria-pressed") !== "true";
+                if (collection.hidden) continue;
+                for (const group of collection.querySelectorAll(".sample-group")) {
+                    const heading = group.querySelector("h2").textContent;
+                    for (const row of group.querySelectorAll("article")) {
+                        const label = (heading + " " + row.firstElementChild.textContent).toLowerCase();
+                        row.hidden = !words.every((word) => label.includes(word));
+                        if (!row.hidden) count++;
+                    }
+                    group.hidden = !group.querySelector("article:not([hidden])");
+                }
+            }
+            $("sample-count").textContent = count + (count === 1 ? " file" : " files");
+            $("sample-empty").hidden = count !== 0;
+        }
+        for (const button of buttons) {
+            button.onclick = () => {
+                for (const item of buttons) item.setAttribute("aria-pressed", String(item === button));
+                filterRecordings();
+            };
+        }
+        search.oninput = filterRecordings;
+        filterRecordings();
+    }
+
     const text = (tag, value, style = "") => {
         const element = document.createElement(tag);
         element.textContent = value;

@@ -1,5 +1,5 @@
 {
-  "cross_device/apogee_a50_micro_metves_19s1.fcs": {
+  "scatter_calibration/apogee_a50_micro_metves_19s1.fcs": {
     "detectors": [
       "405-SALS(Peak)",
       "405-LALS(Peak)",
@@ -28,7 +28,7 @@
       "expected_warning": "Both acquisition halves support"
     }
   },
-  "cross_device/apogee_a60_micro_cal003_2022-01-31.fcs": {
+  "scatter_calibration/apogee_a60_micro_cal003_2022-01-31.fcs": {
     "detectors": [
       "405SALS(Peak)",
       "405LALS(Peak)",
@@ -54,7 +54,7 @@
       "expected_warning": "Partial result: Found"
     }
   },
-  "cross_device/apogee_a60_micro_metves_22v1.fcs": {
+  "scatter_calibration/apogee_a60_micro_metves_22v1.fcs": {
     "detectors": [
       "405SALS(Peak)",
       "405LALS(Peak)",
@@ -80,7 +80,7 @@
       "expected_warning": "Partial result: Found"
     }
   },
-  "cross_device/apogee_microplus_metves_04d1.fcs": {
+  "scatter_calibration/apogee_microplus_metves_04d1.fcs": {
     "detectors": [
       "SALS(Peak)",
       "LALS(Peak)",
@@ -106,7 +106,7 @@
       "expected_warning": "Partial result: Found"
     }
   },
-  "cross_device/apogee_microplus_metves_06f2.fcs": {
+  "scatter_calibration/apogee_microplus_metves_06f2.fcs": {
     "detectors": [
       "SALS(Peak)",
       "LALS(Peak)",
@@ -130,7 +130,7 @@
       "expected_warning": "No sizes assigned"
     }
   },
-  "cross_device/apogee_microplus_metves_07g1.fcs": {
+  "scatter_calibration/apogee_microplus_metves_07g1.fcs": {
     "detectors": [
       "405 -SAL(Peak)",
       "405-LALS(Peak)",
@@ -159,7 +159,7 @@
       "sizing_fluorescence": "488-Grn(Peak)"
     }
   },
-  "cross_device/apogee_microplus_metves_07g2.fcs": {
+  "scatter_calibration/apogee_microplus_metves_07g2.fcs": {
     "detectors": [
       "SALS(Peak)",
       "LALS(Peak)",
@@ -186,7 +186,7 @@
       "expected_warning": "A second marker was recovered"
     }
   },
-  "cross_device/bd_facscalibur_cal003_2023-02-08.fcs": {
+  "scatter_calibration/bd_facscalibur_cal003_2023-02-08.fcs": {
     "detectors": [
       "FSC-H",
       "SSC-H",
@@ -205,7 +205,7 @@
       "expected_warning": "0 fluorescent marker peaks"
     }
   },
-  "cross_device/bd_facscelesta_sorp_metves_09i1.fcs": {
+  "scatter_calibration/bd_facscelesta_sorp_metves_09i1.fcs": {
     "detectors": [
       "FSC-H",
       "SSC-H",
@@ -229,7 +229,7 @@
       "expected_warning": "The dim fluorescent marker was not resolved"
     }
   },
-  "cross_device/bd_facslyric_metves_20t1.fcs": {
+  "scatter_calibration/bd_facslyric_metves_20t1.fcs": {
     "detectors": [
       "FSC-H",
       "SSC-H",
@@ -256,7 +256,7 @@
       "expected_warning": "Diameters are blank"
     }
   },
-  "cross_device/bd_facsymphony_a1_cal003_2022-02-11.fcs": {
+  "scatter_calibration/bd_facsymphony_a1_cal003_2022-02-11.fcs": {
     "detectors": [
       "FSC-H",
       "SSC-H",
@@ -280,7 +280,7 @@
       "expected_warning": "The dim fluorescent marker was not resolved"
     }
   },
-  "cross_device/bd_facsymphony_a1_cal003_2022-02-18.fcs": {
+  "scatter_calibration/bd_facsymphony_a1_cal003_2022-02-18.fcs": {
     "detectors": [
       "FSC-H",
       "SSC-H",
@@ -304,7 +304,7 @@
       "expected_warning": "The dim fluorescent marker was not resolved"
     }
   },
-  "cross_device/bd_facsymphony_a1_cal003_2022-11-16.fcs": {
+  "scatter_calibration/bd_facsymphony_a1_cal003_2022-11-16.fcs": {
     "detectors": [
       "FSC-H",
       "SSC-H",
@@ -328,7 +328,7 @@
       "expected_warning": "The dim fluorescent marker was not resolved"
     }
   },
-  "cross_device/bd_facsymphony_a1_metves_25y1.fcs": {
+  "scatter_calibration/bd_facsymphony_a1_metves_25y1.fcs": {
     "detectors": [
       "FSC-H",
       "SSC-H",
@@ -352,7 +352,7 @@
       "expected_warning": "The dim fluorescent marker was not resolved"
     }
   },
-  "cross_device/bd_facsymphony_a1_metves_25y2.fcs": {
+  "scatter_calibration/bd_facsymphony_a1_metves_25y2.fcs": {
     "detectors": [
       "FSC-H",
       "SSC-H",
@@ -376,7 +376,7 @@
       "expected_warning": "The dim fluorescent marker was not resolved"
     }
   },
-  "cross_device/bd_facsymphony_a5_metves_08h1.fcs": {
+  "scatter_calibration/bd_facsymphony_a5_metves_08h1.fcs": {
     "detectors": [
       "FSC-H",
       "SSC-H",
@@ -403,7 +403,7 @@
       "expected_warning": ""
     }
   },
-  "cross_device/beckman_coulter_cytoflex_lx_metves_05e1.fcs": {
+  "scatter_calibration/beckman_coulter_cytoflex_lx_metves_05e1.fcs": {
     "detectors": [
       "FSC-H",
       "FL12-H",
@@ -432,7 +432,7 @@
       "expected_fit_note": "no optical preset"
     }
   },
-  "cross_device/beckman_coulter_cytoflex_lx_metves_14n1.fcs": {
+  "scatter_calibration/beckman_coulter_cytoflex_lx_metves_14n1.fcs": {
     "detectors": [
       "FSC-H",
       "SSC_1-H",
@@ -455,7 +455,7 @@
       "expected_warning": "Diameters are blank"
     }
   },
-  "cross_device/beckman_coulter_cytoflex_lx_metves_16p2.fcs": {
+  "scatter_calibration/beckman_coulter_cytoflex_lx_metves_16p2.fcs": {
     "detectors": [
       "FSC-H",
       "SSC_1-H",
@@ -483,7 +483,7 @@
       "expected_fit_note": "no optical preset"
     }
   },
-  "cross_device/beckman_coulter_cytoflex_s_cal003_2023-01-05.fcs": {
+  "scatter_calibration/beckman_coulter_cytoflex_s_cal003_2023-01-05.fcs": {
     "detectors": [
       "FSC-H",
       "SSC_1-H",
@@ -512,7 +512,7 @@
       "expected_warning": "Lowest scatter population may contain unresolved bead sizes"
     }
   },
-  "cross_device/beckman_coulter_cytoflex_s_metves_05e2.fcs": {
+  "scatter_calibration/beckman_coulter_cytoflex_s_metves_05e2.fcs": {
     "detectors": [
       "FSC-H",
       "SSC_1-H",
@@ -536,7 +536,7 @@
       "expected_warning": "Partial result: Found"
     }
   },
-  "cross_device/beckman_coulter_cytoflex_s_metves_06f1.fcs": {
+  "scatter_calibration/beckman_coulter_cytoflex_s_metves_06f1.fcs": {
     "detectors": [
       "FSC-H",
       "SSC_1-H",
@@ -560,7 +560,7 @@
       "expected_warning": "The dim fluorescent marker was not resolved"
     }
   },
-  "cross_device/beckman_coulter_cytoflex_s_metves_16p1.fcs": {
+  "scatter_calibration/beckman_coulter_cytoflex_s_metves_16p1.fcs": {
     "detectors": [
       "FSC-H",
       "SSC_1-H",
@@ -584,7 +584,7 @@
       "expected_warning": "The dim fluorescent marker was not resolved"
     }
   },
-  "cross_device/beckman_coulter_cytoflex_s_metves_23w1.fcs": {
+  "scatter_calibration/beckman_coulter_cytoflex_s_metves_23w1.fcs": {
     "detectors": [
       "FSC-H",
       "SSC_1-H",
@@ -610,7 +610,7 @@
       "expected_warning": "Partial result: Found"
     }
   },
-  "cross_device/beckman_coulter_moflo_astrios_metves_21u1.fcs": {
+  "scatter_calibration/beckman_coulter_moflo_astrios_metves_21u1.fcs": {
     "detectors": [
       "FSC1-Height",
       "SSC1-Height",
@@ -634,7 +634,7 @@
       "expected_warning": "The dim fluorescent marker was not resolved"
     }
   },
-  "cross_device/cytek_aurora_metves_11k2.fcs": {
+  "scatter_calibration/cytek_aurora_metves_11k2.fcs": {
     "detectors": [
       "FSC-H",
       "SSC-H",
@@ -659,7 +659,7 @@
       "expected_warning": "Partial result: Found"
     }
   },
-  "cross_device/cytek_aurora_metves_12l1.fcs": {
+  "scatter_calibration/cytek_aurora_metves_12l1.fcs": {
     "detectors": [
       "FSC-H",
       "SSC-H",
@@ -683,7 +683,7 @@
       "expected_warning": "Partial result: Found"
     }
   },
-  "cross_device/cytek_aurora_metves_18r1.fcs": {
+  "scatter_calibration/cytek_aurora_metves_18r1.fcs": {
     "detectors": [
       "FSC-H",
       "SSC-H",
@@ -707,7 +707,7 @@
       "expected_warning": "The dim fluorescent marker was not resolved"
     }
   },
-  "cross_device/cytek_aurora_metves_23w2.fcs": {
+  "scatter_calibration/cytek_aurora_metves_23w2.fcs": {
     "detectors": [
       "FSC-H",
       "SSC-H",
@@ -732,7 +732,7 @@
       "expected_warning": "Partial result: Found"
     }
   },
-  "cross_device/cytek_northern_lights_metves_22v2.fcs": {
+  "scatter_calibration/cytek_northern_lights_metves_22v2.fcs": {
     "detectors": [
       "FSC-H",
       "SSC-H",
@@ -756,7 +756,7 @@
       "expected_warning": "Partial result: Found"
     }
   },
-  "cross_device/miltenyi_macsquant_cal003_2022-05-13.fcs": {
+  "scatter_calibration/miltenyi_macsquant_cal003_2022-05-13.fcs": {
     "detectors": [
       "FSC-H",
       "SSC-H",
@@ -780,7 +780,7 @@
       "expected_warning": "The dim fluorescent marker was not resolved"
     }
   },
-  "cross_device/sony_id7000_experiment_1_beads.fcs": {
+  "scatter_calibration/sony_id7000_experiment_1_beads.fcs": {
     "detectors": [
       "FSC-A",
       "FSC-H",
@@ -815,7 +815,7 @@
       "expected_curve_r_squared": 0.979967
     }
   },
-  "cross_device/sony_id7000_experiment_2_beads.fcs": {
+  "scatter_calibration/sony_id7000_experiment_2_beads.fcs": {
     "detectors": [
       "FSC-A",
       "FSC-H",
@@ -850,7 +850,7 @@
       "expected_curve_r_squared": 0.978866
     }
   },
-  "fluorescence/Apogee_APC_MESF_01.fcs": {
+  "fluorescence_calibration/apogee_a60_apc_mesf_01.fcs": {
     "detectors": [
       "405SALS(Peak)",
       "405LALS(Peak)",
@@ -879,7 +879,7 @@
     "instrument": "Apogee A-60",
     "title": "APC MESF 01"
   },
-  "fluorescence/Apogee_APC_MESF_02.fcs": {
+  "fluorescence_calibration/apogee_a60_apc_mesf_02.fcs": {
     "detectors": [
       "405SALS(Peak)",
       "405LALS(Peak)",
@@ -908,7 +908,7 @@
     "instrument": "Apogee A-60",
     "title": "APC MESF 02"
   },
-  "fluorescence/Apogee_BV421_MESF_01.fcs": {
+  "fluorescence_calibration/apogee_a60_bv421_mesf_01.fcs": {
     "detectors": [
       "405SALS(Peak)",
       "405LALS(Peak)",
@@ -937,7 +937,7 @@
     "instrument": "Apogee A-60",
     "title": "BV421 MESF 01"
   },
-  "fluorescence/Apogee_FITC_MESF_01.fcs": {
+  "fluorescence_calibration/apogee_a60_fitc_mesf_01.fcs": {
     "detectors": [
       "405SALS(Peak)",
       "405LALS(Peak)",
@@ -966,7 +966,7 @@
     "instrument": "Apogee A-60",
     "title": "FITC MESF 01"
   },
-  "fluorescence/Apogee_FITC_MESF_02.fcs": {
+  "fluorescence_calibration/apogee_a60_fitc_mesf_02.fcs": {
     "detectors": [
       "405SALS(Peak)",
       "405LALS(Peak)",
@@ -995,7 +995,7 @@
     "instrument": "Apogee A-60",
     "title": "FITC MESF 02"
   },
-  "fluorescence/Apogee_PE_MESF_01.fcs": {
+  "fluorescence_calibration/apogee_a60_pe_mesf_01.fcs": {
     "detectors": [
       "405SALS(Peak)",
       "405LALS(Peak)",
@@ -1024,7 +1024,7 @@
     "instrument": "Apogee A-60",
     "title": "PE MESF 01"
   },
-  "fluorescence/Apogee_PE_MESF_02.fcs": {
+  "fluorescence_calibration/apogee_a60_pe_mesf_02.fcs": {
     "detectors": [
       "405SALS(Peak)",
       "405LALS(Peak)",
@@ -1053,7 +1053,7 @@
     "instrument": "Apogee A-60",
     "title": "PE MESF 02"
   },
-  "fluorescence/Apogee_PE_MESF_03.fcs": {
+  "fluorescence_calibration/apogee_a60_pe_mesf_03.fcs": {
     "detectors": [
       "405SALS(Peak)",
       "405LALS(Peak)",
@@ -1082,7 +1082,7 @@
     "instrument": "Apogee A-60",
     "title": "PE MESF 03"
   },
-  "fluorescence/Apogee_Rainbow_AQ04_0.fcs": {
+  "fluorescence_calibration/apogee_a60_rainbow_aq04_0.fcs": {
     "detectors": [
       "405SALS(Peak)",
       "405LALS(Peak)",
@@ -1111,7 +1111,7 @@
     "instrument": "Apogee A-60",
     "title": "Rainbow AQ04 0"
   },
-  "fluorescence/Apogee_Rainbow_EAP01.fcs": {
+  "fluorescence_calibration/apogee_a60_rainbow_eap01.fcs": {
     "detectors": [
       "405SALS(Peak)",
       "405LALS(Peak)",
@@ -1140,7 +1140,7 @@
     "instrument": "Apogee A-60",
     "title": "Rainbow EAP01"
   },
-  "fluorescence/BD Canto_APC_MESF_01.fcs": {
+  "fluorescence_calibration/bd_facscanto_apc_mesf_01.fcs": {
     "detectors": [
       "FSC-A",
       "SSC-A",
@@ -1158,7 +1158,7 @@
     "instrument": "BD FACSCanto",
     "title": "APC MESF 01"
   },
-  "fluorescence/BD Canto_FITC_MESF_01.fcs": {
+  "fluorescence_calibration/bd_facscanto_fitc_mesf_01.fcs": {
     "detectors": [
       "FSC-A",
       "SSC-A",
@@ -1176,7 +1176,7 @@
     "instrument": "BD FACSCanto",
     "title": "FITC MESF 01"
   },
-  "fluorescence/BD Canto_PE_MESF_01.fcs": {
+  "fluorescence_calibration/bd_facscanto_pe_mesf_01.fcs": {
     "detectors": [
       "FSC-A",
       "SSC-A",
@@ -1194,7 +1194,7 @@
     "instrument": "BD FACSCanto",
     "title": "PE MESF 01"
   },
-  "fluorescence/Cytek_AF647 MESF_01.fcs": {
+  "fluorescence_calibration/cytek_northern_lights_af647_mesf_01.fcs": {
     "detectors": [
       "Time",
       "SSC-H",
@@ -1284,7 +1284,7 @@
     "instrument": "Cytek Northern Lights",
     "title": "AF647 MESF 01"
   },
-  "fluorescence/Cytek_APC MESF_01.fcs": {
+  "fluorescence_calibration/cytek_northern_lights_apc_mesf_01.fcs": {
     "detectors": [
       "Time",
       "SSC-H",
@@ -1374,7 +1374,7 @@
     "instrument": "Cytek Northern Lights",
     "title": "APC MESF 01"
   },
-  "fluorescence/Cytek_FITC MESF_01.fcs": {
+  "fluorescence_calibration/cytek_northern_lights_fitc_mesf_01.fcs": {
     "detectors": [
       "Time",
       "SSC-H",
@@ -1464,7 +1464,7 @@
     "instrument": "Cytek Northern Lights",
     "title": "FITC MESF 01"
   },
-  "fluorescence/Cytek_PE MESF_01.fcs": {
+  "fluorescence_calibration/cytek_northern_lights_pe_mesf_01.fcs": {
     "detectors": [
       "Time",
       "SSC-H",
@@ -1554,7 +1554,7 @@
     "instrument": "Cytek Northern Lights",
     "title": "PE MESF 01"
   },
-  "fluorescence/Cytek_Rainbow beads_EAP01.fcs": {
+  "fluorescence_calibration/cytek_northern_lights_rainbow_eap01.fcs": {
     "detectors": [
       "Time",
       "SSC-H",
@@ -1644,7 +1644,7 @@
     "instrument": "Cytek Northern Lights",
     "title": "Rainbow beads EAP01"
   },
-  "fluorescence/Cytek_Rainbow_AQ04.fcs": {
+  "fluorescence_calibration/cytek_northern_lights_rainbow_aq04.fcs": {
     "detectors": [
       "Time",
       "SSC-H",
@@ -1734,7 +1734,7 @@
     "instrument": "Cytek Northern Lights",
     "title": "Rainbow AQ04"
   },
-  "fluorescence/Cytek_Rainbow_AR01.fcs": {
+  "fluorescence_calibration/cytek_northern_lights_rainbow_ar01.fcs": {
     "detectors": [
       "Time",
       "SSC-H",
@@ -1849,7 +1849,9 @@
       "TIME",
       "WIDTH"
     ],
-    "size_bytes": 41953678
+    "size_bytes": 41953678,
+    "instrument": "Apogee",
+    "title": "Mixed reference beads"
   },
   "summer_school/apogee_mystery_beads.fcs": {
     "detectors": [
@@ -1876,7 +1878,9 @@
       "TIME",
       "WIDTH"
     ],
-    "size_bytes": 12484559
+    "size_bytes": 12484559,
+    "instrument": "Apogee",
+    "title": "Mystery beads"
   },
   "summer_school/apogee_rainbow_beads.fcs": {
     "detectors": [
@@ -1903,7 +1907,9 @@
       "TIME",
       "WIDTH"
     ],
-    "size_bytes": 2243443
+    "size_bytes": 2243443,
+    "instrument": "Apogee",
+    "title": "Rainbow beads"
   },
   "summer_school/apogee_rosetta_beads_1_min.fcs": {
     "detectors": [
@@ -1930,7 +1936,9 @@
       "TIME",
       "WIDTH"
     ],
-    "size_bytes": 14830146
+    "size_bytes": 14830146,
+    "instrument": "Apogee",
+    "title": "Rosetta beads · 1 min"
   },
   "summer_school/northern_lights_mixed_reference_beads.fcs": {
     "detectors": [
@@ -1944,7 +1952,9 @@
       "B2-H",
       "Time"
     ],
-    "size_bytes": 24147123
+    "size_bytes": 24147123,
+    "instrument": "Cytek Northern Lights",
+    "title": "Mixed reference beads"
   },
   "summer_school/northern_lights_mystery_beads.fcs": {
     "detectors": [
@@ -1958,7 +1968,9 @@
       "B2-H",
       "Time"
     ],
-    "size_bytes": 20602998
+    "size_bytes": 20602998,
+    "instrument": "Cytek Northern Lights",
+    "title": "Mystery beads"
   },
   "summer_school/northern_lights_rainbow_beads.fcs": {
     "detectors": [
@@ -1976,7 +1988,9 @@
       "R1-H",
       "Time"
     ],
-    "size_bytes": 1976914
+    "size_bytes": 1976914,
+    "instrument": "Cytek Northern Lights",
+    "title": "Rainbow beads"
   },
   "summer_school/northern_lights_rosetta_beads_2_min.fcs": {
     "detectors": [
@@ -1990,6 +2004,8 @@
       "B2-H",
       "Time"
     ],
-    "size_bytes": 25771490
+    "size_bytes": 25771490,
+    "instrument": "Cytek Northern Lights",
+    "title": "Rosetta beads · 2 min"
   }
 }

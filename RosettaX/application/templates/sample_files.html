@@ -1,0 +1,43 @@
+<div class="sample-library">
+    <div class="sample-switch" role="group" aria-label="Recording collection">
+        {% for category, groups in sample_groups.items() %}
+        <button type="button" aria-controls="{{ category }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">
+            {{ sample_categories[category] }} <span>{{ groups.values()|map('length')|sum }}</span>
+        </button>
+        {% endfor %}
+    </div>
+    <div class="sample-tools">
+        <input type="search" id="sample-search" aria-label="Search this collection" placeholder="Search instrument, bead or filename">
+        <span id="sample-count" role="status"></span>
+    </div>
+    {% for category, groups in sample_groups.items() %}
+    <section id="{{ category }}" aria-label="{{ sample_categories[category] }}" {% if not loop.first %}hidden{% endif %}>
+        {% for heading, paths in groups.items() %}
+        <section class="sample-group">
+            <h2>{{ heading }}</h2>
+            {% for path in paths %}
+            {% set sample = samples[path] %}
+            {% set filename = path.split('/')[-1] %}
+            {% set local = (sample_directory / path).is_file() %}
+            <article>
+                <div>
+                    <strong>{{ sample.get('validation', sample).title }}</strong>
+                    <small>{{ filename }}</small>
+                </div>
+                <details>
+                    <summary>{{ sample.detectors|length }} channels</summary>
+                    <small>{{ sample.detectors|join(' · ') }}</small>
+                </details>
+                <span>{{ format_size(sample.size_bytes) }}</span>
+                <a download="{{ filename }}" aria-label="Download {{ filename }}"
+                   href="{{ '/assets/sample-files' if local else sample_base_url }}/{{ path|urlencode }}">
+                    {{ 'Download ↓' if local else 'GitHub ↗' }}
+                </a>
+            </article>
+            {% endfor %}
+        </section>
+        {% endfor %}
+    </section>
+    {% endfor %}
+    <p id="sample-empty" hidden>No matching recordings. Try another instrument or clear the search.</p>
+</div>

@@ -54,3 +54,42 @@ def validation_case_slug(*, row: dict[str, str]) -> str:
     if "Detector" in row:
         name = f"{name}-{row['Detector']}"
     return re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
+
+
+SAMPLE_FILES_BASE_URL = "https://raw.githubusercontent.com/MartinPdeS/RosettaX/master/RosettaX/assets/sample-files"
+SAMPLE_CATEGORIES = {
+    "fluorescence_calibration": "Fluorescence calibration",
+    "scatter_calibration": "Scatter calibration",
+    "summer_school": "Summer school",
+}
+
+
+def sample_groups(*, metadata: dict, representative_only: bool = False) -> dict:
+    """Group FCS paths by workflow and instrument or scatter manufacturer.
+
+    Parameters
+    ----------
+    metadata : dict
+        Sample metadata keyed by relative path.
+    representative_only : bool
+        Limit scatter downloads to one reviewed recording per model.
+
+    Returns
+    -------
+    dict
+        Ordered workflow keys mapped to instrument headings and recording paths.
+    """
+    selected = set(representative_recordings(metadata=metadata)) if representative_only else None
+    groups = {category: {} for category in SAMPLE_CATEGORIES}
+    for path, sample in sorted(metadata.items()):
+        category = path.partition("/")[0]
+        if category not in groups or not path.endswith(".fcs"):
+            continue
+        if category == "scatter_calibration":
+            if selected is not None and path not in selected:
+                continue
+            heading = sample["validation"]["manufacturer"]
+        else:
+            heading = sample["instrument"]
+        groups[category].setdefault(heading, []).append(path)
+    return groups

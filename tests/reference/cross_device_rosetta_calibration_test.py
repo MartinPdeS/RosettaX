@@ -20,10 +20,10 @@ from RosettaX.workflow.peak.core.detectors import (
 from RosettaX.workflow.validation_recordings import reviewed_recordings
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[2]
-SAMPLE_DIRECTORY = REPOSITORY_ROOT / "RosettaX" / "assets" / "sample-files" / "cross_device"
+SAMPLE_DIRECTORY = REPOSITORY_ROOT / "RosettaX" / "assets" / "sample-files" / "scatter_calibration"
 
 # Each reviewed recording contributes a channel-selection test and a sizing test.
-RECORDINGS = {Path(path).relative_to("cross_device").as_posix(): record for path, record in reviewed_recordings().items()}
+RECORDINGS = {Path(path).relative_to("scatter_calibration").as_posix(): record for path, record in reviewed_recordings().items()}
 SAMPLES = [(name, record["scatter"], record["fluorescence"]) for name, record in RECORDINGS.items()]
 
 

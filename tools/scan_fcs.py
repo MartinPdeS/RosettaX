@@ -100,10 +100,10 @@ def audit_inventory(*, args: argparse.Namespace) -> int:
     records = reviewed_recordings()
     fluorescence_references = ROOT / "integration_tests/fixtures/fluorescence/mesf.json"
     records.update({
-        f"fluorescence/{name}": record
+        f"fluorescence_calibration/{name}": record
         for name, record in json.loads(fluorescence_references.read_text()).items()
     })
-    reviewed_directories = [SAMPLE_DIRECTORY / name for name in ("cross_device", "fluorescence")]
+    reviewed_directories = [SAMPLE_DIRECTORY / name for name in ("scatter_calibration", "fluorescence_calibration")]
     by_digest = {record["sha256"]: path for path, record in records.items()}
     expected = {SAMPLE_DIRECTORY / path: record for path, record in records.items()}
     if args.path:
@@ -191,7 +191,7 @@ def replace_text(*, path: Path, text: str) -> None:
 def register_recording(*, source: Path, record: dict, columns: list[str]) -> None:
     """Register a reviewed file, its expectations and the README inventory together."""
     registry = SAMPLE_DIRECTORY / "sample_file_metadata.json"
-    destination = SAMPLE_DIRECTORY / "cross_device" / source.name
+    destination = SAMPLE_DIRECTORY / "scatter_calibration" / source.name
     key = destination.relative_to(SAMPLE_DIRECTORY).as_posix()
     lock = registry.with_suffix(".lock")
     try:

@@ -104,7 +104,7 @@ Run the complete fluorescence validation or check one fluorescence recording fro
 
 ```bash
 python tools/scan_fcs.py check-all --workflow fluorescence --markdown FLUORESCENCE_VALIDATION.md
-python tools/scan_fcs.py check --workflow fluorescence "RosettaX/assets/sample-files/fluorescence/BD Canto_FITC_MESF_01.fcs"
+python tools/scan_fcs.py check --workflow fluorescence "RosettaX/assets/sample-files/fluorescence_calibration/bd_facscanto_fitc_mesf_01.fcs"
 python -m pytest integration_tests/fluorescence_fcs_test.py -o addopts=''
 ```
 

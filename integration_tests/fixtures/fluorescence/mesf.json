@@ -1,5 +1,5 @@
 {
-  "Apogee_APC_MESF_01.fcs": {
+  "apogee_a60_apc_mesf_01.fcs": {
     "sha256": "88c17a11e0bb81e15213221783ff18f2a106f413cacf362d87c4a7c04f94eba7",
     "instrument": "Apogee A-60",
     "bead_kit": "Dried 2-um APC Quantitation beads",
@@ -19,7 +19,7 @@
       }
     }
   },
-  "Apogee_APC_MESF_02.fcs": {
+  "apogee_a60_apc_mesf_02.fcs": {
     "sha256": "1093c26314326a8093090ca421db238699c58ecf88219d38aeb618a7ef884ce2",
     "instrument": "Apogee A-60",
     "bead_kit": "Dried 2-um APC Quantitation beads",
@@ -39,7 +39,7 @@
       }
     }
   },
-  "Apogee_BV421_MESF_01.fcs": {
+  "apogee_a60_bv421_mesf_01.fcs": {
     "sha256": "cc394cb1dc7ce57f06346389f7967979bcba9802d3effcd0567313b07d0ddb6f",
     "instrument": "Apogee A-60",
     "bead_kit": "Dried 2-um BV421 Quantitation beads",
@@ -60,7 +60,7 @@
       }
     }
   },
-  "Apogee_FITC_MESF_01.fcs": {
+  "apogee_a60_fitc_mesf_01.fcs": {
     "sha256": "451f048a8b4730b76c6d60b9d8c81ce3fa71fc7b8467f992ec40b38d5c76c8bb",
     "instrument": "Apogee A-60",
     "bead_kit": "Dried 2-um FITC Quantitation beads",
@@ -82,7 +82,7 @@
       }
     }
   },
-  "Apogee_FITC_MESF_02.fcs": {
+  "apogee_a60_fitc_mesf_02.fcs": {
     "sha256": "b9205efd61fe2cd295b0b2e99c1cf61f3e21e6a19f978cad4745fa8c8930f1b3",
     "instrument": "Apogee A-60",
     "bead_kit": "Dried 2-um FITC Quantitation beads",
@@ -104,7 +104,7 @@
       }
     }
   },
-  "Apogee_PE_MESF_01.fcs": {
+  "apogee_a60_pe_mesf_01.fcs": {
     "sha256": "9da9b31222b0d81b9c669406094d274f2103ebc62d74c60f8937fca3880b8846",
     "instrument": "Apogee A-60",
     "bead_kit": "Dried 2-um PE Quantitation beads",
@@ -123,7 +123,7 @@
       }
     }
   },
-  "Apogee_PE_MESF_02.fcs": {
+  "apogee_a60_pe_mesf_02.fcs": {
     "sha256": "4fbb14fb43dc9cb907428c1e14b6a1c61e55eeb52a851798105f7b372845129a",
     "instrument": "Apogee A-60",
     "bead_kit": "Dried 2-um PE Quantitation beads",
@@ -142,7 +142,7 @@
       }
     }
   },
-  "Apogee_PE_MESF_03.fcs": {
+  "apogee_a60_pe_mesf_03.fcs": {
     "sha256": "3f5e49842d1a8d4996fb216871ae3f00a523d1b5e97f07a881bbd064f3cbfe35",
     "instrument": "Apogee A-60",
     "bead_kit": "Dried 2-um PE Quantitation beads",
@@ -161,7 +161,7 @@
       }
     }
   },
-  "Apogee_Rainbow_AQ04_0.fcs": {
+  "apogee_a60_rainbow_aq04_0.fcs": {
     "sha256": "51b741e5469f6c1f6c5a12ded13e56c27179901ddf43a31a4bab59692eff1bd4",
     "instrument": "Apogee A-60",
     "bead_kit": "Sphero Rainbow Calibration Particles, 8 peaks, 3-3.4 um",
@@ -208,7 +208,7 @@
       }
     }
   },
-  "Apogee_Rainbow_EAP01.fcs": {
+  "apogee_a60_rainbow_eap01.fcs": {
     "sha256": "0bfca1397f1e985334d9ccc23b38c1cc895fa2138c6b2f1498262f10dd23a6e4",
     "instrument": "Apogee A-60",
     "bead_kit": "Sphero Rainbow Calibration Particles, 8 peaks, 3-3.4 um",
@@ -258,7 +258,7 @@
       }
     }
   },
-  "Cytek_APC MESF_01.fcs": {
+  "cytek_northern_lights_apc_mesf_01.fcs": {
     "sha256": "8a65e5ace115a971c9edf0dc5253d639e02a0fe377393b59a7582503cb4cc22c",
     "instrument": "Northern Lights, Cytek",
     "bead_kit": "Dried 2-um APC Quantitation beads",
@@ -277,7 +277,7 @@
       }
     }
   },
-  "Cytek_FITC MESF_01.fcs": {
+  "cytek_northern_lights_fitc_mesf_01.fcs": {
     "sha256": "dcd1fa4a7213d8a34b1c7ab127ba961d62dc9fbdc4fc3e5b12078bc8ef626f5a",
     "instrument": "Northern Lights, Cytek",
     "bead_kit": "Dried 2-um FITC Quantitation beads",
@@ -299,7 +299,7 @@
       }
     }
   },
-  "Cytek_PE MESF_01.fcs": {
+  "cytek_northern_lights_pe_mesf_01.fcs": {
     "sha256": "2244648e458beeab1c5014ee298376ddd1a0856e9226eebd57f4f3acd4adce34",
     "instrument": "Northern Lights, Cytek",
     "bead_kit": "Dried 2-um PE Quantitation beads",
@@ -318,7 +318,7 @@
       }
     }
   },
-  "Cytek_AF647 MESF_01.fcs": {
+  "cytek_northern_lights_af647_mesf_01.fcs": {
     "sha256": "3d4bd7c0ff548327d6167c75a2bfa2858a7214f5817cbf4f1f36eaa1a4f8a006",
     "instrument": "Northern Lights, Cytek",
     "bead_kit": "Quantum Alexa Fluor 647 MESF 7 um",
@@ -340,7 +340,7 @@
       }
     }
   },
-  "Cytek_Rainbow_AQ04.fcs": {
+  "cytek_northern_lights_rainbow_aq04.fcs": {
     "sha256": "18bcf3e0465a97c013b12da6caf694fb5e8f0c4bbf95d711a6931a8ff21346b9",
     "instrument": "Northern Lights, Cytek",
     "bead_kit": "Sphero Rainbow Calibration Particles, 8 peaks, 3-3.4 um",
@@ -408,7 +408,7 @@
       }
     }
   },
-  "Cytek_Rainbow_AR01.fcs": {
+  "cytek_northern_lights_rainbow_ar01.fcs": {
     "sha256": "856692f446dfa163e3fffcd343cc8528430c838b0871dc15436f2639e3a57071",
     "instrument": "Northern Lights, Cytek",
     "bead_kit": "Sphero Rainbow Calibration Particles, 8 peaks, 3-3.4 um",
@@ -461,7 +461,7 @@
       }
     }
   },
-  "Cytek_Rainbow beads_EAP01.fcs": {
+  "cytek_northern_lights_rainbow_eap01.fcs": {
     "sha256": "4a195d2e4bf348d1ff5cb60b86336912b6dcae258f3084b9ccbf94cd106f7b72",
     "instrument": "Northern Lights, Cytek",
     "bead_kit": "Sphero Rainbow Calibration Particles, 8 peaks, 3-3.4 um",
@@ -513,7 +513,7 @@
       }
     }
   },
-  "BD Canto_APC_MESF_01.fcs": {
+  "bd_facscanto_apc_mesf_01.fcs": {
     "sha256": "b304eb810256dede987ac8f7a44417704d2be84466f3ca28d7e8bfeeb147ee6b",
     "instrument": "BD FACS Canto",
     "bead_kit": "Quantum APC MESF 7 um",
@@ -533,7 +533,7 @@
       }
     }
   },
-  "BD Canto_FITC_MESF_01.fcs": {
+  "bd_facscanto_fitc_mesf_01.fcs": {
     "sha256": "cf6d91eb14850173c3f193b54e063903a0a8aafb45fa5cf48c47da2bf4d2e09d",
     "instrument": "BD FACS Canto",
     "bead_kit": "Quantum FITC-5 MESF 7 um",
@@ -554,7 +554,7 @@
       }
     }
   },
-  "BD Canto_PE_MESF_01.fcs": {
+  "bd_facscanto_pe_mesf_01.fcs": {
     "sha256": "df26c92da9a0092727e687ca44bdece7ac6b829530a266ecfafc987dcae7c235",
     "instrument": "BD FACS Canto",
     "bead_kit": "Sphero PE calibration kit",

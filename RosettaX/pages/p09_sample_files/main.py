@@ -3,19 +3,18 @@ import dash_bootstrap_components as dbc
 from dash import html
 from hashlib import sha256
 from pathlib import PurePosixPath
-from RosettaX.utils import directories, styling, ui_forms
+from RosettaX.utils import styling, ui_forms
 from RosettaX.utils.upload_limits import format_upload_size
 from RosettaX.workflow.validation_recordings import (
     load_sample_metadata,
-    representative_recordings,
+    SAMPLE_CATEGORIES,
+    SAMPLE_DIRECTORY,
+    SAMPLE_FILES_BASE_URL,
+    sample_groups,
 )
 from urllib.parse import quote
 
-SAMPLE_FILES_BASE_URL = (
-    "https://raw.githubusercontent.com/MartinPdeS/RosettaX/master/"
-    "RosettaX/assets/sample-files"
-)
-SAMPLE_FILES_DIRECTORY = directories.asset_directory / "sample-files"
+SAMPLE_FILES_DIRECTORY = SAMPLE_DIRECTORY
 SAMPLE_FILE_METADATA = load_sample_metadata()
 BRAND_COLORS = {"Apogee": "green", "Beckman Coulter": "purple", "Cytek": "cyan", "Miltenyi Biotec": "pink"}
 
@@ -44,79 +43,24 @@ class SampleFilesPage:
         )
 
     def _build_tabs(self) -> dbc.Tabs:
-        return dbc.Tabs(
-            [
-                dbc.Tab(
-                    self._build_fluorescence_downloads(),
-                    label="Fluorescence - calibration",
-                    tab_id="fluorescence-calibration",
-                ),
-                dbc.Tab(
-                    self._build_validation_downloads(),
-                    label="Scattering - calibration",
-                    tab_id="cross-instrument-validation",
-                ),
-                dbc.Tab(
-                    self._build_download_sections(),
-                    label="Summer - school",
-                    tab_id="summer-school",
-                ),
-            ],
-            active_tab="fluorescence-calibration",
-            className="mb-3",
-        )
-
-    def _build_fluorescence_downloads(self) -> html.Div:
-        """Group fluorescence calibration recordings by acquisition instrument."""
-        by_instrument = {}
-        for filename, metadata in SAMPLE_FILE_METADATA.items():
-            if filename.startswith("fluorescence/"):
-                instrument = metadata["instrument"]
-                by_instrument.setdefault(instrument, []).append(self._build_download_card(
-                    title=metadata["title"], download=filename,
-                    color_name=BRAND_COLORS.get(instrument.split()[0], "blue"),
-                ))
-        return html.Div([
-            self._build_download_grid(cards=cards, heading=instrument)
-            for instrument, cards in sorted(by_instrument.items())
-        ])
-
-    def _build_validation_downloads(self) -> html.Div:
-        """Group representative scattering recordings by cytometer manufacturer."""
-        cards_by_manufacturer = {}
-        for filename in representative_recordings(metadata=SAMPLE_FILE_METADATA):
-            recording = SAMPLE_FILE_METADATA[filename]["validation"]
-            manufacturer = recording["manufacturer"]
-            cards_by_manufacturer.setdefault(manufacturer, []).append(self._build_download_card(
-                title=recording["title"], download=filename,
-                color_name=BRAND_COLORS.get(manufacturer, "blue"),
-            ))
-        return html.Div([
-            html.P("One recording per model. Acquisition settings vary by instrument and run.", className="mt-3 text-body-secondary"),
-            *(self._build_download_grid(cards=cards, heading=manufacturer)
-              for manufacturer, cards in sorted(cards_by_manufacturer.items())),
-        ])
-
-    def _build_download_sections(self) -> html.Div:
-        """List the summer school recordings by instrument and bead standard."""
-        sections = [html.P("Practice recordings from the Flow Cytometry Summer School at Amsterdam UMC.", className="mt-3 text-body-secondary")]
-        for instrument, prefix, duration, color in (
-            ("Apogee", "apogee", "1_min", "green"),
-            ("Northern Lights", "northern_lights", "2_min", "cyan"),
-        ):
-            cards = [
-                self._build_download_card(
-                    title=title, download=f"summer_school/{prefix}_{suffix}.fcs", color_name=color,
-                )
-                for title, suffix in (
-                    ("Rainbow beads", "rainbow_beads"),
-                    ("Mixed reference beads", "mixed_reference_beads"),
-                    ("Mystery beads", "mystery_beads"),
-                    ("Rosetta beads", f"rosetta_beads_{duration}"),
-                )
-            ]
-            sections.append(self._build_download_grid(cards=cards, heading=instrument))
-        return html.Div(sections)
+        """Build the compact view with one scatter recording per model."""
+        tabs = []
+        for category, groups in sample_groups(metadata=SAMPLE_FILE_METADATA, representative_only=True).items():
+            sections = []
+            if category == "scatter_calibration":
+                sections.append(html.P("One recording per model. Acquisition settings vary by instrument and run.", className="mt-3 text-body-secondary"))
+            for heading, paths in groups.items():
+                cards = []
+                for path in paths:
+                    sample = SAMPLE_FILE_METADATA[path]
+                    cards.append(self._build_download_card(
+                        title=sample.get("validation", sample)["title"],
+                        download=path,
+                        color_name=BRAND_COLORS.get(heading, BRAND_COLORS.get(heading.split()[0], "blue")),
+                    ))
+                sections.append(self._build_download_grid(cards=cards, heading=heading))
+            tabs.append(dbc.Tab(html.Div(sections), label=SAMPLE_CATEGORIES[category], tab_id=category.replace("_", "-")))
+        return dbc.Tabs(tabs, active_tab="fluorescence-calibration", className="mb-3")
 
     def _build_download_grid(self, *, cards: list, heading: str | None = None) -> html.Div:
         """Arrange recording cards in a responsive grid under an optional instrument heading."""

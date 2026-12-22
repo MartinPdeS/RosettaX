@@ -150,12 +150,12 @@ def generate(*, workflows: tuple[str, ...] = ("fluorescence", "scattering")) -> 
             filename = row["Recording"]
             fit = None
             if workflow == "fluorescence":
-                path = SAMPLE_DIRECTORY / "fluorescence" / filename
+                path = SAMPLE_DIRECTORY / "fluorescence_calibration" / filename
                 events, fit = fluorescence_plots(
                     path=path, row=row, reference=references[filename]["channels"][row["Detector"]], profile=profile
                 )
             else:
-                path = SAMPLE_DIRECTORY / "cross_device" / filename
+                path = SAMPLE_DIRECTORY / "scatter_calibration" / filename
                 scatter, fluorescence = row["Scatter"], row["Fluorescence"]
                 events, peaks = rosetta_plot(
                     path=path, scatter=scatter, fluorescence=fluorescence, profile=profile

@@ -29,7 +29,10 @@ from RosettaX.utils.streamed_uploads import (
 from RosettaX.utils.upload_limits import format_upload_size, get_file_upload_limit
 from RosettaX.workflow.detector.configuration import build_detector_preset_options
 from RosettaX.workflow.validation_recordings import (
+    SAMPLE_CATEGORIES,
     SAMPLE_DIRECTORY,
+    SAMPLE_FILES_BASE_URL,
+    sample_groups,
     load_sample_metadata,
     validation_case_slug,
 )
@@ -126,13 +129,12 @@ def show_workspace():
         settings=can_edit_settings(),
         ladders=LADDERS,
         profiles=BrowserProfileLibrary.from_seed_data().to_dict(),
-        samples=[
-            (key, (SAMPLE_DIRECTORY / key).is_file(), value.get("size_bytes", 0))
-            for key, value in SAMPLES.items()
-            if key.endswith(".fcs")
-        ]
-        if page == "sample-files"
-        else [],
+        sample_categories=SAMPLE_CATEGORIES,
+        sample_groups=sample_groups(metadata=SAMPLES) if page == "sample-files" else {},
+        samples=SAMPLES,
+        sample_directory=SAMPLE_DIRECTORY,
+        sample_base_url=SAMPLE_FILES_BASE_URL,
+        format_size=format_upload_size,
     )
 
 

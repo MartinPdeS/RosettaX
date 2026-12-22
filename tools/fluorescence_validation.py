@@ -89,7 +89,7 @@ def check_fluorescence(*, path: Path | None = None, markdown: Path | None = None
         Zero when all requested detector checks pass, otherwise one.
     """
     references = json.loads(REFERENCE_FILE.read_text())
-    directory = SAMPLE_DIRECTORY / "fluorescence"
+    directory = SAMPLE_DIRECTORY / "fluorescence_calibration"
     if path is None and {file.name for file in directory.glob("*.fcs")} - references.keys():
         raise ValueError("Fluorescence workbook inventory differs from the sample directory.")
     paths = [path] if path else [directory / name for name in references]

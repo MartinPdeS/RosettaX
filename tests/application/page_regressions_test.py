@@ -621,13 +621,13 @@ class Test_DocumentationDeepDivePages:
         page = sample_files_main.SampleFilesPage()
         tabs = page._build_tabs()
         assert [tab.kwargs["label"] for tab in tabs.children] == [
-            "Fluorescence - calibration", "Scattering - calibration", "Summer - school"
+            "Fluorescence calibration", "Scatter calibration", "Summer school"
         ]
         assert tabs.kwargs["active_tab"] == tabs.children[0].kwargs["tab_id"]
         fluorescence_layout, validation_layout, summer_school_layout = (tab.children for tab in tabs.children)
         fluorescence_hrefs = _collect_component_hrefs(fluorescence_layout)
-        fluorescence_directory = sample_files_main.SAMPLE_FILES_DIRECTORY / "fluorescence"
-        expected_hrefs = {f"/assets/sample-files/fluorescence/{path.name}" for path in fluorescence_directory.glob("*.fcs")}
+        fluorescence_directory = sample_files_main.SAMPLE_FILES_DIRECTORY / "fluorescence_calibration"
+        expected_hrefs = {f"/assets/sample-files/fluorescence_calibration/{path.name}" for path in fluorescence_directory.glob("*.fcs")}
         assert len(expected_hrefs) == 20
         assert set(fluorescence_hrefs) == expected_hrefs
         fluorescence_text = _collect_text(fluorescence_layout)
@@ -649,8 +649,8 @@ class Test_DocumentationDeepDivePages:
         assert len(filenames) == len(reviewed_models)
         assert {(record["manufacturer"], record["model"]) for record in shown} == reviewed_models
         assert all(record["title"] in text_nodes for record in shown)
-        assert "cross_device/sony_id7000_experiment_2_beads.fcs" in filenames
-        assert "cross_device/sony_id7000_experiment_1_beads.fcs" in metadata_by_path
+        assert "scatter_calibration/sony_id7000_experiment_2_beads.fcs" in filenames
+        assert "scatter_calibration/sony_id7000_experiment_1_beads.fcs" in metadata_by_path
         for filename in filenames:
             sample_path = sample_files_main.SAMPLE_FILES_DIRECTORY / filename
             metadata = sample_files_main.SAMPLE_FILE_METADATA[filename]

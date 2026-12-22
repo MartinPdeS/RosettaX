@@ -139,3 +139,16 @@ def test_scattering_fit_orientation():
     result = workspace.diagnostics(record=record)
     assert result["slope"] == 4
     assert result["residuals"] == [0, 0, 0]
+
+
+def test_sample_library(client, monkeypatch, tmp_path):
+    """Expose each catalog entry once with local and repository download targets."""
+    local = client.get("/sample-files").text
+    for label in ("Fluorescence calibration", "Scatter calibration", "Summer school"):
+        assert label in local
+    assert "cross_device" not in local
+    monkeypatch.setattr(workbench, "SAMPLE_DIRECTORY", tmp_path)
+    remote = client.get("/sample-files").text
+    for path in workbench.SAMPLES:
+        assert local.count(f'href="/assets/sample-files/{path}"') == 1
+        assert remote.count(f'href="{workbench.SAMPLE_FILES_BASE_URL}/{path}"') == 1

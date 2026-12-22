@@ -27,7 +27,7 @@ def read_report(*, path: Path) -> list[dict[str, str]]:
 def draw_fluorescence(*, rows: list[dict], references: dict, directory: Path) -> None:
     """Plot MESF assignments and log-log fits by instrument using the reported peak positions in a.u."""
     for brand in ("Apogee", "BD", "Cytek"):
-        selected = [row for row in rows if row["Recording"].startswith(brand)]
+        selected = [row for row in rows if row["Recording"].startswith(brand.lower() + "_")]
         columns = 3
         height = (len(selected) + columns - 1) // columns
         figure = Figure(figsize=(10, 2.55 * height), layout="constrained")

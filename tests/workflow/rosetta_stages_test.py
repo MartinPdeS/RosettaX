@@ -165,7 +165,7 @@ def test_explicit_saved_baseline_gate_remains_authoritative():
 )
 def test_rosetta_gate_separates_broad_apogee_baseline(filename, expected_gate, expected_marker):
     """Keep the first fluorescent band above the gate when a broad baseline fit fails."""
-    sample = Path(__file__).resolve().parents[2] / "RosettaX" / "assets" / "sample-files" / "cross_device" / filename
+    sample = Path(__file__).resolve().parents[2] / "RosettaX" / "assets" / "sample-files" / "scatter_calibration" / filename
     settings = rosetta_mix.RosettaRunSettings.from_raw_values(
         peak_count=6, max_events_for_analysis=100_000, process_settings={},
     )

@@ -18,7 +18,7 @@ from tools.fluorescence_validation import (
 
 REFERENCES = json.loads(REFERENCE_FILE.read_text())
 BASELINE = json.loads(REFERENCE_FILE.with_name("automatic_1d_baseline.json").read_text())
-DIRECTORY = SAMPLE_DIRECTORY / "fluorescence"
+DIRECTORY = SAMPLE_DIRECTORY / "fluorescence_calibration"
 
 
 def test_fluorescence_inventory() -> None:

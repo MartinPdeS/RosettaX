@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parents[3]
 
 def test_scan_uses_file_contents_for_review_status(*, tmp_path):
     """Recognize a renamed recording and reject different bytes under a reviewed name."""
-    fixture = ROOT / "RosettaX/assets/sample-files/cross_device/sony_id7000_experiment_2_beads.fcs"
+    fixture = ROOT / "RosettaX/assets/sample-files/scatter_calibration/sony_id7000_experiment_2_beads.fcs"
     shutil.copyfile(fixture, tmp_path / "renamed.FCS")
     (tmp_path / fixture.name).write_bytes(b"unreviewed contents")
     result = subprocess.run(
@@ -37,7 +37,7 @@ def test_registration_rolls_back_and_can_be_retried(*, tmp_path, monkeypatch):
     scanner = importlib.util.module_from_spec(specification)
     specification.loader.exec_module(scanner)
     samples = tmp_path / "samples"
-    destination = samples / "cross_device"
+    destination = samples / "scatter_calibration"
     destination.mkdir(parents=True)
     registry = samples / "sample_file_metadata.json"
     registry.write_text("{}")
@@ -74,7 +74,7 @@ def test_registration_rolls_back_and_can_be_retried(*, tmp_path, monkeypatch):
     assert not (destination / source.name).exists()
 
     scanner.register_recording(source=source, record=record, columns=["SSC-H"])
-    assert json.loads(registry.read_text())["cross_device/example.fcs"]["validation"] == record
+    assert json.loads(registry.read_text())["scatter_calibration/example.fcs"]["validation"] == record
     assert (destination / source.name).read_bytes() == source.read_bytes()
     assert "ID7000" in readme.read_text()
     assert calls == [[sys.executable, "-m", "martinpdes_maintenance.cli", "readme"]] * 2
