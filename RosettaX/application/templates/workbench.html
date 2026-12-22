@@ -16,6 +16,7 @@
 {% set scatter=page=='scattering' %}
 {% set fitting=page in ['fluorescence','scattering'] %}
 {% set visual=page=='visualization' %}
+{% set gating=page=='fcs-gating' %}
 {% set batch=page in ['calibrate','fcs-merge','fcs-slicer'] %}
 {% set design = request.args.get('banner') if request.args.get('banner') in ('contours', 'trails') else 'drift' %}
 <!DOCTYPE html>
@@ -26,6 +27,7 @@
 <link rel="stylesheet" href="/assets/workbench.css">
 <script>try{const root=document.documentElement;root.dataset.mode=JSON.parse(localStorage.getItem('theme-store'))?.theme||'light';root.dataset.rail=localStorage.getItem('rx-rail')||'wide'}catch{}</script>
 <script defer src="/assets/instruments.js"></script>
+{% if page=='fcs-gating' %}<script defer src="/assets/gating.js"></script>{% endif %}
 <script defer src="/assets/workbench.js"></script>
 {% if not page %}
 <link rel="stylesheet" href="/assets/home_art.css">
@@ -65,15 +67,15 @@
 <a class="studio-method" href="/{{ key }}"><span class="studio-illustration" aria-hidden="true"></span><strong>{{ groups.Calibration[key] }} <span>→</span></strong>{{ description }}</a>{% endfor %}</div>
 <section id="recent" hidden><div class="section-title"><h2>Recent calibrations</h2><button id="forget">Clear history</button></div><div class="recent-list"></div></section>
 <div class="section-title"><h2>FCS tools</h2><a href="/sample-files">Browse sample files →</a></div>
-<div class="tools">{% for key,label in groups['FCS tools'].items() %}<a href="/{{ key }}">{{ icon(key) }}<strong>{{ label }}</strong><small>{{ ['Inspect channels and metadata','Plot recorded events','Keep selected channels','Combine acquisitions'][loop.index0] }}</small></a>{% endfor %}</div>
+<div class="tools">{% for key,label in groups['FCS tools'].items() %}<a href="/{{ key }}">{{ icon(key) }}<strong>{{ label }}</strong><small>{{ ['Inspect channels and metadata','Plot recorded events','Select a population','Keep selected channels','Combine acquisitions'][loop.index0] }}</small></a>{% endfor %}</div>
 <div class="section-title"><h2>Getting started</h2></div>
 <div class="guides">{% for key,label in [('fluorescence','Fit a fluorescence standard'),('scattering','Size Rosetta Mix beads'),('calibrate','Apply a saved calibration')] %}<a href="/tutorials#{{ key }}">{{ icon('tutorials') }}{{ label }} →</a>{% endfor %}</div>
 {% else %}
 <header class="banner"><span>{{ 'Calibration' if fitting or page in ['calibrate','cross-calibration'] else 'FCS tools' if page in groups['FCS tools'] else 'RosettaX' }}</span><h1>{{ title }}</h1></header>
 {% endif %}
-{% if fitting or visual or batch or page=='fcs-inspector' %}
-{% call card('upload',1,'Upload bead FCS' if fitting else 'Select FCS recordings' if batch else 'Open an FCS recording') %}
-<label class="chooser">{{ icon('sample-files') }}<strong>{{ 'Choose FCS files' if batch else 'Choose an FCS file' }}</strong><input id="files" type="file" accept=".fcs" {% if batch %}multiple{% endif %}><small>Browse your recordings</small></label>
+{% if fitting or visual or batch or page in ['fcs-inspector','fcs-gating'] %}
+{% call card('upload',1,'Upload bead FCS' if fitting else 'Select FCS recordings' if batch or gating else 'Open an FCS recording') %}
+<label class="chooser">{{ icon('sample-files') }}<strong>{{ 'Choose FCS files' if batch or gating else 'Choose an FCS file' }}</strong><input id="files" type="file" accept=".fcs" {% if batch or gating %}multiple{% endif %}><small>Browse your recordings</small></label>
 <div id="fileInfo" class="metrics"></div>
 <div class="row"><a href="/sample-files" target="_blank" rel="noopener">Get sample files ↗</a>{% if fitting %}<a href="?advanced=1">Advanced workflow ↗</a>{% endif %}</div>
 {% endcall %}
@@ -130,6 +132,41 @@
 {% else %}<p>Choose the original channels to keep.</p><div class="fields" id="columns"></div>{% endif %}
 {% if page=='fcs-slicer' %}<label class="check"><input type="checkbox" id="drop"> Discard spillover metadata</label>{% endif %}
 <button class="primary" id="runExport">{{ 'Apply calibration' if page=='calibrate' else 'Export selected channels' if page=='fcs-slicer' else 'Merge recordings' }}</button><div class="row" id="downloads"></div>
+{% endcall %}
+{% elif page=='fcs-gating' %}
+{% call card('population',2,'Select a population') %}
+<p id="gateEmpty">Open a recording to draw a gate or load a saved one.</p>
+<div id="gatePanel" hidden>
+<div id="gateBatch" hidden>
+<label>Preview recording<select id="gatePreview"></select></label>
+<small>One gate applies to all recordings. Only shared channels are available. Check that the instrument settings match.</small>
+</div>
+<div class="row">
+{% for shape, label in [('rectangle','Rectangle'),('polygon','Polygon'),('range','Range')] %}
+<button data-shape="{{ shape }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">{{ label }}</button>
+{% endfor %}
+<button id="loadGate">Load gate…</button><input id="gateFile" type="file" accept=".json" hidden>
+</div>
+<div class="fields">
+{% for axis in ['X','Y'] %}
+<label>{{ axis }} channel<select id="axis{{ axis }}"></select></label>
+<label>{{ axis }} scale<select id="scale{{ axis }}"><option value="linear">Linear</option><option value="log">Log</option><option value="biexponential" selected>Biexponential</option></select></label>
+{% endfor %}
+</div>
+<div class="gate-frame"><canvas id="gateChart" aria-label="Draw a gate on the event distribution"></canvas></div>
+<div class="row"><span id="gateHint"></span><button id="finishGate" hidden>Finish polygon</button>
+<button id="clearGate">Clear</button><label class="check"><input id="invertGate" type="checkbox">Invert</label></div>
+<strong id="gateCount" role="status"></strong><small id="gateHidden"></small>
+<div id="gateResults" class="scroll" hidden>
+<table><thead><tr><th>Recording</th><th>Selected</th><th>Total</th><th>Retained</th></tr></thead><tbody id="gateRows"></tbody></table>
+<small id="gateSkipped"></small>
+</div>
+</div>
+{% endcall %}
+{% call card('export',3,'Export') %}
+<div class="row"><button id="exportGate" class="primary" disabled>Download gated FCS</button>
+<button id="saveGate" disabled>Save gate JSON</button></div>
+<p>Gated files keep all channels. Some instrument metadata may be omitted. Reuse a saved gate on recordings with matching channels and instrument settings.</p>
 {% endcall %}
 {% elif page=='fcs-inspector' %}
 {% call card('metadata',2,'Review channels and acquisition metadata') %}<div id="keywords"></div>{% endcall %}

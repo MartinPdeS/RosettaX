@@ -5,7 +5,7 @@ import logging
 from flask import Blueprint, current_app, jsonify, redirect, render_template, request
 from pathlib import Path
 from RosettaX import __version__
-from RosettaX.application import workspace
+from RosettaX.application import gating, workspace
 from RosettaX.application.access import can_edit_settings
 from RosettaX.application.callbacks import record_request_page_visit
 from RosettaX.pages.p00_sidebar.main import NAVIGATION_ICONS
@@ -33,6 +33,7 @@ from RosettaX.workflow.validation_recordings import (
     load_sample_metadata,
     validation_case_slug,
 )
+from tempfile import TemporaryFile
 from urllib.parse import urlencode
 
 logger = logging.getLogger(__name__)
@@ -47,6 +48,7 @@ GROUPS = {
     "FCS tools": {
         "fcs-inspector": "FCS Inspector",
         "visualization": "Visualize data",
+        "fcs-gating": "Gating",
         "fcs-slicer": "Slice FCS files",
         "fcs-merge": "Merge FCS files",
     },
@@ -172,7 +174,22 @@ def execute(action: str):
             return jsonify(workspace.diagnostics(record=workspace.calibrate(path=path, inputs=inputs)))
         files = []
         warnings = []
-        if action == "slice":
+        if action == "gate-inspect":
+            return jsonify(gating.describe_batch(paths=paths))
+        if action == "gate-archive":
+            name = "gated-recordings.zip"
+            with TemporaryFile() as output:
+                gating.write_gate_archive(paths=paths, gate=inputs["gate"], output=output)
+                identifier = stage_calibrated_download(payload=output, filename=name)
+            return jsonify(downloads=[dict(name=name, href=f"/api/calibrated-downloads/{identifier}")])
+        if action in ("gate", "gate-count", "gate-export"):
+            if len(paths) != 1:
+                raise ValueError("Choose one FCS recording.")
+            if action != "gate-export":
+                return jsonify(gating.gate_recording(path=path, gate=inputs["gate"], counts_only=action == "gate-count"))
+            payload = gating.gate_recording(path=path, gate=inputs["gate"], export=True)
+            files.append((f"{path.stem}-gated.fcs", payload))
+        elif action == "slice":
             for item in paths:
                 payload = build_sliced_fcs_bytes(
                     input_path=item, selected_channels=inputs["columns"], drop_spillover=bool(inputs.get("drop"))

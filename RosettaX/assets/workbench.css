@@ -786,3 +786,108 @@
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
+
+.rx[data-page="fcs-gating"] {
+    --banner-middle: #103857;
+    --banner-end: #09766f;
+}
+.rx .gate-frame {
+    background: var(--paper);
+    border-radius: 14px;
+    border: 1px solid var(--studio-line);
+    overflow: hidden;
+}
+.rx #gateChart {
+    display: block;
+    width: 100%;
+    height: clamp(310px, 47vh, 550px);
+    touch-action: none;
+    cursor: crosshair;
+}
+.rx #gatePanel [aria-pressed="true"] {
+    background: var(--wash);
+    color: var(--accent);
+    border-color: var(--accent);
+}
+.rx #loadGate {
+    margin-left: auto;
+}
+.rx #gateHint {
+    margin-right: auto;
+    font-size: 14px;
+    color: var(--studio-muted);
+}
+.rx #population[open] .stage-title small {
+    display: none;
+}
+.rx #gateCount {
+    color: var(--accent);
+}
+.rx #gateHidden {
+    display: block;
+    color: var(--studio-muted);
+}
+@container (min-width: 860px) {
+    .rx .tools {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+}
+@container (max-width: 830px) {
+    .rx #gatePanel .fields {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+.rx #gateBatch small, .rx #gateSkipped {
+    display: block;
+    margin-top: 6px;
+    color: var(--studio-muted);
+}
+.rx #gateResults {
+    max-height: 260px;
+    margin-top: 14px;
+}
+.rx #gateResults .gate-current {
+    background: var(--wash);
+    color: var(--accent);
+    font-weight: 600;
+}
+.rx #gateResults :is(td, th):not(:first-child) {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.rx #gateResults :is(th, td:not(:first-child)) {
+    white-space: nowrap;
+}
+@container (max-width: 600px) {
+    .rx #gateResults {
+        max-height: 340px;
+    }
+    .rx #gateResults :is(table, tbody) {
+        display: block;
+    }
+    .rx #gateResults thead {
+        display: none;
+    }
+    .rx #gateRows tr {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        padding: 10px;
+        border-bottom: 1px solid var(--studio-line);
+    }
+    .rx #gateRows td {
+        padding: 3px 0;
+        border: 0;
+        font-size: 12px;
+    }
+    .rx #gateRows td:first-child {
+        grid-column: 1 / -1;
+        font-weight: 600;
+    }
+    .rx #gateRows td[data-label]::before {
+        display: block;
+        content: attr(data-label);
+        color: var(--studio-muted);
+    }
+}

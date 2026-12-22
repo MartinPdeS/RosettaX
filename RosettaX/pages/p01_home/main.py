@@ -316,6 +316,7 @@ class HomePage:
         file_tools = (
             ("FCS Inspector", "/fcs-inspector"),
             ("Visualize data", "/visualization"),
+            ("Gating", "/fcs-gating"),
             ("Slice FCS files", "/fcs-slicer"),
             ("Merge FCS files", "/fcs-merge"),
         )
@@ -336,7 +337,7 @@ class HomePage:
                 html.Div([
                     html.Section([
                         html.H2("FCS tools"),
-                        *[dcc.Link(label, href=href, refresh=False) for label, href in file_tools],
+                        *[dcc.Link(label, href=href, refresh=href == "/fcs-gating") for label, href in file_tools],
                     ]),
                     html.Section([
                         html.H2("Sample files & tutorials"),

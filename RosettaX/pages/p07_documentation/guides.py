@@ -61,10 +61,11 @@ GUIDES = {
         (
             ("Inspect the recording", "Check instrument metadata and detector names in FCS Inspector. Confirm the channel and measurement type before comparing acquisitions."),
             ("Plot events", "Use Visualize data to inspect distributions and compare channels. Look for clipped signals or poorly separated populations before fitting."),
+            ("Select events", "In Gating, drag a rectangle or histogram range, or click around a population and finish the polygon. Biexponential axes show negative and positive signals using a symmetric scale with cofactor 150. Log axes exclude nonpositive values even when inverted. Select multiple recordings to apply one gate to their shared channels. Switch the preview to review each file and download the nonempty selections as separate FCS files in one ZIP. Save the gate as JSON for reuse. Reuse gates only with matching channels, units and instrument settings."),
             ("Keep selected channels", "Use Slice FCS files to select columns. If a removed channel appears in the spillover matrix, keep it or explicitly omit spillover metadata. Preserve the original FCS files."),
             ("Combine compatible acquisitions", "Use Merge FCS files for acquisitions with matching settings and FCS revisions. Verify the input order and detector compatibility. Keep run-specific metadata with the original files."),
         ),
-        (("Visualize data", "/visualization"), ("Slice files", "/fcs-slicer"), ("Merge files", "/fcs-merge")),
+        (("Visualize data", "/visualization"), ("Gating", "/fcs-gating"), ("Slice files", "/fcs-slicer"), ("Merge files", "/fcs-merge")),
     ),
 }
 

@@ -114,7 +114,7 @@ class Test_HomePage:
         link_destinations = {component.href for component in _collect_components(layout) if hasattr(component, "href")}
         assert {
             "/calibrate", "/fluorescence", "/scattering", "/cross-calibration", "/studio/fluorescence",
-            "/fcs-inspector", "/visualization", "/fcs-slicer", "/fcs-merge", "/sample-files", "/tutorials",
+            "/fcs-inspector", "/visualization", "/fcs-gating", "/fcs-slicer", "/fcs-merge", "/sample-files", "/tutorials",
         } <= link_destinations
 
 

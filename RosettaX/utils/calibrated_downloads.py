@@ -4,13 +4,14 @@ import shutil
 from contextlib import suppress
 from pathlib import Path
 from time import time
+from typing import BinaryIO
 from uuid import UUID, uuid4
 
 DOWNLOAD_LIFETIME_SECONDS = 3600
 
 
-def stage_calibrated_download(*, payload: bytes, filename: str) -> UUID:
-    """Stage completed export bytes privately and return their download token."""
+def stage_calibrated_download(*, payload: bytes | BinaryIO, filename: str) -> UUID:
+    """Stage completed export bytes or a binary stream privately and return their download token."""
     directory = Path.home() / ".rosettax" / "calibrated-downloads"
     directory.mkdir(mode=0o700, parents=True, exist_ok=True)
     cutoff = time() - DOWNLOAD_LIFETIME_SECONDS
@@ -23,7 +24,12 @@ def stage_calibrated_download(*, payload: bytes, filename: str) -> UUID:
     destination = directory / token.hex
     destination.mkdir(mode=0o700)
     try:
-        (destination / Path(filename).name).write_bytes(payload)
+        target = destination / Path(filename).name
+        if hasattr(payload, "read"):
+            with target.open("wb") as stream:
+                shutil.copyfileobj(payload, stream)
+        else:
+            target.write_bytes(payload)
     except OSError:
         shutil.rmtree(destination, ignore_errors=True)
         raise

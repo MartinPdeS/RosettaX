@@ -942,7 +942,7 @@ class Test_SidebarNavigation:
         assert set(groups) == {"Calibration", "FCS tools", "Learn"}
         expected_links = {
             "Calibration": {"/fluorescence", "/scattering", "/cross-calibration", "/calibrate"},
-            "FCS tools": {"/fcs-inspector", "/visualization", "/fcs-slicer", "/fcs-merge"},
+            "FCS tools": {"/fcs-inspector", "/visualization", "/fcs-gating", "/fcs-slicer", "/fcs-merge"},
             "Learn": {"/sample-files", "/tutorials", "/documentation", "/help"},
         }
         for label, group in groups.items():

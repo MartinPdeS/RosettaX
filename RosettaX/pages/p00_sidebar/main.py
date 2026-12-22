@@ -23,6 +23,7 @@ NAVIGATION_ICONS = {
     "/calibrate": '<path d="m12 3 9 5-9 5-9-5 9-5zm-9 9 9 5 9-5M3 16l9 5 9-5"/>',
     "/cross-calibration": '<path d="M3 8h17m-4-4 4 4-4 4M21 16H4m4-4-4 4 4 4"/>',
     "/visualization": '<path d="M4 20v-7h4v7zm6 0V4h4v16zm6 0v-11h4v11z"/>',
+    "/fcs-gating": '<path d="M5 6l12-3 4 12-10 6-8-7z"/><circle cx="10" cy="10" r="1"/><circle cx="14" cy="14" r="1"/>',
     "/fcs-slicer": '<path d="M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5" stroke-dasharray="3 2"/>',
     "/fcs-inspector": '<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>',
     "/fcs-merge": '<circle cx="9" cy="12" r="7"/><circle cx="15" cy="12" r="7"/>',
@@ -46,8 +47,7 @@ class Sidebar:
 
     Notes
     -----
-    Internal app navigation is always performed with ``dcc.Link(..., refresh=False)``
-    so route changes stay inside Dash routing instead of triggering a full browser reload.
+    Dash pages use client-side navigation. Native-only tools load a new document.
     """
 
     def __init__(self) -> None:
@@ -304,6 +304,7 @@ class Sidebar:
                     links=[
                         self._nav_link("FCS Inspector", "/fcs-inspector", tier="child"),
                         self._nav_link("Visualize data", "/visualization", tier="child"),
+                        self._nav_link("Gating", "/fcs-gating", tier="child"),
                         self._nav_link("Slice FCS files", "/fcs-slicer", tier="child"),
                         self._nav_link("Merge FCS files", "/fcs-merge", tier="child"),
                     ],
@@ -402,6 +403,7 @@ class Sidebar:
         return dbc.NavLink(
             children,
             href=href,
+            external_link=href == "/fcs-gating",
             active="exact",
             className="rosettax-sidebar-link",
             style={**link_style, "display": "flex", "alignItems": "center", "gap": "0.7rem"},

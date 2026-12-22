@@ -243,6 +243,7 @@
         $("downloads")?.replaceChildren();
         state("export");
     }
+    const gating = page === "fcs-gating" && window.setupGating({ $, api, action, state, populate, download });
     function populate(select, channels, initial) {
         select.replaceChildren(...channels.map((channel) => new Option(channel, channel)));
         select.value = initial || channels[0];
@@ -252,6 +253,7 @@
         "upload",
         async () => {
             const files = [...$("files").files];
+            if (gating) gating.reset();
             tokens = [];
             clearPeaks();
             clearDownloads();
@@ -268,6 +270,16 @@
                     "X-RosettaX-Filename": encodeURIComponent(file.name),
                 });
                 staged.push(upload.token);
+            }
+            if (gating && files.length > 1) {
+                info = await api("gate-inspect", { tokens: staged });
+                tokens = staged;
+                const count = info.events.toLocaleString();
+                metrics($("fileInfo"), { Recordings: files.length, Events: count, "Shared channels": info.channels.length });
+                state("upload", "done", files.length + " recordings · " + count + " events");
+                gating.open(info.channels, files, staged);
+                show("population");
+                return;
             }
             info = await api("inspect", { tokens: staged });
             tokens = staged;
@@ -313,6 +325,7 @@
                 }
                 state("metadata", "done", info.version + " · " + info.channels.length + " channels");
             }
+            if (gating) gating.open(info.channels, files, staged);
             show(stages[1].id);
         },
         "change",
