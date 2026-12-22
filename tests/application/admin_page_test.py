@@ -10,6 +10,7 @@ if __name__ == "__main__":
 import dash
 import importlib
 import pytest
+from datetime import UTC, datetime, timedelta
 from flask import Flask
 from RosettaX.application import access
 from RosettaX.pages.p22_admin import services
@@ -29,7 +30,7 @@ def _collect_components_by_id(*, component) -> dict[str, object]:
     if children is None:
         return components
 
-    if isinstance(children, (list, tuple)):
+    if isinstance(children, list | tuple):
         for child in children:
             components.update(_collect_components_by_id(component=child))
         return components
@@ -169,6 +170,11 @@ class Test_AdminPage:
                 recent_visits_table.data,
             )
 
+        assert callbacks["toggle_updates"](1) == (True, "Resume updates")
+        assert callbacks["toggle_updates"](2) == (False, "Pause updates")
+        assert recent_visits_table.hidden_columns == ["ip_address"]
+        assert recent_visits_table.page_size == 10
+        assert components_by_id["admin-period"].kwargs["value"] == "all"
         assert is_open
         assert any(field.children == "beads.fcs" for field in details[1].children.children)
         assert "admin-visits-over-time-graph" in components_by_id
@@ -265,6 +271,21 @@ class Test_AdminServices:
         assert dashboard_data.visit_summary.total_visits == 1
         assert dashboard_data.visit_summary.unique_visitor_count == 1
         assert dashboard_data.generated_at.endswith("UTC")
+
+    @pytest.mark.parametrize(("period", "days"), [("today", 1), ("week", 7), ("month", 30)])
+    def test_period_limits_traffic_only(self, monkeypatch, period, days):
+        """Include the first UTC day and exclude older visits without changing totals."""
+        today = datetime.now(UTC).date()
+        events = [
+            usage_metrics.VisitEvent(visited_at=(today - timedelta(days=age)).isoformat(), ip_address="8.8.8.8")
+            for age in (days, days - 1)
+        ]
+        monkeypatch.setattr(usage_metrics, "load_visit_events", lambda **kwargs: events)
+        monkeypatch.setattr(usage_metrics, "load_usage_metrics", lambda: usage_metrics.UsageMetrics(home_page_visit_count=50))
+        data = services.collect_admin_dashboard_data(period=period)
+        assert data.metrics.home_page_visit_count == 50
+        assert data.visit_summary.total_visits == 1
+        assert data.visit_summary.recent_activity == events[1:]
 
     def test_build_visits_over_time_figure_has_visit_and_unique_traces(self) -> None:
         """Check build visits over time figure has visit and unique traces."""

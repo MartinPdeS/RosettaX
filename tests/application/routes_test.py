@@ -53,6 +53,20 @@ from RosettaX.utils.streamed_uploads import resolve_streamed_upload
 class Test_ApplicationRoutes:
     """Regression checks for application routes."""
 
+    def test_admin_logout(self, monkeypatch):
+        """Signing out clears the current browser's administrator cookie."""
+        monkeypatch.setenv("ROSETTAX_ADMIN_TOKEN", "test-token")
+        app = dash.Dash(__name__)
+        app.layout = html.Div()
+        register_server_routes(app)
+        client = app.server.test_client()
+        assert client.post("/admin/login", data={"token": "test-token"}).status_code == 303
+        assert client.get_cookie("rosettax-admin") is not None
+        response = client.post("/admin/logout")
+        assert response.status_code == 303
+        assert response.location == "/admin/login"
+        assert client.get_cookie("rosettax-admin") is None
+
     def test_calibrated_download_preserves_bytes_filename_and_range(self, tmp_path, monkeypatch):
         """Download the original attachment and resume a partial transfer."""
         monkeypatch.setattr(Path, "home", lambda: tmp_path)

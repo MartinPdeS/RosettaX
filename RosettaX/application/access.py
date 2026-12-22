@@ -100,10 +100,19 @@ def admin_login() -> Response:
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <link rel="stylesheet" href="/assets/admin-login.css">
         <title>Administrator sign-in · RosettaX</title></head>
-        <body class="rosettax-admin-login"><main><h1>Administrator sign-in</h1>
+        <body class="rosettax-admin-login"><main><header>RosettaX</header>
+        <section><h1>Administrator sign-in</h1>
         <p role="status">{escape(error)}</p>{form}
-        <a href="/">Return to RosettaX</a></main></body></html>""",
+        <a href="/">Return to RosettaX</a></section></main></body></html>""",
         status=status,
         mimetype="text/html",
         headers={"Cache-Control": "no-store", "Referrer-Policy": "no-referrer"},
     )
+
+
+def admin_logout() -> Response:
+    """End this browser's administrator session and return to sign-in."""
+    response = redirect("/admin/login", code=303)
+    response.delete_cookie(ADMIN_COOKIE, secure=is_hosted() or request.is_secure, httponly=True, samesite="Strict")
+    response.headers["Cache-Control"] = "no-store"
+    return response

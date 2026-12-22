@@ -4,7 +4,7 @@ import logging
 import plotly.graph_objects as go
 import threading
 from dataclasses import dataclass, field
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from RosettaX.application.access import (
     ADMIN_TOKEN_ENV_VAR,
     get_admin_token,
@@ -57,9 +57,19 @@ def is_admin_access_granted(provided_token: Any) -> bool:
     return matches_admin_token(candidate=str(provided_token or ""))
 
 
-def collect_admin_dashboard_data() -> AdminDashboardData:
+def collect_admin_dashboard_data(*, period: str = "all") -> AdminDashboardData:
     """
-    Load usage counters and visit events and aggregate them for display.
+    Load all-time counters and filter activity by UTC calendar days.
+
+    Parameters
+    ----------
+    period : str
+        One of all, today, week (seven days) or month (thirty days).
+
+    Returns
+    -------
+    AdminDashboardData
+        Server totals and traffic for the selected period.
     """
     try:
         metrics = usage_metrics.load_usage_metrics()
@@ -73,7 +83,13 @@ def collect_admin_dashboard_data() -> AdminDashboardData:
         logger.exception("Failed to load visit events for the admin dashboard.")
         visit_events = []
 
-    visit_summary = usage_metrics.summarize_visit_events(visit_events, recent_limit=200)
+    today = datetime.now(UTC).date()
+    days = {"today": 1, "week": 7, "month": 30}.get(period)
+    if days:
+        start = (today - timedelta(days=days - 1)).isoformat()
+        visit_events = [event for event in visit_events if start <= event.visited_at[:10] <= today.isoformat()]
+
+    visit_summary = usage_metrics.summarize_visit_events(visit_events, recent_limit=200, today=today.isoformat())
 
     return AdminDashboardData(
         metrics=metrics,
@@ -117,8 +133,7 @@ def build_visits_over_time_figure(
         )
 
     figure.update_layout(
-        title="Visits over time",
-        xaxis_title="Date (UTC)",
+        xaxis={"type": "category", "nticks": 5},
         yaxis_title="Visits",
         legend={
             "orientation": "h",
@@ -162,9 +177,8 @@ def build_page_breakdown_figure(
         )
 
     figure.update_layout(
-        title="Visits per page",
         xaxis_title="Visits",
-        yaxis_title="Page",
+        yaxis={"automargin": True},
     )
 
     return _apply_admin_figure_style(figure, theme=theme)
@@ -225,7 +239,7 @@ def _apply_admin_figure_style(figure: go.Figure, *, theme: str) -> go.Figure:
         paper_bgcolor="rgba(0, 0, 0, 0)",
         plot_bgcolor="rgba(0, 0, 0, 0)",
         font={"color": font_color},
-        margin={"l": 60, "r": 30, "t": 70, "b": 50},
+        margin={"l": 48, "r": 20, "t": 12, "b": 50},
     )
     figure.update_xaxes(gridcolor=grid_color)
     figure.update_yaxes(gridcolor=grid_color)

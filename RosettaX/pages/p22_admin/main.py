@@ -1,17 +1,11 @@
-
 import dash
 import dash_bootstrap_components as dbc
-import logging
 from . import services
 from .ids import Ids
 from dash import Input, Output, State, dash_table, dcc, html
 from dash.exceptions import PreventUpdate
 from RosettaX.application.access import has_admin_session
-from RosettaX.utils import styling, ui_forms
 from typing import Any
-
-logger = logging.getLogger(__name__)
-
 
 REFRESH_INTERVAL_MILLISECONDS = 30_000
 
@@ -36,6 +30,7 @@ class AdminPage:
 
     def register_callbacks(self) -> "AdminPage":
         @dash.callback(
+            Output(self.ids.stat_home_visits, "children"),
             Output(self.ids.stat_total_visits, "children"),
             Output(self.ids.stat_unique_visitors, "children"),
             Output(self.ids.stat_visits_today, "children"),
@@ -44,12 +39,13 @@ class AdminPage:
             Output(self.ids.stat_calibrated_files, "children"),
             Output(self.ids.visits_over_time_graph, "figure"),
             Output(self.ids.page_breakdown_graph, "figure"),
-            Output(self.ids.recent_visits_table, "data"),
+            Output(self.ids.events, "data"),
             Output(self.ids.last_updated, "children"),
             Input(self.ids.refresh_interval, "n_intervals"),
             Input(self.ids.refresh_button, "n_clicks"),
             Input("visit-tracking-store", "data"),
             Input("theme-store", "data"),
+            Input(self.ids.period, "value"),
             prevent_initial_call=False,
         )
         def refresh_admin_dashboard(
@@ -57,6 +53,7 @@ class AdminPage:
             _n_clicks: Any,
             _visit_tracking_signal: Any,
             theme_store_data: Any,
+            period: str,
         ):
             if not has_admin_session():
                 raise PreventUpdate
@@ -65,9 +62,10 @@ class AdminPage:
             if isinstance(theme_store_data, dict):
                 theme = str(theme_store_data.get("theme", "dark"))
 
-            dashboard_state = self._resolve_dashboard_state(theme=theme)
+            dashboard_state = self._resolve_dashboard_state(theme=theme, period=period)
 
             return (
+                dashboard_state["home_visits"],
                 dashboard_state["total_visits"],
                 dashboard_state["unique_visitors"],
                 dashboard_state["visits_today"],
@@ -79,6 +77,40 @@ class AdminPage:
                 dashboard_state["recent_visit_rows"],
                 dashboard_state["last_updated"],
             )
+
+        @dash.callback(
+            Output(self.ids.refresh_interval, "disabled"),
+            Output(self.ids.pause, "children"),
+            Input(self.ids.pause, "n_clicks"),
+        )
+        def toggle_updates(clicks):
+            """Pause automatic refresh while keeping manual refresh available."""
+            paused = bool((clicks or 0) % 2)
+            return paused, "Resume updates" if paused else "Pause updates"
+
+        @dash.callback(
+            Output(self.ids.recent_visits_table, "data"),
+            Output(self.ids.recent_visits_table, "hidden_columns"),
+            Output(self.ids.event_count, "children"),
+            Output(self.ids.recent_visits_table, "page_current"),
+            Input(self.ids.events, "data"),
+            Input(self.ids.search, "value"),
+            Input(self.ids.addresses, "value"),
+            State(self.ids.recent_visits_table, "page_current"),
+        )
+        def filter_activity(rows, query, show_addresses, current_page):
+            """Filter the latest activity and retain pagination on refresh."""
+            if not has_admin_session():
+                raise PreventUpdate
+            fields = ["location", "path", "organization", "uploaded_filename", "activity"]
+            if show_addresses:
+                fields.append("ip_address")
+            term = (query or "").strip().casefold()
+            matches = [row for row in rows if any(term in row[key].casefold() for key in fields)]
+            page = current_page or 0
+            if dash.ctx.triggered_id != self.ids.events or page * 10 >= len(matches):
+                page = 0
+            return matches, [] if show_addresses else ["ip_address"], f"{len(matches)} of {len(rows)} events", page
 
         @dash.callback(
             Output(self.ids.recent_visit_details, "children"),
@@ -100,10 +132,14 @@ class AdminPage:
                 raise PreventUpdate
             uploaded_filename = row.get("uploaded_filename")
             fields = [
-                html.Dt("Location"), html.Dd(row["location"]),
-                html.Dt("IP address"), html.Dd(row["ip_address"]),
-                html.Dt("Organization"), html.Dd(row["organization"]),
-                html.Dt("User agent"), html.Dd(row["user_agent"], className="text-break"),
+                html.Dt("Location"),
+                html.Dd(row["location"]),
+                html.Dt("IP address"),
+                html.Dd(row["ip_address"]),
+                html.Dt("Organization"),
+                html.Dd(row["organization"]),
+                html.Dt("User agent"),
+                html.Dd(row["user_agent"], className="text-break"),
             ]
             if uploaded_filename:
                 fields[0:0] = [html.Dt("Uploaded file"), html.Dd(uploaded_filename, className="text-break")]
@@ -116,12 +152,13 @@ class AdminPage:
 
         return self
 
-    def _resolve_dashboard_state(self, *, theme: str) -> dict[str, Any]:
-        dashboard_data = services.collect_admin_dashboard_data()
+    def _resolve_dashboard_state(self, *, theme: str, period: str = "all") -> dict[str, Any]:
+        dashboard_data = services.collect_admin_dashboard_data(period=period)
         visit_summary = dashboard_data.visit_summary
         metrics = dashboard_data.metrics
 
         return {
+            "home_visits": str(metrics.home_page_visit_count),
             "total_visits": str(visit_summary.total_visits),
             "unique_visitors": str(visit_summary.unique_visitor_count),
             "visits_today": str(visit_summary.visits_today),
@@ -143,253 +180,158 @@ class AdminPage:
         }
 
     def _dashboard_layout(self) -> dbc.Container:
-        dashboard_state = self._resolve_dashboard_state(theme="dark")
-
+        """Render server totals, traffic charts and a searchable activity log."""
+        state = self._resolve_dashboard_state(theme="light")
+        ids = self.ids
+        totals = [
+            ("Home visits", ids.stat_home_visits, "home_visits"),
+            ("Apply clicks", ids.stat_apply_clicks, "apply_clicks"),
+            ("Calibrated files", ids.stat_calibrated_files, "calibrated_files"),
+        ]
+        traffic = [
+            ("Views", ids.stat_total_visits, "total_visits"),
+            ("Distinct IPs", ids.stat_unique_visitors, "unique_visitors"),
+            ("Views today", ids.stat_visits_today, "visits_today"),
+            ("Distinct IPs today", ids.stat_unique_visitors_today, "unique_visitors_today"),
+        ]
+        charts = [
+            ("Page views over time", ids.visits_over_time_graph, "visits_over_time_figure"),
+            ("Most visited pages", ids.page_breakdown_graph, "page_breakdown_figure"),
+        ]
         return dbc.Container(
             [
-                dcc.Interval(
-                    id=self.ids.refresh_interval,
-                    interval=REFRESH_INTERVAL_MILLISECONDS,
-                    n_intervals=0,
+                dcc.Interval(id=ids.refresh_interval, interval=REFRESH_INTERVAL_MILLISECONDS),
+                dcc.Store(id=ids.events, data=state["recent_visit_rows"]),
+                html.Header(
+                    [
+                        html.H1("Administration"),
+                        html.Small(state["last_updated"], id=ids.last_updated, role="status"),
+                        dbc.Button("Pause updates", id=ids.pause, color="secondary", outline=True, size="sm"),
+                        dbc.Button("Refresh", id=ids.refresh_button, color="primary", size="sm"),
+                        html.Form(
+                            dbc.Button("Sign out", type="submit", color="secondary", outline=True, size="sm"),
+                            action="/admin/logout",
+                            method="post",
+                        ),
+                    ],
+                    className="admin-bar",
                 ),
-                self._build_header(),
-                self._build_stat_cards(dashboard_state=dashboard_state),
-                self._build_graph_card(
-                    title="Traffic",
-                    subtitle="Daily page visits and unique visitors over time.",
-                    graph_id=self.ids.visits_over_time_graph,
-                    figure=dashboard_state["visits_over_time_figure"],
+                html.H2("Server totals"),
+                self._stat_cards(metrics=totals, state=state),
+                html.Div(
+                    [
+                        html.H2("Traffic overview"),
+                        html.Label("Traffic period", htmlFor=ids.period, className="visually-hidden"),
+                        dbc.Select(
+                            id=ids.period,
+                            value="all",
+                            size="sm",
+                            options=[
+                                {"label": "All retained visits", "value": "all"},
+                                {"label": "Today", "value": "today"},
+                                {"label": "Last 7 days", "value": "week"},
+                                {"label": "Last 30 days", "value": "month"},
+                            ],
+                        ),
+                    ],
+                    className="admin-bar",
                 ),
-                self._build_graph_card(
-                    title="Pages",
-                    subtitle="Total recorded visits per page.",
-                    graph_id=self.ids.page_breakdown_graph,
-                    figure=dashboard_state["page_breakdown_figure"],
+                self._stat_cards(metrics=traffic, state=state),
+                html.Div(
+                    [
+                        html.Article(
+                            [
+                                html.H3(title),
+                                dcc.Graph(
+                                    id=graph_id,
+                                    figure=state[key],
+                                    config={"displayModeBar": False},
+                                    style={"height": "300px"},
+                                    responsive=True,
+                                ),
+                            ]
+                        )
+                        for title, graph_id, key in charts
+                    ],
+                    className="admin-charts",
                 ),
-                self._build_recent_visits_card(
-                    recent_visit_rows=dashboard_state["recent_visit_rows"],
+                html.Small(
+                    "Periods use UTC calendar days. Views exclude uploads. Several people may share an IP address."
+                ),
+                html.Article(
+                    [
+                        html.Div(
+                            [
+                                html.H2("Activity log"),
+                                html.Label("Search activity", htmlFor=ids.search, className="visually-hidden"),
+                                dbc.Input(
+                                    id=ids.search,
+                                    type="search",
+                                    placeholder="Location, page, network or file",
+                                    size="sm",
+                                ),
+                                dbc.Checkbox(id=ids.addresses, label="Show IPs", value=False),
+                            ],
+                            className="admin-bar",
+                        ),
+                        html.Div(
+                            [
+                                html.Small("Latest 200 visits and uploads in this period"),
+                                html.Small(id=ids.event_count, role="status"),
+                            ],
+                            className="admin-bar",
+                        ),
+                        dash_table.DataTable(
+                            id=self.ids.recent_visits_table,
+                            columns=[
+                                {"name": "Time (UTC)", "id": "visited_at"},
+                                {"name": "Activity", "id": "activity"},
+                                {"name": "Location", "id": "location"},
+                                {"name": "IP address", "id": "ip_address"},
+                                {"name": "Page", "id": "path"},
+                                {"name": "Details", "id": "details"},
+                            ],
+                            data=state["recent_visit_rows"],
+                            hidden_columns=["ip_address"],
+                            page_size=10,
+                            sort_action="native",
+                            style_table={"overflowX": "auto"},
+                            style_header={
+                                "fontWeight": "700",
+                                "backgroundColor": "transparent",
+                                "border": "1px solid rgba(128, 128, 128, 0.25)",
+                            },
+                            style_cell={
+                                "textAlign": "left",
+                                "fontFamily": "inherit",
+                                "fontSize": "0.9rem",
+                                "padding": "8px 12px",
+                                "backgroundColor": "transparent",
+                                "color": "inherit",
+                                "border": "1px solid rgba(128, 128, 128, 0.18)",
+                                "overflow": "hidden",
+                                "textOverflow": "ellipsis",
+                                "maxWidth": "320px",
+                            },
+                            style_cell_conditional=[
+                                {"if": {"column_id": "details"}, "cursor": "pointer", "textDecoration": "underline"},
+                            ],
+                        ),
+                        dbc.Modal(id=self.ids.recent_visit_details, is_open=False, centered=True),
+                    ]
                 ),
             ],
             fluid=True,
-            style={
-                "display": "flex",
-                "flexDirection": "column",
-                "gap": styling.get_spacing_token("lg"),
-            },
+            className="admin-dashboard",
         )
 
-    def _build_header(self) -> html.Div:
+    @staticmethod
+    def _stat_cards(*, metrics: list[tuple[str, str, str]], state: dict[str, Any]) -> html.Div:
+        """Render the supplied metric labels and values in a responsive row."""
         return html.Div(
-            [
-                ui_forms.build_section_intro(
-                    title="Administration",
-                    title_component="H2",
-                    description=(
-                        "Server-side usage analytics: page visits, unique visitors, "
-                        "and calibration counters. Local visits (127.0.0.1, localhost, "
-                        "private network IPs) are excluded so local desktop usage is not tracked."
-                    ),
-                ),
-                html.Div(
-                    [
-                        html.Span(
-                            id=self.ids.last_updated,
-                            style={
-                                "fontSize": "0.88rem",
-                                "opacity": 0.72,
-                                "alignSelf": "center",
-                            },
-                        ),
-                        dbc.Button(
-                            "Refresh",
-                            id=self.ids.refresh_button,
-                            color="primary",
-                            outline=True,
-                            size="sm",
-                        ),
-                    ],
-                    style={
-                        "display": "flex",
-                        "justifyContent": "space-between",
-                        "gap": "12px",
-                    },
-                ),
-            ]
+            [html.Div([label, html.Strong(state[key], id=component_id)]) for label, component_id, key in metrics],
+            className="admin-stats",
         )
-
-    def _build_stat_cards(self, *, dashboard_state: dict[str, Any]) -> dbc.Row:
-        tiles = [
-            (self.ids.stat_total_visits, dashboard_state["total_visits"], "Total visits"),
-            (self.ids.stat_unique_visitors, dashboard_state["unique_visitors"], "Unique visitors"),
-            (self.ids.stat_visits_today, dashboard_state["visits_today"], "Visits today"),
-            (self.ids.stat_unique_visitors_today, dashboard_state["unique_visitors_today"], "Unique visitors today"),
-            (self.ids.stat_apply_clicks, dashboard_state["apply_clicks"], "Apply button clicks"),
-            (self.ids.stat_calibrated_files, dashboard_state["calibrated_files"], "Calibrated files"),
-        ]
-
-        return dbc.Row(
-            [
-                dbc.Col(
-                    self._stat_tile(
-                        value_id=value_id,
-                        initial_value=initial_value,
-                        label=label,
-                    ),
-                    md=6,
-                    lg=4,
-                    xl=2,
-                )
-                for value_id, initial_value, label in tiles
-            ],
-            className="g-3",
-        )
-
-    def _stat_tile(
-        self,
-        *,
-        value_id: str,
-        initial_value: str,
-        label: str,
-    ) -> html.Div:
-        return html.Div(
-            [
-                html.Div(
-                    initial_value,
-                    id=value_id,
-                    style={
-                        "fontSize": "2rem",
-                        "fontWeight": "800",
-                        "lineHeight": "1.0",
-                    },
-                ),
-                html.Div(
-                    label,
-                    style={
-                        "fontSize": "0.92rem",
-                        "opacity": 0.76,
-                        "marginTop": "6px",
-                    },
-                ),
-            ],
-            style={
-                "padding": "18px",
-                "borderRadius": "12px",
-                "border": "1px solid rgba(13, 110, 253, 0.16)",
-                "background": "rgba(13, 110, 253, 0.04)",
-                "height": "100%",
-            },
-        )
-
-    def _build_graph_card(
-        self,
-        *,
-        title: str,
-        subtitle: str,
-        graph_id: str,
-        figure: Any,
-    ) -> dbc.Card:
-        card = dbc.Card(
-            [
-                dbc.CardHeader(
-                    [
-                        html.Div(
-                            title,
-                            style={
-                                "fontWeight": "750",
-                                "fontSize": "1.02rem",
-                            },
-                        ),
-                        html.Div(
-                            subtitle,
-                            style={
-                                "fontSize": "0.9rem",
-                                "opacity": 0.72,
-                            },
-                        ),
-                    ]
-                ),
-                dbc.CardBody(
-                    dcc.Loading(
-                        dcc.Graph(
-                            id=graph_id,
-                            figure=figure,
-                            config={"displayModeBar": False},
-                        ),
-                        type="default",
-                    ),
-                ),
-            ]
-        )
-
-        return ui_forms.apply_workflow_section_card_style(card=card)
-
-    def _build_recent_visits_card(
-        self,
-        *,
-        recent_visit_rows: list[dict[str, str]],
-    ) -> dbc.Card:
-        card = dbc.Card(
-            [
-                dbc.CardHeader(
-                    [
-                        html.Div(
-                            "Recent activity",
-                            style={
-                                "fontWeight": "750",
-                                "fontSize": "1.02rem",
-                            },
-                        ),
-                        html.Div(
-                            "Latest 200 page visits and uploads. Select View details to inspect connection information and uploaded filenames.",
-                            style={
-                                "fontSize": "0.9rem",
-                                "opacity": 0.72,
-                            },
-                        ),
-                    ]
-                ),
-                dbc.CardBody([
-                    dash_table.DataTable(
-                        id=self.ids.recent_visits_table,
-                        columns=[
-                            {"name": "Time (UTC)", "id": "visited_at"},
-                            {"name": "Activity", "id": "activity"},
-                            {"name": "Location", "id": "location"},
-                            {"name": "IP address", "id": "ip_address"},
-                            {"name": "Page", "id": "path"},
-                            {"name": "Details", "id": "details"},
-                        ],
-                        data=recent_visit_rows,
-                        page_size=200,
-                        sort_action="native",
-                        style_table={"overflowX": "auto"},
-                        style_header={
-                            "fontWeight": "700",
-                            "backgroundColor": "transparent",
-                            "border": "1px solid rgba(128, 128, 128, 0.25)",
-                        },
-                        style_cell={
-                            "textAlign": "left",
-                            "fontFamily": "inherit",
-                            "fontSize": "0.9rem",
-                            "padding": "8px 12px",
-                            "backgroundColor": "transparent",
-                            "color": "inherit",
-                            "border": "1px solid rgba(128, 128, 128, 0.18)",
-                            "overflow": "hidden",
-                            "textOverflow": "ellipsis",
-                            "maxWidth": "320px",
-                        },
-                        style_cell_conditional=[
-                            {"if": {"column_id": "details"}, "cursor": "pointer", "textDecoration": "underline"},
-                        ],
-                    ),
-                    dbc.Modal(id=self.ids.recent_visit_details, is_open=False, centered=True),
-                ]),
-            ]
-        )
-
-        return ui_forms.apply_workflow_section_card_style(card=card)
 
     def _access_denied_layout(self) -> dbc.Container:
         return dbc.Container(

@@ -1,7 +1,7 @@
 
 import json
 import logging
-from .access import admin_login
+from .access import admin_login, admin_logout
 from .callbacks import record_request_activity
 from .studio import studio
 from .workbench import workbench
@@ -117,6 +117,8 @@ def register_server_routes(app: Dash) -> None:
     app.server.register_blueprint(studio)
     app.server.register_blueprint(workbench)
     app.server.add_url_rule("/admin/login", view_func=admin_login, methods=["GET", "POST"])
+
+    app.server.add_url_rule("/admin/logout", view_func=admin_logout, methods=["POST"])
 
     @app.server.get("/api/calibrated-downloads/<uuid:token>")
     def download_calibrated_file(token: UUID):
