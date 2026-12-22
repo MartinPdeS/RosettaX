@@ -31,7 +31,7 @@
 | RosettaX/pages/p07\_documentation/validation.py                             |       42 |        2 |       16 |        2 |     93.10% |    71, 76 |
 | RosettaX/pages/p10\_visualization/services.py                               |      238 |       39 |       54 |       19 |     78.77% |68, 75, 88, 106, 232, 247-250, 269, 353-364, 383-384, 406-\>411, 411-\>414, 414-\>417, 502, 528, 567, 577-582, 759-\>758, 780-\>787, 782-\>781, 819, 837-838, 861-862, 885-886, 915, 933, 942, 968-969, 978 |
 | RosettaX/pages/p21\_fcs\_slicer/services.py                                 |       45 |        4 |       10 |        3 |     87.27% |37, 78, 94-95 |
-| RosettaX/pages/p22\_admin/services.py                                       |       74 |       10 |        4 |        1 |     85.90% |48, 66-68, 72-74, 158, 203-204 |
+| RosettaX/pages/p22\_admin/services.py                                       |       79 |       10 |        6 |        1 |     87.06% |48, 76-78, 82-84, 173, 217-218 |
 | RosettaX/pages/p24\_fcs\_merge/services.py                                  |       50 |        5 |       20 |        4 |     87.14% |20, 33, 44, 73, 75 |
 | RosettaX/ui/workflow\_cards.py                                              |       15 |        5 |        6 |        2 |     57.14% | 26, 38-51 |
 | RosettaX/ui/workflow\_header.py                                             |       87 |        4 |       22 |        4 |     92.66% |115, 202, 245, 247 |
@@ -52,7 +52,7 @@
 | RosettaX/utils/service.py                                                   |       82 |        1 |       18 |        1 |     98.00% |        56 |
 | RosettaX/utils/streamed\_uploads.py                                         |       88 |        8 |       24 |        6 |     87.50% |55, 111, 140-141, 146, 150, 155, 163 |
 | RosettaX/utils/styling.py                                                   |       47 |        2 |        6 |        0 |     96.23% |  433, 474 |
-| RosettaX/utils/ui\_forms.py                                                 |      151 |       34 |       54 |        9 |     73.17% |17-18, 34, 50-56, 69, 118, 203, 382, 481, 513, 529, 566, 593, 670, 683, 686, 729-767, 877-887, 898 |
+| RosettaX/utils/ui\_forms.py                                                 |      151 |       35 |       54 |       10 |     72.20% |17-18, 34, 50-56, 69, 118, 203, 382, 481, 513, 529, 566, 593, 670, 683, 686, 729-767, 877-887, 898, 922 |
 | RosettaX/utils/upload\_limits.py                                            |       50 |       18 |       20 |        3 |     61.43% |37, 43-64, 67, 78-82 |
 | RosettaX/utils/usage\_metrics.py                                            |      353 |      106 |       88 |       14 |     67.80% |64, 171-174, 194-199, 275, 278, 289-290, 347-351, 370-377, 422-\>428, 453-454, 479, 483-494, 508, 512, 539-544, 552, 577-584, 663-670, 674-681, 687-692, 696-697, 709-732, 745-776, 786, 798-799, 822-830, 834-840, 844-860, 864-884, 888-901 |
 | RosettaX/workflow/apply\_calibration/fluorescence.py                        |       55 |        5 |       18 |        7 |     83.56% |20, 31, 48, 76, 80-\>95, 84-\>95, 92-\>95, 122 |
@@ -168,9 +168,10 @@
 | RosettaX/workflow/upload/models.py                                          |       26 |        2 |        0 |        0 |     92.31% |    66, 87 |
 | RosettaX/workflow/upload/services.py                                        |      248 |       69 |       98 |       15 |     69.36% |75-90, 131, 141, 290, 297-299, 307, 310, 339, 341, 348-\>352, 373-\>375, 394, 419-423, 442, 448-\>451, 481, 541, 567-568, 575-578, 594-619, 638-710 |
 | RosettaX/workflow/upload/system.py                                          |       37 |       27 |        8 |        0 |     22.22% |23-59, 69-77 |
-| **TOTAL**                                                                   | **19378** | **5527** | **6694** | **1301** | **67.39%** |           |
+| RosettaX/workflow/validation\_recordings.py                                 |       47 |        1 |       18 |        1 |     96.92% |        87 |
+| **TOTAL**                                                                   | **19399** | **5529** | **6704** | **1303** | **67.41%** |           |
 
-26 files skipped due to complete coverage.
+25 files skipped due to complete coverage.
 
 
 ## Setup coverage badge
