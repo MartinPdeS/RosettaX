@@ -4,6 +4,7 @@ import numpy as np
 from ..core.process_calls import standard_peak_action
 from ._automatic_1d_controls import Automatic1DControls
 from ._events import read_peak_event_columns
+from ._manual_selection import read_clicked_position
 from .base import (
     BasePeakProcess,
     PeakProcessResult,
@@ -38,7 +39,7 @@ class Automatic1DPeaksProcess(Automatic1DControls, BasePeakProcess):
     graph_type = "1d_histogram"
     sort_order = 20
 
-    supports_manual_click = False
+    supports_manual_click = True
     supports_clear = False
     supports_automatic_action = True
     force_graph_visible = False
@@ -51,6 +52,24 @@ class Automatic1DPeaksProcess(Automatic1DControls, BasePeakProcess):
     default_smoothing_window_fraction = 0.001
     default_minimum_prominence_fraction = 0.035
     default_minimum_distance_fraction = 0.035
+
+    def add_clicked_peak(self, *, click_data: Any, existing_peak_lines_payload: Any) -> PeakProcessResult | None:
+        """Insert a histogram signal in detector units while retaining detected peaks."""
+        point = read_clicked_position(payload=click_data, axes=("x",))
+        if point is None:
+            return None
+        signal = point["x"]
+        positions = list((existing_peak_lines_payload or {}).get("positions") or [])
+        duplicate = any(np.isclose(signal, value, rtol=1e-9, atol=0) for value in positions)
+        if not duplicate:
+            positions.append(signal)
+            positions.sort()
+        return PeakProcessResult(
+            peak_positions=positions,
+            peak_lines_payload=self.build_peak_lines_payload(peak_positions=positions),
+            new_peak_positions=[] if duplicate else [signal],
+            status="Peak already selected." if duplicate else f"Added peak at {signal:.6g}. Check the reference assignments.",
+        )
 
     def get_settings(self) -> list[dict[str, Any]]:
         """

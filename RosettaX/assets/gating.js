@@ -144,6 +144,8 @@ window.setupGating = function ({ $, api, action, state, populate, download }) {
             button.disabled = $("axisX").length < 2 && button.dataset.shape !== "range";
         }
         $("axisY").parentElement.hidden = $("scaleY").parentElement.hidden = range;
+        $("numericGate").hidden = shape === "polygon";
+        for (const label of document.querySelectorAll('[data-limit-axis="Y"]')) label.hidden = range;
         $("finishGate").hidden = shape !== "polygon";
         $("finishGate").disabled = true;
         $("invertGate").disabled = !vertices.length;
@@ -195,7 +197,30 @@ window.setupGating = function ({ $, api, action, state, populate, download }) {
                 });
                 syncControls();
             }
+            const entered = result.plot_vertices ? gate.vertices : null;
+            if (result.plot_vertices) {
+                vertices = gate.vertices = result.plot_vertices;
+                delete gate.channel_units;
+            }
             plot = result;
+            $("limitError").textContent = "";
+            if (shape !== "polygon") {
+                for (const [index, axis] of ["X", "Y"].entries()) {
+                    if (index && shape === "range") break;
+                    if (entered) {
+                        $("lower" + axis).value = entered[0][index];
+                        $("upper" + axis).value = entered[1][index];
+                        continue;
+                    }
+                    const scale = $("scale" + axis).value;
+                    const values = vertices.map(point => {
+                        const value = point[index];
+                        return scale === "linear" ? value : scale === "log" ? 10 ** value : 150 * Math.sinh(Math.LN10 * value);
+                    });
+                    $("lower" + axis).value = values.length ? Number(Math.min(...values).toPrecision(13)) : "";
+                    $("upper" + axis).value = values.length ? Number(Math.max(...values).toPrecision(13)) : "";
+                }
+            }
             render();
             const { hidden, selected, total } = result;
             $("gateHidden").textContent = hidden
@@ -283,6 +308,27 @@ window.setupGating = function ({ $, api, action, state, populate, download }) {
     for (const id of ["axisX", "axisY", "scaleX", "scaleY"]) $(id).onchange = clear;
     $("invertGate").onchange = () => refresh();
     $("clearGate").onclick = clear;
+    $("numericGate").oninput = () => {
+        invalidate();
+        $("invertGate").disabled = true;
+        $("limitError").textContent = "Apply limits to update the gate.";
+    };
+    $("applyLimits").onclick = () => {
+        const ids = shape === "range" ? ["X"] : ["X", "Y"];
+        const bounds = ["lower", "upper"].map(bound => ids.map(id => $(bound + id).valueAsNumber));
+        if (!bounds.flat().every(Number.isFinite) || bounds[0].some((value, i) => value >= bounds[1][i])) {
+            $("limitError").textContent = "Enter a lower and a higher value for each axis.";
+            return;
+        }
+        refresh({
+            schema: "rosettax_gate_v1",
+            shape,
+            vertices: bounds,
+            channel_units: true,
+            invert: $("invertGate").checked,
+            axes: ids.map(id => ({channel: $("axis" + id).value, scale: $("scale" + id).value})),
+        });
+    };
     $("finishGate").onclick = () => {
         if (draft.length < 3) return;
         vertices = draft;

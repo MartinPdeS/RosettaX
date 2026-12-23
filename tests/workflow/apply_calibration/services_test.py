@@ -75,7 +75,7 @@ class Test_ApplyCalibrationServices:
         assert result["FITC-A"].tolist() == [1.0, 2.0, 3.0]
         assert result["FITC (MESF)"].tolist() == [10.0, 20.0, 30.0]
         assert result.attrs["fcs_detector_metadata_overrides"]["FITC (MESF)"]["S"] == (
-            "RosettaX based on FITC-A"
+            "FITC (MESF) (RosettaX based on FITC-A)"
         )
 
     def test_build_legacy_dataframe_transformer_clamps_negative_values_with_warning(self) -> None:

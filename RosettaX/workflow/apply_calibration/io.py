@@ -143,6 +143,7 @@ def build_exported_fcs_bytes(
     uploaded_fcs_path: str,
     input_export_columns: list[str],
     dataframe_transformer: Callable[[Any], Any],
+    export_filename: str | None = None,
 ) -> bytes:
     """
     Build exported FCS bytes after applying a dataframe transformer.
@@ -164,6 +165,9 @@ def build_exported_fcs_bytes(
             force_float32=True,
         )
 
+        builder.keywords["$FIL"] = export_filename or build_export_filename(
+            uploaded_fcs_path=uploaded_fcs_path, output_channels=[],
+        )
         return builder.build_bytes()
 
 
@@ -189,14 +193,6 @@ def build_zip_of_exported_fcs_files(
         for index, uploaded_fcs_path in enumerate(uploaded_fcs_paths, start=1):
             if report_progress:
                 report_progress(f"Calibrating file {index} of {len(uploaded_fcs_paths)}…")
-            exported_bytes = build_exported_fcs_bytes(
-                uploaded_fcs_path=uploaded_fcs_path,
-                input_export_columns=input_export_columns,
-                dataframe_transformer=dataframe_transformer_factory(
-                    uploaded_fcs_path,
-                ),
-            )
-
             member_filename = build_export_filename(
                 uploaded_fcs_path=uploaded_fcs_path,
                 output_channels=output_channels,
@@ -206,6 +202,15 @@ def build_zip_of_exported_fcs_files(
                 member_name=member_filename,
                 existing_names=existing_names,
             )
+            exported_bytes = build_exported_fcs_bytes(
+                uploaded_fcs_path=uploaded_fcs_path,
+                export_filename=member_filename,
+                input_export_columns=input_export_columns,
+                dataframe_transformer=dataframe_transformer_factory(
+                    uploaded_fcs_path,
+                ),
+            )
+
             zip_file.writestr(member_filename, exported_bytes)
             existing_names.add(member_filename)
 

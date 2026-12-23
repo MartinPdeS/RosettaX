@@ -41,12 +41,12 @@ def test_upload_widget_shows_the_standard_file_information() -> None:
     assert upload.max_size == get_max_upload_bytes()
     assert upload.className == "rosettax-stream-upload"
     assert " ".join(_collect_text(upload)) == (
-        "Select FCS files Multiple files allowed · Accepted: .fcs · "
+        "Select FCS files Drag and drop or browse · Multiple files allowed · Accepted: .fcs · "
         f"Maximum file size: {format_upload_size()}"
     )
 
 
-def test_compact_upload_widget_shows_only_file_type_and_limit() -> None:
+def test_compact_upload_widget_shows_drop_hint_file_type_and_limit() -> None:
     """Keep the compact upload hint short while enforcing the same limits."""
     upload = ui_forms.build_upload_widget(
         upload_id="test-upload",
@@ -57,7 +57,7 @@ def test_compact_upload_widget_shows_only_file_type_and_limit() -> None:
         compact=True,
     )
 
-    assert _collect_text(upload) == ["Choose file", ".fcs · 1 GiB max"]
+    assert _collect_text(upload) == ["Choose file", "Drag and drop or browse · .fcs · 1 GiB max"]
     assert upload.accept == ".fcs"
     assert upload.multiple is False
     assert upload.max_size == 1024**3

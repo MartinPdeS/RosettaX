@@ -116,6 +116,12 @@ class CrossCalibrationPage:
 
     def _build_upload_card(self) -> dbc.Card:
         body_children = [
+            html.P("Use two RosettaX calibration JSON files from the same calibration type, source channel and instrument settings.", className="mb-1"),
+            html.Ol([
+                html.Li("Primary reference — calibrate the reference beads in Fluorescence or Scattering using their assigned values. Save the calibration JSON."),
+                html.Li("Secondary routine beads — repeat that workflow with the routine bead FCS file (for example, Rainbow beads in Fluorescence) and its own assigned values. Save a separate JSON. If the values are unknown, obtain them before proceeding."),
+                html.Li("Upload both JSON files below. RosettaX pairs routine signals with primary reference values in order, stopping at the shorter list. Check that the populations correspond before using the transfer."),
+            ], className="small mb-2"),
             dbc.Row(
                 [
                     dbc.Col(

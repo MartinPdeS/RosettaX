@@ -516,13 +516,23 @@ def handle_manual_graph_click(
             ),
         )
 
+    existing = adapter.get_peak_lines_payload(page_state=page_state)
+    if resolved_process_name == "Automatic 1D":
+        if triggered_graph_property == "selectedData":
+            return build_no_update_callback_result(status_component_ids=status_component_ids)
+        column = getattr(adapter, "fluorescence_intensity_column_name", None) or getattr(adapter, "scattering_peak_column_name", None)
+        if column and table_data is not None:
+            # Respect edits and row deletions made since automatic detection.
+            try:
+                existing = {"positions": [float(row[column]) for row in table_data if row.get(column) not in ("", None)]}
+            except (TypeError, ValueError):
+                return build_no_update_callback_result(status_component_ids=status_component_ids)
+
     result = call_add_clicked_peak_with_supported_arguments(
         process=process,
         click_data=effective_click_data,
         selected_data=effective_selected_data,
-        existing_peak_lines_payload=adapter.get_peak_lines_payload(
-            page_state=page_state,
-        ),
+        existing_peak_lines_payload=existing,
         backend=backend,
         detector_channels=detector_channels,
         process_settings=process_settings,
@@ -545,6 +555,7 @@ def handle_manual_graph_click(
         adapter=adapter, page_state=page_state, result=result, reason="manual_graph_click",
         table_data=table_data,
         context={
+            "editing_detected_peaks": True,
             "mie_model": mie_model,
             "process_name": resolved_process_name,
             "runtime_config_data": runtime_config_data,

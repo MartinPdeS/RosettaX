@@ -342,6 +342,7 @@ class PeakLayout:
                     "marginTop": "10px",
                 },
             ) if setting_controls else None,
+            html.P("After detection, click the histogram to add a missed peak. Edit a signal or delete its row in the table. Check the reference values before fitting.", className="small text-body-secondary mt-2 mb-0") if process_name == "Automatic 1D" else None,
             html.Div(
                 self._build_process_action_buttons(
                     process_name=process_name,

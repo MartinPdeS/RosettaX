@@ -48,7 +48,8 @@ def gate_recording(
     path : Path
         Staged FCS acquisition.
     gate : dict
-        Versioned axis specifications and transformed vertices. Empty vertices
+        Versioned axes and plot vertices. Set channel_units for numerical
+        rectangle or range bounds in recorded units. Empty vertices
         request a plot without a selection. Biexponential axes use a symmetric
         inverse scale of 150 sinh(t ln(10)) in channel units.
     export : bool
@@ -93,6 +94,17 @@ def gate_recording(
             or np.any(abs(points) > 1e100)
         ):
             raise ValueError("Invalid gate coordinates.")
+        if gate.get("channel_units"):
+            if shape == "polygon" or np.any(points[0] >= points[1]):
+                raise ValueError("Enter increasing channel limits for a rectangle or range.")
+            # Use the same NumPy transforms as the events so inclusive edges match.
+            for index, axis in enumerate(axes):
+                if axis["scale"] == "log":
+                    if points[0, index] <= 0:
+                        raise ValueError("Log limits must be positive. Use linear or biexponential for zero.")
+                    points[:, index] = np.log10(points[:, index])
+                elif axis["scale"] == "biexponential":
+                    points[:, index] = np.arcsinh(points[:, index] / 150) / np.log(10)
         lower, upper = points.min(axis=0), points.max(axis=0)
         if np.any(lower == upper):
             raise ValueError("Draw a wider selection.")
@@ -170,6 +182,7 @@ def gate_recording(
         total=len(valid),
         hidden=int((~valid).sum()),
         selected=int(selected.sum()) if vertices else None,
+        **({"plot_vertices": points.tolist()} if vertices and gate.get("channel_units") else {}),
         limits=limits,
         bins=bins,
         density=np.column_stack((*indices, counts[indices])).astype(int).tolist(),

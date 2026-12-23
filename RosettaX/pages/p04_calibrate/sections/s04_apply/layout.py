@@ -137,7 +137,7 @@ class ApplyLayout:
         """
         return dbc.CardBody(
             [
-                dash.html.Label("Additional raw channels (optional)", htmlFor=self.page.ids.Export.export_columns_dropdown, className="mb-1"),
+                dash.html.Label("Additional raw channels (TIME selected when available)", htmlFor=self.page.ids.Export.export_columns_dropdown, className="mb-1"),
                 dash.dcc.Dropdown(
                     id=self.page.ids.Export.export_columns_dropdown,
                     options=[],

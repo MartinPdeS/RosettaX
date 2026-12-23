@@ -164,6 +164,17 @@ class FluorescencePeakWorkflowAdapter(BasePeakWorkflowAdapter):
             context=context,
         )
 
+        if context.get("process_name") == "Automatic 1D" and context.get("editing_detected_peaks"):
+            # Move entire rows so a new low-intensity peak cannot inherit an assigned reference.
+            rows = self.normalize_table_data(table_data=working_table_data)
+            column = self.fluorescence_intensity_column_name
+            row = self.build_empty_fluorescence_table_row()
+            row[column] = x_values_to_append[0]
+            rows.append(row)
+            populated = [item for item in rows if item.get(column) not in (None, "")]
+            populated.sort(key=lambda item: float(item[column]), reverse=peak_table_sort_order == "descending")
+            return populated + [item for item in rows if item.get(column) in (None, "")]
+
         return self.append_x_values_to_fluorescence_table(
             table_data=working_table_data,
             x_values=x_values_to_append,

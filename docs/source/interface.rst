@@ -12,16 +12,31 @@ Home
     Entry page with workflow selection, project links, and high-level context.
 
 Fluorescence
-    Build fluorescence calibrations from bead populations and known reference values.
+    Drop a bead FCS file onto the upload area or browse for it. After
+    **Automatic 1D** detection, click the histogram to insert a missed peak.
+    Edit its signal or delete an unwanted row in the table. Check every
+    reference assignment before fitting.
 
 Scattering
     Build scattering calibrations from measured peaks and optical-model assumptions.
 
 Cross-calibration
-    Compare or combine calibration information across compatible workflows.
+    Save two calibration JSON files from the same workflow, detector and
+    acquisition settings. Use reference beads for the primary file and the
+    routine beads with their own assigned values for the secondary file.
+    Check that the routine peaks correspond in order to the primary values.
+    Only the shared number of peaks is used.
 
 Apply calibration
-    Apply a saved calibration to one or more FCS files and export calibrated artifacts.
+    TIME is preselected when present. Remove it from the optional channels
+    to omit it. The FCS ``$FIL`` keyword matches the calibrated filename.
+    The parameter description starts with the calibrated quantity and
+    identifies its source detector.
+
+Gate FCS files
+    Choose Rectangle or Range and open **Enter numerical limits**. Enter
+    inclusive limits in channel units and select **Apply limits**. Log axes
+    require positive values. Review the counts before saving or exporting.
 
 FCS Inspector
     Check channel names and acquisition metadata before selecting a detector.
@@ -30,7 +45,8 @@ Visualize data
     Inspect FCS data visually before or alongside calibration workflows.
 
 Slice FCS files
-    Select detector columns and download a ZIP with one FCS file per acquisition.
+    Use **Select all** or **Deselect all** to start a channel selection.
+    Export selected channels, then download individual files or the batch ZIP.
     Measurements keep their storage types and original detector order. If a removed
     detector appears in the spillover matrix, keep that detector or explicitly
     select **Omit spillover metadata from all sliced files**.

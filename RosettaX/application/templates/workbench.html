@@ -75,7 +75,7 @@
 {% endif %}
 {% if fitting or visual or batch or page in ['fcs-inspector','fcs-gating'] %}
 {% call card('upload',1,'Upload bead FCS' if fitting else 'Select FCS recordings' if batch or gating else 'Open an FCS recording') %}
-<label class="chooser">{{ icon('sample-files') }}<strong>{{ 'Choose FCS files' if batch or gating else 'Choose an FCS file' }}</strong><input id="files" type="file" accept=".fcs" {% if batch or gating %}multiple{% endif %}><small>Browse your recordings</small></label>
+<label class="chooser">{{ icon('sample-files') }}<strong>{{ 'Choose FCS files' if batch or gating else 'Choose an FCS file' }}</strong><input id="files" type="file" accept=".fcs" {% if batch or gating %}multiple{% endif %}><small>or drop FCS files here</small></label>
 <div id="fileInfo" class="metrics"></div>
 <div class="row"><a href="/sample-files" target="_blank" rel="noopener">Get sample files ↗</a>{% if fitting %}<a href="?advanced=1">Advanced workflow ↗</a>{% endif %}</div>
 {% endcall %}
@@ -129,7 +129,7 @@
 {% if batch %}
 {% call card('export',3 if page=='calibrate' else 2,'Apply and export' if page=='calibrate' else 'Select channels and export' if page=='fcs-slicer' else 'Review and merge') %}
 {% if page=='fcs-merge' %}<p>Append compatible recordings in selection order. The first recording defines the channel order.</p>
-{% else %}<p>Choose the original channels to keep.</p><div class="fields" id="columns"></div>{% endif %}
+{% else %}<p>Choose the original channels to keep.</p><div class="row"><button id="selectAll">Select all</button><button id="deselectAll">Deselect all</button></div><div class="fields" id="columns"></div>{% endif %}
 {% if page=='fcs-slicer' %}<label class="check"><input type="checkbox" id="drop"> Discard spillover metadata</label>{% endif %}
 <button class="primary" id="runExport">{{ 'Apply calibration' if page=='calibrate' else 'Export selected channels' if page=='fcs-slicer' else 'Merge recordings' }}</button><div class="row" id="downloads"></div>
 {% endcall %}
@@ -156,6 +156,16 @@
 <div class="gate-frame"><canvas id="gateChart" aria-label="Draw a gate on the event distribution"></canvas></div>
 <div class="row"><span id="gateHint"></span><button id="finishGate" hidden>Finish polygon</button>
 <button id="clearGate">Clear</button><label class="check"><input id="invertGate" type="checkbox">Invert</label></div>
+<details id="numericGate">
+<summary>Enter numerical limits</summary>
+<p>Use channel values as recorded, even on transformed axes. Both limits are inclusive.</p>
+<div class="fields">
+{% for axis in ['X','Y'] %}{% for bound in ['lower','upper'] %}
+<label data-limit-axis="{{ axis }}">{{ axis }} {{ bound }}<input type="number" step="any" id="{{ bound }}{{ axis }}"></label>
+{% endfor %}{% endfor %}
+</div>
+<button id="applyLimits">Apply limits</button> <span role="alert" id="limitError"></span>
+</details>
 <strong id="gateCount" role="status"></strong><small id="gateHidden"></small>
 <div id="gateResults" class="scroll" hidden>
 <table><thead><tr><th>Recording</th><th>Selected</th><th>Total</th><th>Retained</th></tr></thead><tbody id="gateRows"></tbody></table>

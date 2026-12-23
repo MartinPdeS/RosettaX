@@ -280,6 +280,10 @@ def build_export_column_options_and_values(
     else:
         resolved_values = []
 
+    for column in column_names:
+        if column.strip().casefold() == "time" and column not in resolved_values:
+            resolved_values.append(column)
+
     logger.debug(
         "Resolved export columns dropdown with option_count=%r values=%r",
         len(options),

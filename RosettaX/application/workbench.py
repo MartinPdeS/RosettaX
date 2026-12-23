@@ -37,6 +37,7 @@ from RosettaX.workflow.validation_recordings import (
     validation_case_slug,
 )
 from tempfile import TemporaryFile
+from zipfile import ZIP_DEFLATED, ZipFile
 from urllib.parse import urlencode
 
 logger = logging.getLogger(__name__)
@@ -192,11 +193,19 @@ def execute(action: str):
             payload = gating.gate_recording(path=path, gate=inputs["gate"], export=True)
             files.append((f"{path.stem}-gated.fcs", payload))
         elif action == "slice":
+            used_names = set()
             for item in paths:
                 payload = build_sliced_fcs_bytes(
                     input_path=item, selected_channels=inputs["columns"], drop_spillover=bool(inputs.get("drop"))
                 )
-                files.append((build_sliced_export_filename(item.name), payload))
+                original = Path(build_sliced_export_filename(item.name))
+                name = original.name
+                suffix = 2
+                while name.casefold() in used_names:
+                    name = f"{original.stem}_{suffix}{original.suffix}"
+                    suffix += 1
+                used_names.add(name.casefold())
+                files.append((name, payload))
         elif action == "merge":
             files.append((build_merged_export_filename(path.name), build_merged_fcs_bytes(file_paths=paths)))
         elif action == "apply":
@@ -215,6 +224,15 @@ def execute(action: str):
         else:
             return jsonify(error="Unknown workspace operation."), 404
         downloads = []
+        if action == "slice" and len(files) > 1:
+            name = "rosettax_sliced_fcs_files.zip"
+            with TemporaryFile() as output:
+                with ZipFile(output, "w", compression=ZIP_DEFLATED) as archive:
+                    for member, payload in files:
+                        archive.writestr(member, payload)
+                output.seek(0)
+                identifier = stage_calibrated_download(payload=output, filename=name)
+            downloads.append(dict(name=name, href=f"/api/calibrated-downloads/{identifier}"))
         for name, payload in files:
             identifier = stage_calibrated_download(payload=payload, filename=name)
             downloads.append(dict(name=name, href=f"/api/calibrated-downloads/{identifier}"))

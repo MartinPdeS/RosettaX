@@ -99,6 +99,14 @@
             if (!input.multiple && files.length > 1) {
                 throw new Error("Select one file.");
             }
+            var extensions = (input.accept || "").toLowerCase().split(",").map(function (value) {
+                return value.trim();
+            }).filter(function (value) { return value.startsWith("."); });
+            if (extensions.length && files.some(function (file) {
+                return !extensions.some(function (extension) { return file.name.toLowerCase().endsWith(extension); });
+            })) {
+                throw new Error("Choose " + extensions.join(" or ") + " files.");
+            }
             var fileLimit = uploadRoot.querySelector("[data-file-max-bytes]");
             if (fileLimit && files.some(function (file) { return file.size > Number(fileLimit.dataset.fileMaxBytes); })) {
                 throw new Error("Each JSON file must be at most " + fileLimit.dataset.fileMaxLabel + ".");

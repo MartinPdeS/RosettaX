@@ -168,7 +168,7 @@ def build_upload_widget(
                     },
                 ),
                 html.Div(
-                    file_information,
+                    "Drag and drop or browse · " + file_information,
                     style={
                         "fontSize": "0.82rem",
                         "marginTop": "0" if compact else "4px",

@@ -281,6 +281,35 @@
         select.replaceChildren(...channels.map((channel) => new Option(channel, channel)));
         select.value = initial || channels[0];
     }
+    if ($("files")) {
+        const chooser = $("files").closest(".chooser");
+        for (const type of ["dragover", "drop"]) {
+            window.addEventListener(type, (event) => {
+                if (!event.dataTransfer.types.includes("Files")) return;
+                event.preventDefault();
+                const accepted = chooser.contains(event.target) && !$("files").closest("[inert]");
+                event.dataTransfer.dropEffect = accepted ? "copy" : "none";
+                if (type !== "drop" || !accepted) return;
+                const files = event.dataTransfer.files;
+                if ((!$("files").multiple && files.length !== 1) || ![...files].every(file => /\.fcs$/i.test(file.name))) {
+                    state("upload", "error", $("files").multiple ? "Drop FCS files only." : "Drop one FCS file.");
+                    return;
+                }
+                $("files").files = files;
+                $("files").dispatchEvent(new Event("change"));
+            });
+        }
+    }
+    if ($("columns")) {
+        for (const id of ["selectAll", "deselectAll"]) {
+            $(id).onclick = () => {
+                for (const box of all("#columns input")) box.checked = id === "selectAll";
+                clearDownloads();
+            };
+        }
+        $("columns").onchange = clearDownloads;
+        if ($("drop")) $("drop").onchange = clearDownloads;
+    }
     action(
         "files",
         "upload",
@@ -876,6 +905,7 @@
         if (!tokens.length) throw Error("Choose FCS files first.");
         if (page === "calibrate" && !records.length) throw Error("Choose a saved calibration.");
         const columns = all("#columns input:checked").map((box) => box.value);
+        if (page === "fcs-slicer" && !columns.length) throw Error("Select at least one channel.");
         const target = Object.fromEntries(all("#target input").map((input) => [input.id, input.valueAsNumber]));
         target.model = $("model")?.value;
         const data = await api({ calibrate: "apply", "fcs-slicer": "slice", "fcs-merge": "merge" }[page], {
@@ -885,7 +915,8 @@
             drop: $("drop")?.checked,
         });
         for (const file of data.downloads) {
-            const a = text("a", "Download " + file.name, "primary");
+            const archive = page === "fcs-slicer" && file.name.endsWith(".zip");
+            const a = text("a", archive ? "Download all sliced FCS files (ZIP)" : "Download " + file.name, "primary");
             a.href = file.href;
             a.download = file.name;
             $("downloads").append(a);

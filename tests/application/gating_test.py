@@ -156,3 +156,29 @@ def test_batch_rejects_disjoint_channels(recording, tmp_path):
     )
     with pytest.raises(ValueError, match="other.fcs"):
         describe_batch(paths=[recording, other])
+
+
+@pytest.mark.parametrize("scale", ["linear", "log", "biexponential"])
+@pytest.mark.parametrize("shape", ["rectangle", "range"])
+def test_numerical_limits_match_saved_gate(recording, gate, scale, shape):
+    """Include both boundary events before and after serializing plot coordinates."""
+    count = 1 if shape == "range" else 2
+    gate.update(shape=shape, axes=gate["axes"][:count], vertices=[[1] * count, [2] * count], channel_units=True)
+    for axis in gate["axes"]:
+        axis["scale"] = scale
+    preview = gate_recording(path=recording, gate=gate)
+    assert preview["selected"] == 2
+    gate.pop("channel_units")
+    gate["vertices"] = preview["plot_vertices"]
+    assert gate_recording(path=recording, gate=gate, counts_only=True)["selected"] == 2
+
+
+def test_reject_invalid_limits(recording, gate):
+    """Reject reversed numerical limits and zero on logarithmic axes."""
+    gate["channel_units"] = True
+    with pytest.raises(ValueError, match="increasing"):
+        gate_recording(path=recording, gate=gate)
+    gate["axes"][0]["scale"] = "log"
+    gate["vertices"] = [[0, 0], [1, 1]]
+    with pytest.raises(ValueError, match="positive"):
+        gate_recording(path=recording, gate=gate)

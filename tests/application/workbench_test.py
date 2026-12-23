@@ -152,3 +152,16 @@ def test_sample_library(client, monkeypatch, tmp_path):
     for path in workbench.SAMPLES:
         assert local.count(f'href="/assets/sample-files/{path}"') == 1
         assert remote.count(f'href="{workbench.SAMPLE_FILES_BASE_URL}/{path}"') == 1
+
+
+def test_slicer_downloads_individual_files_and_archive(client, monkeypatch, tmp_path):
+    """Keep both files when identically named recordings are sliced together."""
+    monkeypatch.setattr(workbench, "resolve_streamed_upload", lambda token, **kwargs: SimpleNamespace(file_path=tmp_path / token / "test.fcs"))
+    monkeypatch.setattr(workbench, "build_sliced_fcs_bytes", lambda **kwargs: kwargs["input_path"].parent.name.encode())
+    monkeypatch.setattr(workbench.Path, "home", lambda: tmp_path)
+    response = client.post("/api/workspace/slice", json={"tokens": ["a", "b"], "columns": ["TIME"]})
+    archive, first, second = response.get_json()["downloads"]
+    assert first["name"] != second["name"]
+    with workbench.ZipFile(next(tmp_path.rglob("*.zip"))) as exported:
+        assert exported.namelist() == [first["name"], second["name"]]
+        assert [exported.read(name) for name in exported.namelist()] == [b"a", b"b"]

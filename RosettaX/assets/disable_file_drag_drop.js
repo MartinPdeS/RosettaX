@@ -1,4 +1,4 @@
-// Block file drag-and-drop so uploads can only be selected via the file picker.
+// Keep accidental drops outside upload controls from opening a file.
 (function () {
     function isFileDrag(event) {
         var dataTransfer = event.dataTransfer;
@@ -15,6 +15,11 @@
             return;
         }
 
+        if (event.target instanceof Element && event.target.closest(".rosettax-stream-upload")) {
+            event.preventDefault();
+            if (event.type === "dragover") event.dataTransfer.dropEffect = "copy";
+            return;
+        }
         event.preventDefault();
         event.stopPropagation();
 

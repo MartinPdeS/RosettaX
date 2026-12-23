@@ -438,6 +438,12 @@ def build_scattering_dataframe_transformer_factory(
                     f"{Path(uploaded_fcs_path).name} ({output_channel_names[0]}) {message}"
                     for message in result.warnings
                 )
+            for channel in output_channel_names:
+                attach_detector_metadata_override(
+                    dataframe=result.dataframe,
+                    column_name=channel,
+                    detector_metadata={"S": build_applied_output_long_name(source_channel=source_channel, output_channel=channel)},
+                )
             return result.dataframe
 
         return dataframe_transformer
@@ -528,6 +534,7 @@ def build_legacy_dataframe_transformer_factory(
                 detector_metadata={
                     "S": build_applied_output_long_name(
                         source_channel=source_channel,
+                        output_channel=output_channel_name,
                     ),
                 },
             )
@@ -595,12 +602,13 @@ def resolve_unique_output_channel_name(
 
 def build_applied_output_long_name(
     *,
+    output_channel: str,
     source_channel: str,
 ) -> str:
     """
     Build the FCS long-name metadata for a calibrated output parameter.
     """
-    return f"RosettaX based on {str(source_channel).strip()}"
+    return f"{output_channel} (RosettaX based on {str(source_channel).strip()})"
 
 
 def attach_detector_metadata_override(
