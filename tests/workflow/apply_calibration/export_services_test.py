@@ -8,6 +8,7 @@ if __name__ == "__main__":
 
 
 import io
+import json
 import pytest
 import zipfile
 from dataclasses import fields, replace
@@ -16,7 +17,12 @@ from RosettaX.pages.p04_calibrate.sections.s04_apply.layout import build_export_
 from RosettaX.pages.p04_calibrate.sections.s04_apply.models import (
     ApplyCalibrationControls,
 )
-from RosettaX.workflow.apply_calibration import ApplyCalibrationFilesResult
+from RosettaX.workflow.apply_calibration import (
+    ApplyCalibrationFilesResult,
+    ApplyCalibrationRequest,
+    CalibrationApplication,
+    export,
+)
 
 
 @pytest.fixture
@@ -46,29 +52,45 @@ def report(monkeypatch):
     """Provide deterministic report builders for export checks."""
     payload = {"report": "evidence"}
     monkeypatch.setattr(
-        services.apply_report, "build_apply_report_payload", lambda **_: payload
+        export.report, "build_apply_report_payload", lambda **_: payload
     )
     monkeypatch.setattr(
-        services.apply_report,
+        export.report,
         "build_apply_report_download_filename",
         lambda **_: "report.pdf",
     )
     monkeypatch.setattr(
-        services.apply_report, "build_apply_report_pdf_bytes", lambda **_: b"PDF"
+        export.report, "build_apply_report_pdf_bytes", lambda **_: b"PDF"
     )
+    monkeypatch.setattr(export.miflowcyt_ev, "build_draft_docx", lambda **_: b"DOCX")
     return payload
 
 
-def test_single_file_export_keeps_fcs_bytes_and_separate_report(
+def test_single_file_export_bundles_recordings_and_documents(
     controls, calibrated_result, report
 ):
-    """Check single file export keeps FCS bytes and separate report."""
-    prepared = services.prepare_calibration_export(
-        controls=controls, request=None, result=calibrated_result
+    """Keep both calibration records even when their source filenames match."""
+    request = ApplyCalibrationRequest(
+        uploaded_fcs_paths=["input.fcs"], export_columns=[],
+        calibrations=[
+            CalibrationApplication(selected_calibration="same.json", calibration_payload={"source_channel": channel})
+            for channel in ("SSC", "FSC")
+        ],
     )
-    assert prepared.payload_bytes == b"calibrated events"
-    assert prepared.download_filename == "calibrated.fcs"
-    assert prepared.status == "Applied calibration."
+    controls = replace(controls, selected_calibration_summary=[
+        {"record_metadata": {"name": name}} for name in ("first", "second")
+    ])
+    prepared = services.prepare_calibration_export(
+        controls=controls, request=request, result=calibrated_result
+    )
+    assert prepared.download_filename == "calibrated.zip"
+    with zipfile.ZipFile(io.BytesIO(prepared.payload_bytes)) as archive:
+        assert archive.read("calibrated.fcs") == calibrated_result.payload_bytes
+        assert archive.read("report.pdf") == b"PDF"
+        assert archive.read("report.docx") == b"DOCX"
+        assert json.loads(archive.read("01-same.json"))["name"] == "first"
+        assert json.loads(archive.read("01-same.json"))["payload"]["source_channel"] == "SSC"
+        assert json.loads(archive.read("02-same.json"))["payload"]["source_channel"] == "FSC"
     assert prepared.report_payload == report
 
 
@@ -84,7 +106,7 @@ def test_multiple_file_export_bundles_report_pdf(controls, calibrated_result, re
         file_count=2,
     )
     prepared = services.prepare_calibration_export(
-        controls=controls, request=None, result=result
+        controls=controls, request=ApplyCalibrationRequest(uploaded_fcs_paths=[], export_columns=[]), result=result
     )
     with zipfile.ZipFile(io.BytesIO(prepared.payload_bytes)) as archive:
         assert archive.read("calibrated.fcs") == b"calibrated events"
@@ -104,15 +126,13 @@ def test_report_failure_preserves_calibrated_download(
         """Raise the simulated error used by this test."""
         raise ValueError("report unavailable")
 
-    monkeypatch.setattr(services.apply_report, failure_stage, fail)
+    monkeypatch.setattr(export.report, failure_stage, fail)
     prepared = services.prepare_calibration_export(
-        controls=controls, request=None, result=calibrated_result
+        controls=controls, request=ApplyCalibrationRequest(uploaded_fcs_paths=[], export_columns=[]), result=calibrated_result
     )
-    assert prepared.payload_bytes == calibrated_result.payload_bytes
-    assert (
-        prepared.status
-        == "Applied calibration. Report generation failed: ValueError: report unavailable"
-    )
+    with zipfile.ZipFile(io.BytesIO(prepared.payload_bytes)) as archive:
+        assert archive.read("calibrated.fcs") == calibrated_result.payload_bytes
+    assert "Report generation failed" in prepared.status
     assert prepared.report_payload == (
         None if failure_stage == "build_apply_report_payload" else report
     )
@@ -129,7 +149,7 @@ def test_zip_failure_preserves_original_download_and_report(
     """Check ZIP failure preserves original download and report."""
     result = replace(calibrated_result, download_filename="invalid.zip")
     prepared = services.prepare_calibration_export(
-        controls=controls, request=None, result=result
+        controls=controls, request=ApplyCalibrationRequest(uploaded_fcs_paths=[], export_columns=[]), result=result
     )
     assert prepared.payload_bytes == result.payload_bytes
     assert prepared.report_payload == report
@@ -155,7 +175,7 @@ def test_apply_orchestrator_passes_controls_and_prepares_result(
 ):
     """Check apply orchestrator passes controls and prepares result."""
     recorded = []
-    request = object()
+    request = ApplyCalibrationRequest(uploaded_fcs_paths=["input.fcs"], export_columns=[])
 
     def build_request(**values):
         """Check the supplied controls and return the prepared request."""
@@ -184,7 +204,7 @@ def test_apply_orchestrator_passes_controls_and_prepares_result(
     result = services.apply_and_prepare_calibration_export(
         replace(controls, uploaded_fcs_path="input.fcs"), report_progress=stages.append
     )
-    assert stages == ["Calibrating file 1 of 1…", "Generating the calibration report…"]
+    assert stages == ["Calibrating file 1 of 1…", "Generating the calibration report…", "Preparing the ZIP archive…"]
     assert recorded == [request, 1]
-    assert result.payload_bytes == calibrated_result.payload_bytes
+    assert result.download_filename == "calibrated.zip"
     assert result.report_payload == report

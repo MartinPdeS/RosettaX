@@ -6,7 +6,7 @@ from RosettaX.utils.upload_limits import get_file_upload_limit
 from RosettaX.workflow import plotting
 from RosettaX.workflow.apply_calibration.payload import (
     CalibrationPayload,
-    decode_calibration_record,
+    decode_calibration_envelope,
 )
 from RosettaX.workflow.upload.services import read_uploaded_file_bytes
 from typing import Any
@@ -32,6 +32,12 @@ def parse_uploaded_calibration(
     """
     Parse and validate one uploaded calibration JSON file.
     """
+    name, record = _read_uploaded_record(contents=contents, filename=filename)
+    return name, record["payload"]
+
+
+def _read_uploaded_record(*, contents: Any, filename: Any) -> tuple[str, dict[str, Any]]:
+    """Read the complete record for reuse in calibration downloads."""
     resolved_filename = str(filename or "").strip()
 
     if not resolved_filename:
@@ -45,7 +51,7 @@ def parse_uploaded_calibration(
             "Uploaded calibration file has a malformed Dash contents payload."
         )
 
-    return resolved_filename, decode_calibration_record(
+    return resolved_filename, decode_calibration_envelope(
         content=read_uploaded_file_bytes(contents, max_upload_bytes=get_file_upload_limit(extension=".json")).decode("utf-8"),
         require_schema=True,
     )
@@ -65,16 +71,13 @@ def parse_uploaded_calibration_summaries(
 
     calibration_summaries = []
     for contents_item, filename_item in zip(contents_list, filename_list):
-        resolved_filename, calibration_payload = parse_uploaded_calibration(
-            contents=contents_item,
-            filename=filename_item,
+        resolved_filename, record = _read_uploaded_record(contents=contents_item, filename=filename_item)
+        summary = build_calibration_summary(
+            selected_calibration=resolved_filename,
+            calibration_payload=record.pop("payload"),
         )
-        calibration_summaries.append(
-            build_calibration_summary(
-                selected_calibration=resolved_filename,
-                calibration_payload=calibration_payload,
-            )
-        )
+        summary["record_metadata"] = record
+        calibration_summaries.append(summary)
 
     logger.debug(
         "Built calibration upload summaries: %r",

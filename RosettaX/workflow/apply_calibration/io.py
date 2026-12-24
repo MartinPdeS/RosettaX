@@ -223,32 +223,20 @@ def build_zip_of_exported_fcs_files(
 
 def append_files_to_zip_bytes(
     *,
-    zip_bytes: bytes,
+    zip_bytes: bytes | None,
     extra_files: dict[str, bytes],
 ) -> bytes:
-    """
-    Append extra in-memory files to an existing ZIP payload.
-    """
-    source_buffer = io.BytesIO(
-        zip_bytes,
-    )
-    output_buffer = io.BytesIO()
-    existing_names: set[str] = set()
-
-    with zipfile.ZipFile(source_buffer, mode="r") as source_zip, zipfile.ZipFile(
+    """Add files to an existing ZIP or create a new archive when zip_bytes is None."""
+    output_buffer = io.BytesIO(zip_bytes)
+    if zip_bytes is not None and not zipfile.is_zipfile(output_buffer):
+        raise zipfile.BadZipFile("Invalid calibrated archive")
+    # Append without decompressing and recompressing large FCS recordings.
+    with zipfile.ZipFile(
         output_buffer,
-        mode="w",
+        mode="w" if zip_bytes is None else "a",
         compression=zipfile.ZIP_DEFLATED,
     ) as output_zip:
-        for zip_info in source_zip.infolist():
-            existing_names.add(
-                zip_info.filename,
-            )
-            output_zip.writestr(
-                zip_info,
-                source_zip.read(zip_info),
-            )
-
+        existing_names = set(output_zip.namelist())
         for member_name, member_bytes in extra_files.items():
             resolved_member_name = _resolve_zip_member_name(
                 member_name=str(member_name),

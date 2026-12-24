@@ -209,18 +209,17 @@ def execute(action: str):
         elif action == "merge":
             files.append((build_merged_export_filename(path.name), build_merged_fcs_bytes(file_paths=paths)))
         elif action == "apply":
-            result, pdf = workspace.apply_records(paths=paths, inputs=inputs)
-            files.append((result.download_filename, result.payload_bytes))
+            prepared = workspace.apply_records(paths=paths, inputs=inputs)
+            files.append((prepared.download_filename, prepared.payload_bytes))
+            result = prepared.calibration_result
             try:
                 usage_metrics.record_apply_button_click()
                 usage_metrics.record_calibrated_files(file_count=result.file_count)
             except Exception:
                 logger.warning("Could not update usage counters.")
             warnings.extend(result.warnings)
-            if pdf:
-                files.append(("calibration-report.pdf", pdf))
-            else:
-                warnings.append("Report generation failed. The calibrated data are still available.")
+            if prepared.report_warning:
+                warnings.append(prepared.report_note)
         else:
             return jsonify(error="Unknown workspace operation."), 404
         downloads = []

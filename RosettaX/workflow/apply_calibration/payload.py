@@ -77,6 +77,24 @@ class CalibrationPayload:
 
 def decode_calibration_record(*, content: str | bytes, require_schema: bool = False) -> dict[str, Any]:
     """Read the calibration envelope used by saved files and Dash uploads."""
+    return decode_calibration_envelope(content=content, require_schema=require_schema)["payload"]
+
+
+def decode_calibration_envelope(*, content: str | bytes, require_schema: bool = False) -> dict[str, Any]:
+    """Validate a calibration record and retain its original metadata.
+
+    Parameters
+    ----------
+    content : str or bytes
+        Calibration JSON.
+    require_schema : bool
+        Require the RosettaX v1 schema marker.
+
+    Returns
+    -------
+    dict
+        Complete record including the validated payload.
+    """
     record = json.loads(content)
     if not isinstance(record, dict):
         raise ValueError("Calibration file root record is invalid.")
@@ -90,4 +108,4 @@ def decode_calibration_record(*, content: str | bytes, require_schema: bool = Fa
     if not isinstance(payload, dict):
         raise ValueError('Calibration file is missing top level "payload".')
 
-    return payload
+    return record

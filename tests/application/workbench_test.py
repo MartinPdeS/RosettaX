@@ -6,9 +6,12 @@ if __name__ == "__main__":
     raise SystemExit(pytest.main([__file__, "-o", "addopts=", "-v"]))
 
 
+import io
+import json
 import pytest
 from flask import Flask
 from RosettaX.application import workbench, workspace
+from RosettaX.workflow.apply_calibration import ApplyCalibrationFilesResult
 from types import SimpleNamespace
 
 
@@ -165,3 +168,33 @@ def test_slicer_downloads_individual_files_and_archive(client, monkeypatch, tmp_
     with workbench.ZipFile(next(tmp_path.rglob("*.zip"))) as exported:
         assert exported.namelist() == [first["name"], second["name"]]
         assert [exported.read(name) for name in exported.namelist()] == [b"a", b"b"]
+
+
+def test_apply_returns_one_complete_archive(client, monkeypatch, tmp_path):
+    """Check the staged download with real PDF and Word generation."""
+    monkeypatch.setattr(workbench.Path, "home", lambda: tmp_path)
+    monkeypatch.setattr(workbench, "resolve_streamed_upload", lambda *args, **kwargs: SimpleNamespace(file_path=tmp_path / "sample.fcs"))
+    monkeypatch.setattr(workbench.usage_metrics, "record_apply_button_click", lambda: None)
+    monkeypatch.setattr(workbench.usage_metrics, "record_calibrated_files", lambda **kwargs: None)
+    result = ApplyCalibrationFilesResult(
+        payload_bytes=b"events", download_filename="sample_RosettaX.fcs", source_channel="FL1",
+        output_channels=["calibrated FL1"], file_count=1, warnings=[], status="Applied.",
+    )
+    monkeypatch.setattr(workspace, "apply_calibration_to_fcs_files", lambda **kwargs: result)
+    record = dict(schema="rosettax_calibration_v1", name="reference",
+                  payload=dict(calibration_type="fluorescence", source_channel="FL1", scale=2))
+    response = client.post("/api/workspace/apply", json=dict(
+        tokens=["sample"], columns=["FL1"], records=[dict(filename="reference.json", record=record)]
+    ))
+    assert response.status_code == 200
+    assert not response.json["warnings"]
+    download, = response.json["downloads"]
+    assert download["name"] == "sample_RosettaX.zip"
+    with workbench.ZipFile(next(tmp_path.rglob("*.zip"))) as archive:
+        assert archive.read("sample_RosettaX.fcs") == b"events"
+        assert json.loads(archive.read("01-reference.json")) == record
+        pdf, = [name for name in archive.namelist() if name.endswith(".pdf")]
+        assert archive.read(pdf).startswith(b"%PDF")
+        draft, = [name for name in archive.namelist() if name.endswith(".docx")]
+        with workbench.ZipFile(io.BytesIO(archive.read(draft))) as document:
+            assert pdf.encode() in document.read("word/document.xml")

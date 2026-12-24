@@ -7,8 +7,7 @@ from RosettaX.pages.p04_calibrate.sections.s02_calibration_picker import (
 )
 from RosettaX.utils import usage_metrics
 from RosettaX.workflow import apply_calibration
-from RosettaX.workflow.apply_calibration import io as apply_calibration_io
-from RosettaX.workflow.apply_calibration import report as apply_report
+from RosettaX.workflow.apply_calibration.export import prepare_download
 from RosettaX.workflow.apply_calibration.scattering import (
     CUSTOM_PRESET_NAME,
     parse_optical_geometry_from_calibration_standard_parameters,
@@ -452,68 +451,15 @@ def prepare_calibration_export(
     result: apply_calibration.ApplyCalibrationFilesResult,
     report_progress: Callable[[str], None] | None = None,
 ) -> CalibrationExportResult:
-    """Build the report and bundle it when exporting multiple files as ZIP."""
-    download_bytes = result.payload_bytes
-    report_payload = None
-    report_pdf_filename = None
-    report_pdf_bytes = None
-    report_note = ""
-    report_warning = False
-
-    try:
-        if report_progress:
-            report_progress("Generating the calibration report…")
-        report_payload = apply_report.build_apply_report_payload(
-            request=request,
-            result=result,
-            calibration_summary=controls.selected_calibration_summary,
-        )
-        report_pdf_filename = apply_report.build_apply_report_download_filename(
-            report_payload=report_payload,
-        )
-        report_pdf_bytes = apply_report.build_apply_report_pdf_bytes(
-            report_payload=report_payload,
-        )
-    except Exception as exc:
-        logger.exception(
-            "Failed to build apply report for download_filename=%r",
-            result.download_filename,
-        )
-        report_note = f"Report generation failed: {type(exc).__name__}: {exc}"
-        report_warning = True
-
-    if (
-        report_pdf_filename is not None
-        and report_pdf_bytes is not None
-        and str(result.download_filename).lower().endswith(".zip")
-    ):
-        try:
-            if report_progress:
-                report_progress("Adding the report to the ZIP archive…")
-            download_bytes = apply_calibration_io.append_files_to_zip_bytes(
-                zip_bytes=result.payload_bytes,
-                extra_files={
-                    report_pdf_filename: report_pdf_bytes,
-                },
-            )
-            report_note = "Bundled report PDF into ZIP export."
-        except Exception as exc:
-            logger.exception(
-                "Failed to bundle report PDF into ZIP download_filename=%r",
-                result.download_filename,
-            )
-            report_note = (
-                "Report PDF is available separately, but ZIP bundling failed: "
-                f"{type(exc).__name__}: {exc}"
-            )
-            report_warning = True
-
-    return CalibrationExportResult(
-        status=f"{result.status} {report_note}" if report_note else result.status,
-        payload_bytes=download_bytes,
-        download_filename=result.download_filename,
-        report_payload=report_payload,
-        calibration_result=result,
-        report_note=report_note,
-        report_warning=report_warning,
+    """Prepare the common calibration archive using the selected page controls."""
+    summaries = calibration_picker_services.normalize_calibration_summaries(controls.selected_calibration_summary)
+    return prepare_download(
+        records=[
+            {"schema": "rosettax_calibration_v1", **summary.get("record_metadata", {}), "payload": application.calibration_payload}
+            for summary, application in zip(summaries, request.calibrations, strict=True)
+        ] if summaries else None,
+        request=request,
+        result=result,
+        calibration_summary=controls.selected_calibration_summary,
+        report_progress=report_progress,
     )

@@ -20,11 +20,11 @@ from RosettaX.workflow.apply_calibration import (
     CalibrationApplication,
     apply_calibration_to_fcs_files,
 )
-from RosettaX.workflow.apply_calibration.payload import decode_calibration_record
-from RosettaX.workflow.apply_calibration.report import (
-    build_apply_report_payload,
-    build_apply_report_pdf_bytes,
+from RosettaX.workflow.apply_calibration.export import (
+    CalibrationExportResult,
+    prepare_download,
 )
+from RosettaX.workflow.apply_calibration.payload import decode_calibration_record
 from RosettaX.workflow.apply_calibration.scattering.models import (
     CoreShellSphereTargetModel,
     ScatteringTargetModelParameters,
@@ -300,8 +300,8 @@ def transfer(*, records: list, name: str) -> dict:
     return cross.build_export_payload(result=result.to_dict(), export_name=name)
 
 
-def apply_records(*, paths: list[Path], inputs: dict) -> tuple:
-    """Return the existing FCS or ZIP export and its corresponding PDF report."""
+def apply_records(*, paths: list[Path], inputs: dict) -> CalibrationExportResult:
+    """Apply the selected records and prepare one download for the run."""
     applications = []
     summaries = []
     for item in read_records(records=inputs["records"]):
@@ -352,13 +352,12 @@ def apply_records(*, paths: list[Path], inputs: dict) -> tuple:
         calibrations=applications,
     )
     result = apply_calibration_to_fcs_files(request=application)
-    try:
-        report = build_apply_report_payload(request=application, result=result, calibration_summary=summaries)
-        pdf = build_apply_report_pdf_bytes(report_payload=report)
-    except Exception:
-        logger.exception("Could not produce the calibration report")
-        pdf = None
-    return result, pdf
+    return prepare_download(
+        request=application,
+        result=result,
+        calibration_summary=summaries,
+        records=[item["record"] for item in inputs["records"]],
+    )
 
 
 def diagnostics(*, record: dict) -> dict:

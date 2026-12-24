@@ -13,7 +13,7 @@ logger = logging.getLogger(__name__)
 
 WORKFLOW_STEP = WorkflowStep(
     title="Apply and export",
-    description="Download calibrated files and a PDF report.",
+    description="Download one ZIP with calibrated FCS files, calibration JSON, a PDF report and an editable MIFlowCyt-EV draft.",
     hover_description="The source channel is always included. Select any other raw channels to keep.",
 )
 

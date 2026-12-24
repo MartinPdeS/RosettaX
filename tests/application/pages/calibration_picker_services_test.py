@@ -17,6 +17,7 @@ def _build_upload_contents(name: str) -> str:
     """Build one minimal valid calibration upload payload."""
     record = {
         "schema": "rosettax_calibration_v1",
+        "name": name,
         "payload": {"calibration_type": "fluorescence", "name": name},
     }
     encoded = base64.b64encode(json.dumps(record).encode("utf-8")).decode("ascii")
@@ -30,6 +31,7 @@ def test_parse_uploaded_calibration_summaries_pairs_multiple_uploads() -> None:
         filenames=["first.json", "second.json"],
     )
 
+    assert [summary["record_metadata"]["name"] for summary in summaries] == ["first", "second"]
     assert [summary["selected_calibration"] for summary in summaries] == [
         "first.json",
         "second.json",

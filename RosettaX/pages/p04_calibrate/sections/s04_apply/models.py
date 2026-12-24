@@ -1,8 +1,10 @@
 """Named controls and prepared downloads for calibration export."""
 
 from dataclasses import dataclass
-from RosettaX.workflow.apply_calibration import ApplyCalibrationFilesResult
+from RosettaX.workflow.apply_calibration.export import CalibrationExportResult
 from typing import Any
+
+__all__ = ["ApplyCalibrationControls", "CalibrationExportResult"]
 
 
 @dataclass(frozen=True)
@@ -26,16 +28,3 @@ class ApplyCalibrationControls:
     target_core_shell_core_diameter_min_nm: Any
     target_core_shell_core_diameter_max_nm: Any
     target_core_shell_core_diameter_count: Any
-
-
-@dataclass(frozen=True)
-class CalibrationExportResult:
-    """Prepared download, calibration details, and optional report status."""
-
-    status: str
-    payload_bytes: bytes | None = None
-    download_filename: str | None = None
-    report_payload: dict[str, Any] | None = None
-    calibration_result: ApplyCalibrationFilesResult | None = None
-    report_note: str = ""
-    report_warning: bool = False

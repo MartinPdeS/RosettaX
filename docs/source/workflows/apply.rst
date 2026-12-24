@@ -55,17 +55,15 @@ Outputs and provenance
 ----------------------
 
 Before writing files, RosettaX also normalizes the requested export columns so
-the output artifact is consistent. The final export can include calibrated FCS
-files, extra selected columns, warnings, and a PDF report. When the export is a
-ZIP bundle, the PDF is placed inside that ZIP so the provenance stays attached
-to the calibrated files.
+the output artifact is consistent. For one recording or a batch, download
+one ZIP containing the calibrated FCS files with the selected columns, the
+calibration JSON files, a PDF report and an editable MIFlowCyt-EV draft.
 
 RosettaX shows a status below the buttons while it prepares a download. Open
 **Export details** to inspect the calibration files, their source and output
 channels, and any warnings.
 
-After a successful export, select **Download MIFlowCyt-EV draft** next to
-**Download report (PDF)**. The editable Word document uses the numbered
+The editable Word document uses the numbered
 components of the 2020 MIFlowCyt-EV framework. It fills rows 4.3 and 4.4 when
 the corresponding calibration was applied and includes the diameter conversion
 method in row 5.1 when applicable. Other rows are blank. Use the accompanying

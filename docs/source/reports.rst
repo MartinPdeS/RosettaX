@@ -61,12 +61,10 @@ summary, and export context; no experimental FCS files are processed.
 How ZIP exports are handled
 ---------------------------
 
-When RosettaX exports multiple calibrated FCS files as a ZIP bundle, the PDF is
-embedded into that ZIP alongside the calibrated files. This keeps the report and
-the generated artifacts together.
-
-That bundling matters because apply warnings, selected output columns, and the
-identity of the calibration are all part of the interpretation of the export.
+Each calibration download contains one ZIP, even for a single recording.
+Extract it to open the calibrated FCS files, PDF report, editable MIFlowCyt-EV
+draft and numbered JSON files for the applied calibrations. If a document
+cannot be generated, RosettaX displays a warning and keeps the data available.
 
 
 How to read the JSON and PDF together
