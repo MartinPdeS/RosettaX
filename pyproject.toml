@@ -111,7 +111,7 @@ documentation = [
     "MartinPdeS-docs",
 ]
 
-dev = ["martinpdes-maintenance[quality]", "flake8 ==7.4.1"]
+dev = ["martinpdes-maintenance[quality]", "flake8 ==7.5.0"]
 
 bundling = [
     "pyinstaller >=6.14,<7",
