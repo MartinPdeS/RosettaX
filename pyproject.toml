@@ -33,7 +33,7 @@ keywords = [
 
 dependencies = [
     "FCSBridge >=0.4.0",
-    "PyMieSim ==6.3.7",
+    "PyMieSim ==7.0.2",
     "numpy >=2.2.6",
     "scipy >=1.15",
     "scikit-learn >=1.6",
